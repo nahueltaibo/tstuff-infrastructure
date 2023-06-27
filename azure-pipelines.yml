@@ -19,6 +19,7 @@ steps:
   displayName: 'Run a multi-line script'
 
 - task: DotNetCoreCLI@2
+  displayName: 'Build TStuff.Model'
   inputs:
     command: 'pack'
     packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Model/TStuff.Model.csproj'
@@ -28,6 +29,7 @@ steps:
     patchVersion: '0'
 
 - task: DotNetCoreCLI@2
+  displayName: 'Publish TStuff.Model'
   inputs:
     command: 'push'
     packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Model.*.nupkg'
