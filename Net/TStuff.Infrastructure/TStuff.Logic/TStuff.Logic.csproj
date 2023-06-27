@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TStuff.Data" />
-    <PackageReference Include="TStuff.Model" />
+    <PackageReference Include="TStuff.Data"  Version="1.0.0-*" AllowPrerelease="true"/>
+    <PackageReference Include="TStuff.Model"  Version="1.0.0-*" AllowPrerelease="true"/>
   </ItemGroup>
 
 </Project>
