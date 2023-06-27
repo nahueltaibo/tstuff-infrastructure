@@ -10,6 +10,9 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
+
+- task: NuGetAuthenticate@1
+
 - task: DotNetCoreCLI@2
   displayName: 'Build TStuff.Model'
   inputs:
