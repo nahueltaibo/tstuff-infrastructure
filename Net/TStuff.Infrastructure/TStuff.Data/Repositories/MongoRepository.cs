@@ -205,6 +205,5 @@ namespace TStuff.Data.Repositories
 
 			return sortDefinition;
 		}
-
 	}
 }
