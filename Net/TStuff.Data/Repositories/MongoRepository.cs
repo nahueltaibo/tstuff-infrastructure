@@ -153,8 +153,17 @@ namespace TStuff.Data.Repositories
 					}
 					else if (fieldValue.Type == JTokenType.Array)
 					{
-						var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
-						filterDefinition &= filterBuilder.In(fieldName, fieldValues);
+						if (fieldName == "id")
+						{
+							var fieldValues = fieldValue.ToObject<IEnumerable<string>>();
+							filterDefinition = filterBuilder.In(x => x.Id, fieldValues);
+							filterDefinition &= filterBuilder.In("_id", fieldValues.Select(id => new ObjectId(id)));
+						}
+						else
+						{
+							var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
+							filterDefinition &= filterBuilder.In(fieldName, fieldValues);
+						}
 					}
 					else
 					{
@@ -162,7 +171,6 @@ namespace TStuff.Data.Repositories
 					}
 				}
 			}
-
 			return filterDefinition;
 		}
 
