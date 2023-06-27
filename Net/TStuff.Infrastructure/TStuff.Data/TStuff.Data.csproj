@@ -10,7 +10,7 @@
     <PackageReference Include="Microsoft.Extensions.Options" Version="7.0.1" />
     <PackageReference Include="MongoDB.Driver" Version="2.20.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="TStuff.Model" Version="1.0.0-*" AllowPrerelease="true"/>
+    <PackageReference Include="TStuff.Model" Version="1.0.0-*" AllowPrerelease="true" />
   </ItemGroup>
 
 </Project>
