@@ -30,6 +30,6 @@ steps:
 - task: DotNetCoreCLI@2
   inputs:
     command: 'push'
-    packagesToPush: '$(Build.ArtifactStagingDirectory)/*.nupkg'
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Model.*.nupkg'
     nuGetFeedType: 'internal'
     publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
