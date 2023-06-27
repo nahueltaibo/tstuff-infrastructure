@@ -1,0 +1,206 @@
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
+using System.Linq.Expressions;
+using TStuff.Model.Configuration;
+using TStuff.Model.Data;
+
+namespace TStuff.Data.Repositories
+{
+	public class MongoRepository<D> : IRepository<D> where D : Document
+	{
+		protected readonly IMongoCollection<D> collection;
+
+		public MongoRepository(IOptions<MongoDbSettings> settings)
+		{
+			var database = new MongoClient(settings.Value.ConnectionString).GetDatabase(settings.Value.DatabaseName);
+			collection = database.GetCollection<D>(GetCollectionName(typeof(D)));
+		}
+
+		private protected string GetCollectionName(Type documentType)
+		{
+			return ((BsonCollectionAttribute)documentType.GetCustomAttributes(
+					typeof(BsonCollectionAttribute),
+					true)
+				.FirstOrDefault())?.CollectionName;
+		}
+
+		public virtual IQueryable<D> AsQueryable()
+		{
+			return collection.AsQueryable();
+		}
+
+		public virtual IEnumerable<D> FilterBy(
+			Expression<Func<D, bool>> filterExpression)
+		{
+			return collection.Find(filterExpression).ToEnumerable();
+		}
+
+		public virtual IEnumerable<TProjected> FilterBy<TProjected>(
+			Expression<Func<D, bool>> filterExpression,
+			Expression<Func<D, TProjected>> projectionExpression)
+		{
+			return collection.Find(filterExpression).Project(projectionExpression).ToEnumerable();
+		}
+
+		public virtual Task<D> FindOneAsync(Expression<Func<D, bool>> filterExpression)
+		{
+			return Task.Run(() => collection.Find(filterExpression).FirstOrDefaultAsync());
+		}
+
+		public virtual Task<D> FindByIdAsync(string id)
+		{
+			return Task.Run(() =>
+			{
+				var filter = Builders<D>.Filter.Eq(doc => doc.Id, id);
+				return collection.Find(filter).SingleOrDefaultAsync();
+			});
+		}
+
+		public async virtual Task<D> InsertOneAsync(D document)
+		{
+			document.Id = ObjectId.GenerateNewId().ToString();
+
+			await collection.InsertOneAsync(document);
+
+			return await this.FindByIdAsync(document.Id);
+		}
+
+		public virtual async Task InsertManyAsync(ICollection<D> documents)
+		{
+			foreach (var document in documents)
+			{
+				document.Id = ObjectId.GenerateNewId().ToString();
+			}
+			await collection.InsertManyAsync(documents);
+		}
+
+		public virtual async Task<D> ReplaceOneAsync(D document)
+		{
+			var filter = Builders<D>.Filter.Eq(doc => doc.Id, document.Id);
+
+			await collection.FindOneAndReplaceAsync(filter, document);
+
+			return await this.FindByIdAsync(document.Id);
+		}
+
+		public Task DeleteOneAsync(Expression<Func<D, bool>> filterExpression)
+		{
+			return Task.Run(() => collection.FindOneAndDeleteAsync(filterExpression));
+		}
+
+		public Task DeleteByIdAsync(string id)
+		{
+			return Task.Run(() =>
+			{
+				var filter = Builders<D>.Filter.Eq(doc => doc.Id, id);
+				collection.FindOneAndDeleteAsync(filter);
+			});
+		}
+
+		public Task DeleteManyAsync(Expression<Func<D, bool>> filterExpression)
+		{
+			return Task.Run(() => collection.DeleteManyAsync(filterExpression));
+		}
+
+		public Task<IEnumerable<Document>> GetAllAsync()
+		{
+			throw new NotImplementedException();
+		}
+
+		public async Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters)
+		{
+			var filter = BuildFilter(queryParameters.Filter);
+			var sort = BuildSort(queryParameters.Sort);
+			var pagination = queryParameters.Pagination;
+
+			var totalItems = await collection.CountDocumentsAsync(filter);
+			var items = await collection.Find(filter)
+										 .Sort(sort)
+										 .Skip((pagination.Page - 1) * pagination.PerPage)
+										 .Limit(pagination.PerPage)
+										 .ToListAsync();
+
+			return new QueryResponse<D>
+			{
+				Data = items,
+				Total = (int)totalItems
+			};
+		}
+
+		private FilterDefinition<D> BuildFilter(string filterParams)
+		{
+			var filterBuilder = Builders<D>.Filter;
+			var filterDefinition = filterBuilder.Empty;
+
+			if (!string.IsNullOrEmpty(filterParams))
+			{
+				var jObject = JObject.Parse(filterParams);
+
+				foreach (var property in jObject.Properties())
+				{
+					var fieldName = property.Name;
+					var fieldValue = property.Value;
+
+					if (fieldValue.Type == JTokenType.Object)
+					{
+						var nestedFilters = GetNestedFilters(fieldValue);
+						var nestedFilter = filterBuilder.And(nestedFilters);
+						filterDefinition &= filterBuilder.Eq(fieldName, nestedFilter);
+					}
+					else if (fieldValue.Type == JTokenType.Array)
+					{
+						var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
+						filterDefinition &= filterBuilder.In(fieldName, fieldValues);
+					}
+					else
+					{
+						filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
+					}
+				}
+			}
+
+			return filterDefinition;
+		}
+
+		private IEnumerable<FilterDefinition<D>> GetNestedFilters(JToken fieldValue)
+		{
+			var filterBuilder = Builders<D>.Filter;
+			var nestedFilters = new List<FilterDefinition<D>>();
+
+			var nestedObject = fieldValue.ToObject<Dictionary<string, object>>();
+			foreach (var property in nestedObject)
+			{
+				nestedFilters.Add(filterBuilder.Eq(property.Key, property.Value));
+			}
+
+			return nestedFilters;
+		}
+
+		private SortDefinition<D> BuildSort(object sortParams)
+		{
+			if (sortParams is null)
+			{
+				return Builders<D>.Sort.Ascending("id");
+			}
+
+			var sortObj = (JObject)sortParams;
+			var field = sortObj.Value<string>("field");
+			var order = sortObj.Value<string>("order");
+
+			if (string.IsNullOrEmpty(field) || string.IsNullOrEmpty(order))
+			{
+				return Builders<D>.Sort.Ascending("id");
+			}
+
+			var sortDefinition = order.ToLower() switch
+			{
+				"asc" => Builders<D>.Sort.Ascending(field),
+				"desc" => Builders<D>.Sort.Descending(field),
+				_ => Builders<D>.Sort.Ascending("id"),
+			};
+
+			return sortDefinition;
+		}
+
+	}
+}
