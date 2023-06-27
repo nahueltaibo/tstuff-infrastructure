@@ -22,6 +22,7 @@ steps:
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
     patchVersion: '$(PATCHVERSION)'
+    arguments: '--include-symbols'
 
 - task: DotNetCoreCLI@2
   displayName: 'Publish TStuff.Model'
@@ -40,6 +41,7 @@ steps:
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
     patchVersion: '$(PATCHVERSION)'
+    arguments: '--include-symbols'
 
 - task: DotNetCoreCLI@2
   displayName: 'Publish TStuff.Data'
@@ -59,6 +61,7 @@ steps:
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
     patchVersion: '$(PATCHVERSION)'
+    arguments: '--include-symbols'
 
 - task: DotNetCoreCLI@2
   displayName: 'Publish TStuff.Logic'
