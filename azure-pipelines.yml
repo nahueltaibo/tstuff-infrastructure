@@ -17,7 +17,7 @@ steps:
   displayName: 'Build TStuff.Model'
   inputs:
     command: 'pack'
-    packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Model/TStuff.Model.csproj'
+    packagesToPack: 'Net/TStuff.Model/TStuff.Model.csproj'
     versioningScheme: 'byPrereleaseNumber'
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
@@ -35,7 +35,7 @@ steps:
   displayName: 'Build TStuff.Data'
   inputs:
     command: 'pack'
-    packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Data/TStuff.Data.csproj'
+    packagesToPack: 'Net/TStuff.Data/TStuff.Data.csproj'
     versioningScheme: 'byPrereleaseNumber'
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
@@ -54,7 +54,7 @@ steps:
   displayName: 'Build TStuff.Logic'
   inputs:
     command: 'pack'
-    packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Logic/TStuff.Logic.csproj'
+    packagesToPack: 'Net/TStuff.Logic/TStuff.Logic.csproj'
     versioningScheme: 'byPrereleaseNumber'
     majorVersion: '$(MAJORVERSION)'
     minorVersion: '$(MINORVERSION)'
@@ -65,5 +65,24 @@ steps:
   inputs:
     command: 'push'
     packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Logic.*.nupkg'
+    nuGetFeedType: 'internal'
+    publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
+
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build TStuff.WebApi'
+  inputs:
+    command: 'pack'
+    packagesToPack: 'Net/TStuff.WebApi/TStuff.WebApi.csproj'
+    versioningScheme: 'byPrereleaseNumber'
+    majorVersion: '$(MAJORVERSION)'
+    minorVersion: '$(MINORVERSION)'
+    patchVersion: '$(PATCHVERSION)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish TStuff.WebApi'
+  inputs:
+    command: 'push'
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.WebApi.*.nupkg'
     nuGetFeedType: 'internal'
     publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
