@@ -1,0 +1,23 @@
+﻿using System.Linq.Expressions;
+using TStuff.Model.Data;
+using TStuff.Model.Queries;
+
+namespace TStuff.Logic.Services
+{
+	public interface ICrudService<D> where D : Document
+	{
+		Task<IEnumerable<D>> GetAllAsync();
+
+		Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters);
+
+		Task<D> GetByIdAsync(string id);
+
+		Task<D> GetOneAsync(Expression<Func<D, bool>> value);
+
+		Task<D> CreateAsync(D document);
+
+		Task<D> UpdateAsync(D document);
+
+		Task DeleteAsync(string id);
+	}
+}
