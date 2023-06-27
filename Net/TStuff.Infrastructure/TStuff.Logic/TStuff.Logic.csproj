@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="TStuff.Data" Version="1.0.0-CI-20230627-143943" />
+    <PackageReference Include="TStuff.Model" Version="1.0.0-CI-20230627-143943" />
+  </ItemGroup>
+
 </Project>
