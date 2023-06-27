@@ -1,4 +1,4 @@
-﻿namespace PriceTracker.Model
+﻿namespace TStuff.Model.Queries
 {
 	public class QueryParameters
 	{
