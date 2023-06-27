@@ -1,5 +1,4 @@
-﻿using PriceTracker.Model;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
