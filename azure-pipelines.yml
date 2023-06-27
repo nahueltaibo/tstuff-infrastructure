@@ -10,28 +10,57 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
-
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
-
 - task: DotNetCoreCLI@2
   displayName: 'Build TStuff.Model'
   inputs:
     command: 'pack'
     packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Model/TStuff.Model.csproj'
     versioningScheme: 'byPrereleaseNumber'
-    majorVersion: '1'
-    minorVersion: '0'
-    patchVersion: '0'
+    majorVersion: '$(MAJORVERSION)'
+    minorVersion: '$(MINORVERSION)'
+    patchVersion: '$(PATCHVERSION)'
 
 - task: DotNetCoreCLI@2
   displayName: 'Publish TStuff.Model'
   inputs:
     command: 'push'
     packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Model.*.nupkg'
+    nuGetFeedType: 'internal'
+    publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build TStuff.Data'
+  inputs:
+    command: 'pack'
+    packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Data/TStuff.Data.csproj'
+    versioningScheme: 'byPrereleaseNumber'
+    majorVersion: '$(MAJORVERSION)'
+    minorVersion: '$(MINORVERSION)'
+    patchVersion: '$(PATCHVERSION)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish TStuff.Data'
+  inputs:
+    command: 'push'
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Data.*.nupkg'
+    nuGetFeedType: 'internal'
+    publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
+
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build TStuff.Logic'
+  inputs:
+    command: 'pack'
+    packagesToPack: 'Net/TStuff.Infrastructure/TStuff.Logic/TStuff.Logic.csproj'
+    versioningScheme: 'byPrereleaseNumber'
+    majorVersion: '$(MAJORVERSION)'
+    minorVersion: '$(MINORVERSION)'
+    patchVersion: '$(PATCHVERSION)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish TStuff.Logic'
+  inputs:
+    command: 'push'
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/TStuff.Logic.*.nupkg'
     nuGetFeedType: 'internal'
     publishVstsFeed: '9fc0e4bd-3ea2-47d0-8d7a-3f240ddd2a36'
