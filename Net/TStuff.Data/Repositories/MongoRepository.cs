@@ -167,7 +167,8 @@ namespace TStuff.Data.Repositories
 					}
 					else
 					{
-						filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
+						//filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
+						filterDefinition &= filterBuilder.Regex(fieldName, new BsonRegularExpression(fieldValue.ToObject<object>().ToString()));
 					}
 				}
 			}
