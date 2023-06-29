@@ -22,10 +22,16 @@ namespace TStuff.Data.Repositories
 
 		private protected string GetCollectionName(Type documentType)
 		{
-			return ((BsonCollectionAttribute)documentType.GetCustomAttributes(
-					typeof(BsonCollectionAttribute),
-					true)
-				.FirstOrDefault())?.CollectionName;
+			var collectionNameAttribute = (BsonCollectionAttribute?)documentType.GetCustomAttributes(typeof(BsonCollectionAttribute), true)
+				.FirstOrDefault();
+
+			if (collectionNameAttribute == null)
+			{
+				throw new ArgumentException($"The {documentType.Name} model class is missing the BsonCollection attribute." +
+										$"This attribute is required for the Repository to discover the associated MongoDb collection.");
+			}
+
+			return collectionNameAttribute.CollectionName;
 		}
 
 		public virtual IQueryable<D> AsQueryable()
