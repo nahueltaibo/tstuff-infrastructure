@@ -113,15 +113,14 @@ namespace TStuff.Data.Repositories
 
 		public async Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters)
 		{
-			var filter = BuildFilter(queryParameters.Filter);
-			var sort = BuildSort(queryParameters.Sort);
-			var pagination = queryParameters.Pagination;
+			var filter = BuildFilter(queryParameters);
+			var sort = BuildSort(queryParameters);
 
 			var totalItems = await collection.CountDocumentsAsync(filter);
 			var items = await collection.Find(filter)
 										 .Sort(sort)
-										 .Skip((pagination.Page - 1) * pagination.PerPage)
-										 .Limit(pagination.PerPage)
+										 .Skip((queryParameters.Page - 1) * queryParameters.PageSize)
+										 .Limit(queryParameters.PageSize)
 										 .ToListAsync();
 
 			return new QueryResponse<D>
@@ -131,8 +130,9 @@ namespace TStuff.Data.Repositories
 			};
 		}
 
-		private FilterDefinition<D> BuildFilter(string filterParams)
+		private FilterDefinition<D> BuildFilter(QueryParameters queryParameters)
 		{
+			var filterParams = queryParameters.Filter;
 			var filterBuilder = Builders<D>.Filter;
 			var filterDefinition = filterBuilder.Empty;
 
@@ -189,26 +189,17 @@ namespace TStuff.Data.Repositories
 			return nestedFilters;
 		}
 
-		private SortDefinition<D> BuildSort(object sortParams)
+		private SortDefinition<D> BuildSort(QueryParameters queryParameters)
 		{
-			if (sortParams is null)
+			if (string.IsNullOrEmpty(queryParameters.SortOrder) || string.IsNullOrEmpty(queryParameters.SortBy))
 			{
 				return Builders<D>.Sort.Ascending("id");
 			}
 
-			var sortObj = (JObject)sortParams;
-			var field = sortObj.Value<string>("field");
-			var order = sortObj.Value<string>("order");
-
-			if (string.IsNullOrEmpty(field) || string.IsNullOrEmpty(order))
+			var sortDefinition = queryParameters.SortOrder.ToLower() switch
 			{
-				return Builders<D>.Sort.Ascending("id");
-			}
-
-			var sortDefinition = order.ToLower() switch
-			{
-				"asc" => Builders<D>.Sort.Ascending(field),
-				"desc" => Builders<D>.Sort.Descending(field),
+				"asc" => Builders<D>.Sort.Ascending(queryParameters.SortBy),
+				"desc" => Builders<D>.Sort.Descending(queryParameters.SortBy),
 				_ => Builders<D>.Sort.Ascending("id"),
 			};
 
