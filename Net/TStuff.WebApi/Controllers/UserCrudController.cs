@@ -1,30 +1,31 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Logic.Services;
 using TStuff.Model.Data;
+using TStuff.Model.Queries;
 
 namespace TStuff.WebApi.Controllers
 {
 	[ApiController]
 	[Route("[controller]")]
-	public abstract class UserCrudController<T> : ControllerBase where T : Document
+	public abstract class UserCrudController<UD> : ControllerBase where UD : UserDocument
 	{
-		private readonly IUserCrudService<T> service;
+		private readonly IUserCrudService<UD> service;
 
-		public UserCrudController(IUserCrudService<T> service)
+		public UserCrudController(IUserCrudService<UD> service)
 		{
 			this.service = service;
 		}
 
 		[HttpGet]
-		public virtual async Task<ActionResult<IEnumerable<T>>> GetAll()
+		public virtual async Task<ActionResult<QueryResponse<UD>>> GetAll([FromQuery] QueryParameters queryParameters)
 		{
-			var documents = await service.GetAllAsync();
-			Response.Headers.Add("X-Total-Count", documents.Count().ToString());
+			var documents = await service.GetAllAsync(queryParameters);
 			return Ok(documents);
 		}
 
+
 		[HttpGet("{id:length(24)}")]
-		public virtual async Task<ActionResult<T>> Get(string id)
+		public virtual async Task<ActionResult<UD>> Get(string id)
 		{
 			var document = await service.GetByIdAsync(id);
 
@@ -37,7 +38,7 @@ namespace TStuff.WebApi.Controllers
 		}
 
 		[HttpPost]
-		public virtual async Task<ActionResult<T>> Create(T document)
+		public virtual async Task<ActionResult<UD>> Create(UD document)
 		{
 			var result = await service.CreateAsync(document);
 
@@ -45,7 +46,7 @@ namespace TStuff.WebApi.Controllers
 		}
 
 		[HttpPut("{id:length(24)}")]
-		public virtual async Task<ActionResult<T>> Update(string id, T document)
+		public virtual async Task<ActionResult<UD>> Update(string id, UD document)
 		{
 			var toUpdate = await service.GetByIdAsync(id);
 

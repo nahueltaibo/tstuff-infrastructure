@@ -3,26 +3,27 @@ using System.Security.Claims;
 using TStuff.Data.Repositories;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
+using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services
 {
-	public class UserCrudService<T> : CrudService<T>, IUserCrudService<T> where T : UserDocument
+	public class UserCrudService<UD> : CrudService<UD>, IUserCrudService<UD> where UD : UserDocument
 	{
 		private readonly IHttpContextAccessor httpContextAccessor;
 
-		public UserCrudService(IRepository<T> repository, IHttpContextAccessor httpContextAccessor)
+		public UserCrudService(IRepository<UD> repository, IHttpContextAccessor httpContextAccessor)
 			: base(repository)
 		{
 			this.httpContextAccessor = httpContextAccessor;
 		}
 
-		public override Task<T> CreateAsync(T document)
+		public override Task<UD> CreateAsync(UD userDocument)
 		{
 			var userId = GetUserId();
 
-			document.UserId = userId;
+			userDocument.UserId = userId;
 
-			return base.CreateAsync(document);
+			return base.CreateAsync(userDocument);
 		}
 
 		public override async Task DeleteAsync(string id)
@@ -33,15 +34,22 @@ namespace TStuff.Logic.Services
 			await base.DeleteAsync(id);
 		}
 
-
-		public override Task<IEnumerable<T>> GetAllAsync()
+		public async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
 		{
 			var userId = GetUserId();
 
-			return Task.FromResult(repository.FilterBy(document => document.UserId == userId));
+			return await repository.FindAsync(queryParameters, userId);
+			//return Task.FromResult(repository.FilterBy(userDocument => userDocument.UserId == userId));
 		}
 
-		public override async Task<T> GetByIdAsync(string id)
+		public override Task<IEnumerable<UD>> GetAllAsync()
+		{
+			var userId = GetUserId();
+
+			return Task.FromResult(repository.FilterBy(userDocument => userDocument.UserId == userId));
+		}
+
+		public override async Task<UD> GetByIdAsync(string id)
 		{
 			var userId = GetUserId();
 
@@ -55,7 +63,7 @@ namespace TStuff.Logic.Services
 			return result;
 		}
 
-		public override async Task<T> UpdateAsync(T document)
+		public override async Task<UD> UpdateAsync(UD document)
 		{
 			// This will validate that the user can in fact access the document
 			var result = await GetByIdAsync(document.Id);

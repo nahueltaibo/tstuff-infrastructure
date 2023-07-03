@@ -117,9 +117,9 @@ namespace TStuff.Data.Repositories
 			throw new NotImplementedException();
 		}
 
-		public async Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters)
+		public async Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters, string? userId = null)
 		{
-			var filter = BuildFilter(queryParameters);
+			var filter = BuildFilter(queryParameters, userId);
 			var sort = BuildSort(queryParameters);
 
 			var totalItems = await collection.CountDocumentsAsync(filter);
@@ -136,11 +136,16 @@ namespace TStuff.Data.Repositories
 			};
 		}
 
-		private FilterDefinition<D> BuildFilter(QueryParameters queryParameters)
+		private FilterDefinition<D> BuildFilter(QueryParameters queryParameters, string? userId = null)
 		{
 			var filterParams = queryParameters.Filter;
 			var filterBuilder = Builders<D>.Filter;
 			var filterDefinition = filterBuilder.Empty;
+
+			if (!string.IsNullOrEmpty(userId))
+			{
+				filterDefinition &= filterBuilder.Eq("userId", userId);
+			}
 
 			if (!string.IsNullOrEmpty(filterParams))
 			{
@@ -211,5 +216,6 @@ namespace TStuff.Data.Repositories
 
 			return sortDefinition;
 		}
+
 	}
 }

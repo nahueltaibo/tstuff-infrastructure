@@ -12,7 +12,14 @@ namespace TStuff.Data.Repositories
 
 		Task<IEnumerable<Document>> GetAllAsync();
 
-		Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters);
+		/// <summary>
+		/// Filters results respecting the received queryParameters.
+		/// If a userId is provided, it also filters by userId
+		/// </summary>
+		/// <param name="queryParameters">Parameters used to filter the data</param>
+		/// <param name="userId">Will only return elements that belong to the associated user</param>
+		/// <returns></returns>
+		Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters, string? userId = null);
 
 		IEnumerable<TProjected> FilterBy<TProjected>(
 			Expression<Func<D, bool>> filterExpression,

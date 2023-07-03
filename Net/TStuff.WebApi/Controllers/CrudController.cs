@@ -17,7 +17,7 @@ namespace TStuff.WebApi.Controllers
 		}
 
 		[HttpGet]
-		public virtual async Task<ActionResult<IEnumerable<D>>> GetAll([FromQuery] QueryParameters queryParameters)
+		public virtual async Task<ActionResult<QueryResponse<D>>> GetAll([FromQuery] QueryParameters queryParameters)
 		{
 			var documents = await service.GetAllAsync(queryParameters);
 			return Ok(documents);

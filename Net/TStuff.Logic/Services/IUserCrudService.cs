@@ -1,9 +1,8 @@
-﻿using TStuff.Logic.Services;
-using TStuff.Model.Data;
+﻿using TStuff.Model.Data;
 
 namespace TStuff.Logic.Services
 {
-	public interface IUserCrudService<T> : ICrudService<T> where T : Document
+	public interface IUserCrudService<D> : ICrudService<D> where D : UserDocument
 	{
 	}
 }
