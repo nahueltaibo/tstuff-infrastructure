@@ -5,11 +5,7 @@ on:
     inputs:
       project-file-path:
         required: true
-        type: string
-    secrets:
-      GITHUB_TOKEN:
-        required: true
-        
+        type: string        
 
 jobs:
   build-test-pack-publish:
