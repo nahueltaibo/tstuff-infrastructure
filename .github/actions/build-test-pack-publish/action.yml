@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Restore dependencies
-        run: dotnet restore ${{inputs.pathToProjectFile}}  
+        run: dotnet restore ${{inputs.project-file-path}}  
 
       - name: Build
-        run: dotnet build ${{inputs.pathToProjectFile}} --configuration Release --no-restore      
+        run: dotnet build ${{inputs.project-file-path}} --configuration Release --no-restore      
       
       - name: Run tests
-        run: dotnet test ${{inputs.pathToProjectFile}} --configuration Release --no-build --verbosity normal
+        run: dotnet test ${{inputs.project-file-path}} --configuration Release --no-build --verbosity normal
 
       - name: Publish NuGet package
         run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
