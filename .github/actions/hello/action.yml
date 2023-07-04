@@ -1,23 +1,34 @@
 name: 'Hello World'
 description: 'Greet someone'
 inputs:
-  who-to-greet:  # id of input
-    description: 'Who to greet'
+  project-path:
+    description: 'Path to the project to process'
     required: true
-    default: 'World'
-outputs:
-  random-number:
-    description: "Random number"
-    value: ${{ steps.random-number-generator.outputs.random-number }}
+#    default: 'World'
+#outputs:
+#  random-number:
+#    description: "Random number"
+#    value: ${{ steps.random-number-generator.outputs.random-number }}
 runs:
   using: "composite"
   steps:
-    - run: echo Hello ${{ inputs.who-to-greet }}.
+    - run: echo Processing ${{ inputs.project-path }}.
       shell: bash
-    - id: random-number-generator
-      run: echo "random-number=$(echo $RANDOM)" >> $GITHUB_OUTPUT
-      shell: bash
-    - run: echo "${{ github.action_path }}" >> $GITHUB_PATH
-      shell: bash
-    - run: goodbye.sh
-      shell: bash
+
+    - name: Restore dependencies
+      run: dotnet restore ${{inputs.project-path}}
+
+    - name: Build
+      run: dotnet build ${{inputs.project-path}} --configuration Release --no-restore
+
+    - name: Run tests
+      run: dotnet test ${{inputs.project-path}} --configuration Release --no-build --verbosity normal
+
+    - name: Publish NuGet package
+      run: dotnet pack ${{inputs.project-path}} --configuration Release  --no-build --no-restore
+      env:
+        NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Publish to GitHub Packages
+      #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
+      run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
