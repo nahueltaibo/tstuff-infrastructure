@@ -15,6 +15,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Trigger Reusable Workflow
+        uses: ./.github/workflows/reusable-workflow.yml@main
+        with:
+          pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
+    
       - name: Checkout code
         uses: actions/checkout@v2
 
