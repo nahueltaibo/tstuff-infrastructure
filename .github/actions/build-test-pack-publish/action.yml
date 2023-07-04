@@ -1,8 +1,8 @@
-name: Build, Test, Pack, and Publish
-
+name: "Build, Test, Pack, and Publish"
+description: "Build, Test, Pack, and Publish the project provided as parameter"
 inputs:
-  pathToProjectFile:
-    description: 'Path to .proj file from root of repo'
+  project-file-path:
+    description: "Path to .proj file from root of repo"
     required: true
 
 jobs:
