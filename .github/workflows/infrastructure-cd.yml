@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: Trigger Reusable Workflow
-        uses: .github/actions/reusable-workflow@main
+        uses: ../actions/reusable-workflow@main
         with:
           pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
     
