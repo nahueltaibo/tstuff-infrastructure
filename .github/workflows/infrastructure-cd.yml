@@ -27,7 +27,7 @@ jobs:
         run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
 
       - name: Build, Test, Pack and Publish Tstuff.Model
-        uses: nahueltaibo/infrastructure/.github/actions/build-test-pack-publish@v1
+        uses: actions/build-test-pack-publish@v1
         with:
           myInput: './Net/TStuff.Model/TStuff.Model.csproj'
           
