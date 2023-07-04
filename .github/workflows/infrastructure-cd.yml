@@ -11,17 +11,9 @@ on:
       - main
 
 jobs:
-    first-job:
+    process-infrastructure:
       runs-on: ubuntu-latest
       steps:
-        - name: Checkout code
-          uses: actions/checkout@v2
-
-        - name: Trigger Reusable Workflow
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
-
         - name: Checkout code
           uses: actions/checkout@v2
 
@@ -33,12 +25,6 @@ jobs:
         - name: Add GitHub Packages Source
           run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
 
-        - name: Build, Test, Pack and Publish Tstuff.Model
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
-
-
         - name: Restore dependencies
           run: dotnet restore ${{env.MODEL_PROJECT}}
 
@@ -47,14 +33,6 @@ jobs:
 
         - name: Run tests
           run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
-
-  #      - name: Bump versions
-  #        uses: SiqiLu/dotnet-bump-version@2.0.0
-  #        with:
-  #          version_files: '**/TStuff.Model.csproj'
-  #          version_mask: 0.0.1
-  #          version_overwrite: "*.*.*"
-  #          github_token: ${{ secrets.GITHUB_TOKEN }}
 
         - name: Publish NuGet package
           run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
