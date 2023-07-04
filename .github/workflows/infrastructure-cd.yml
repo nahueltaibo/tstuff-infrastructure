@@ -23,7 +23,7 @@ jobs:
           dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
 
       - name: Publish NuGet package
-        run: dotnet pack ${{MODEL_PROJECT}} --configuration Release
+        run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
