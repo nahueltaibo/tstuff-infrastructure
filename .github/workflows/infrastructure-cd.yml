@@ -35,7 +35,7 @@ jobs:
         run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
 
       - name: Bump versions
-        uses: SiqiLu/dotnet-bump-version@2.1.0
+        uses: SiqiLu/dotnet-bump-version@2.0.0
         with:
           version_files: ${{env.MODEL_PROJECT}}
           version_mask: 0.0.1.0
