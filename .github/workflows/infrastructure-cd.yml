@@ -41,3 +41,19 @@ jobs:
             project-name: 'TStuff.Data'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Process TStuff.Logic
+          uses: ./.github/actions/hello
+          with:
+            project-path: './Net/TStuff.Logic/TStuff.Logic.csproj'
+            project-name: 'TStuff.Logic'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Process TStuff.WebApi
+          uses: ./.github/actions/hello
+          with:
+            project-path: './Net/TStuff.WebApi/TStuff.WebApi.csproj'
+            project-name: 'TStuff.WebApi'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
