@@ -7,11 +7,9 @@ inputs:
   cd-pat:
     description: 'CD PAT secret'
     required: true
-    default: ${{ secrets.CD_PAT }}
   github-token:
     description: 'GitHub Token secret'
     required: true
-    default: ${{ secrets.GITHUB_TOKEN }}
     
 runs:
   using: "composite"
