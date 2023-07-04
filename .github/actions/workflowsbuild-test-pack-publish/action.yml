@@ -1,26 +1,21 @@
-name: "Build, Test, Pack, and Publish"
+name: Build, Test, Pack and Publish
+inputs:
+  project-file-path:
+    description: Path to the .proj file to process
+    required: true
 
-on:
-  workflow_call:
-    inputs:
-      project-file-path:
-        required: true
-        type: string        
 
-jobs:
-  build-test-pack-publish:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Restore dependencies
-        run: dotnet restore ${{ inputs.project-file-path}}  
+steps:
+  - name: Restore dependencies
+    run: dotnet restore ${{ inputs.project-file-path}}  
 
-      - name: Build
-        run: dotnet build ${{inputs.project-file-path}} --configuration Release --no-restore      
-      
-      - name: Run tests
-        run: dotnet test ${{inputs.project-file-path}} --configuration Release --no-build --verbosity normal
+  - name: Build
+    run: dotnet build ${{inputs.project-file-path}} --configuration Release --no-restore      
+  
+  - name: Run tests
+    run: dotnet test ${{inputs.project-file-path}} --configuration Release --no-build --verbosity normal
 
-      - name: Publish NuGet package
-        run: dotnet pack ${{inputs.project-file-path}} --configuration Release  --no-build --no-restore
-        env:
-          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  - name: Publish NuGet package
+    run: dotnet pack ${{inputs.project-file-path}} --configuration Release  --no-build --no-restore
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
