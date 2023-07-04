@@ -1,0 +1,24 @@
+name: Build, Test, Pack, and Publish
+
+inputs:
+  pathToProjectFile:
+    description: 'Path to .proj file from root of repo'
+    required: true
+
+jobs:
+  build-test-pack-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore dependencies
+        run: dotnet restore ${{inputs.pathToProjectFile}}  
+
+      - name: Build
+        run: dotnet build ${{inputs.pathToProjectFile}} --configuration Release --no-restore      
+      
+      - name: Run tests
+        run: dotnet test ${{inputs.pathToProjectFile}} --configuration Release --no-build --verbosity normal
+
+      - name: Publish NuGet package
+        run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
