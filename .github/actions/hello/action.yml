@@ -14,28 +14,28 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - run: echo Processing './Net/${{project-name}}/${{project-name}}.csproj'.
+    - run: echo Processing ${{ inputs.project-path }}.
       shell: bash
 
     - name: Restore dependencies
-      run: dotnet restore './Net/${{project-name}}/${{project-name}}.csproj'
+      run: dotnet restore ${{inputs.project-path}}
       shell: bash
 
     - name: Build
-      run: dotnet build './Net/${{project-name}}/${{project-name}}.csproj' --configuration Release --no-restore
+      run: dotnet build ${{inputs.project-path}} --configuration Release --no-restore
       shell: bash
 
     - name: Run tests
-      run: dotnet test './Net/${{project-name}}/${{project-name}}.csproj' --configuration Release --no-build --verbosity normal
+      run: dotnet test ${{inputs.project-path}} --configuration Release --no-build --verbosity normal
       shell: bash
 
     - name: Publish NuGet package
-      run: dotnet pack './Net/${{project-name}}/${{project-name}}.csproj' --configuration Release  --no-build --no-restore
+      run: dotnet pack ${{inputs.project-path}} --configuration Release  --no-build --no-restore
       shell: bash
       env:
-        NUGET_AUTH_TOKEN: ${{ inputs.GITHUB_TOKEN }}
+        NUGET_AUTH_TOKEN: ${{ inputs.github-token }}
 
     - name: Publish to GitHub Packages
       #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-      run: dotnet nuget push "**/${{project-name}}.*.nupkg" --api-key ${{ inputs.CD_PAT }} --source "github"
+      run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ inputs.cd-pat }} --source "github"
       shell: bash
