@@ -29,7 +29,7 @@ jobs:
       - name: Build, Test, Pack and Publish Tstuff.Model
         uses: nahueltaibo/infrastructure/.github/actions/build-test-pack-publish@v1
         with:
-          myInput: './Net/TStuff.Model/TStuff.Model.csproj'
+          pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
           
           
       - name: Restore dependencies
