@@ -1,0 +1,26 @@
+name: Reusable Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      pathToProjectFile:
+        description: 'Path to .proj file from the root of the repo'
+        required: true
+
+jobs:
+  build-test-pack-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore dependencies
+        run: dotnet restore ${{ github.event.inputs.pathToProjectFile }}
+
+      - name: Build
+        run: dotnet build ${{ github.event.inputs.pathToProjectFile }} --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test ${{ github.event.inputs.pathToProjectFile }} --configuration Release --no-build --verbosity normal
+
+      - name: Publish NuGet package
+        run: dotnet pack ${{ github.event.inputs.pathToProjectFile }} --configuration Release --no-build --no-restore
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
