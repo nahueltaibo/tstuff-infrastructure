@@ -11,8 +11,8 @@ on:
       - main
 
 jobs:
-  build-test-deploy:
-    runs-on: ubuntu-latest
+    call-workflow-2-in-local-repo:
+      uses: ./.github/workflows/workflow-2.yml
 
     steps:
       - name: Trigger Reusable Workflow
