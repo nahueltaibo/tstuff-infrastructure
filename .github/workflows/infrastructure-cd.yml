@@ -2,7 +2,7 @@ name: Build, Test, and Deploy
 
 env:
   DOTNET_VERSION: '7.x'   
-  MODEL_PROJECT: ./Net/TStuff.Model/TStuff.Model.csproj
+  MODEL_PROJECT: './Net/TStuff.Model/TStuff.Model.csproj'
 
 on:
   push:
