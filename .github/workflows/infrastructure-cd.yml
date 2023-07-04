@@ -26,7 +26,7 @@ jobs:
         run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
 
       - name: Restore dependencies
-        run: dotnet restore
+        run: dotnet restore ${{env.MODEL_PROJECT}}
 
       - name: Build
         run: dotnet build ${{env.MODEL_PROJECT}} --configuration Release --no-restore
