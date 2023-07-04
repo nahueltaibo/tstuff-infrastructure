@@ -29,6 +29,7 @@ jobs:
         - name: Process TStuff.Model
           uses: ./.github/actions/hello
           with:
-            project-path: './Net/TStuff.Model/TStuff.Model.csproj'
+#             project-path: './Net/TStuff.Model/TStuff.Model.csproj'
+            project: 'TStuff.Model'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
