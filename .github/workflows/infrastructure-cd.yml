@@ -11,54 +11,66 @@ on:
       - main
 
 jobs:
-    call-workflow-2-in-local-repo:
-      uses: ./.github/workflows/workflow-2.yml
+    first-job:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v2
 
-    steps:
-      - name: Trigger Reusable Workflow
-        uses: ../actions/reusable-workflow@main
-        with:
-          pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
-    
-      - name: Checkout code
-        uses: actions/checkout@v2
+    call-workflow-passing-data:
+      uses: octo-org/example-repo/.github/workflows/reusable-workflow.yml@main
+      with:
+        config-path: .github/labeler.yml
+      secrets:
+        envPAT: ${{ secrets.envPAT }}
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v1
-        with:
-          dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
+    last-job:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Trigger Reusable Workflow
+          uses: ../actions/reusable-workflow@main
+          with:
+            pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
 
-      - name: Add GitHub Packages Source
-        run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
+        - name: Checkout code
+          uses: actions/checkout@v2
 
-      - name: Build, Test, Pack and Publish Tstuff.Model
-        uses: ./.github/actions/build-test-pack-publish
-        with:
-          project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
-          
-          
-      - name: Restore dependencies
-        run: dotnet restore ${{env.MODEL_PROJECT}}
+        - name: Setup .NET
+          uses: actions/setup-dotnet@v1
+          with:
+            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
 
-      - name: Build
-        run: dotnet build ${{env.MODEL_PROJECT}} --configuration Release --no-restore
+        - name: Add GitHub Packages Source
+          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
 
-      - name: Run tests
-        run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
+        - name: Build, Test, Pack and Publish Tstuff.Model
+          uses: ./.github/actions/build-test-pack-publish
+          with:
+            project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
 
-#      - name: Bump versions
-#        uses: SiqiLu/dotnet-bump-version@2.0.0
-#        with:
-#          version_files: '**/TStuff.Model.csproj'
-#          version_mask: 0.0.1
-#          version_overwrite: "*.*.*"
-#          github_token: ${{ secrets.GITHUB_TOKEN }}
-      
-      - name: Publish NuGet package
-        run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
-        env:
-          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish to GitHub Packages
-        #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-        run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
+        - name: Restore dependencies
+          run: dotnet restore ${{env.MODEL_PROJECT}}
+
+        - name: Build
+          run: dotnet build ${{env.MODEL_PROJECT}} --configuration Release --no-restore
+
+        - name: Run tests
+          run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
+
+  #      - name: Bump versions
+  #        uses: SiqiLu/dotnet-bump-version@2.0.0
+  #        with:
+  #          version_files: '**/TStuff.Model.csproj'
+  #          version_mask: 0.0.1
+  #          version_overwrite: "*.*.*"
+  #          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Publish NuGet package
+          run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
+          env:
+            NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Publish to GitHub Packages
+          #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
+          run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
