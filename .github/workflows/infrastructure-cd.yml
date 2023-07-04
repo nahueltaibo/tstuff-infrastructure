@@ -30,3 +30,5 @@ jobs:
           uses: ./.github/actions/hello
           with:
             project-path: './Net/TStuff.Model/TStuff.Model.csproj'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
