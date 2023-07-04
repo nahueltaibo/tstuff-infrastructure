@@ -45,6 +45,7 @@ jobs:
           run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
           
     process-tstuff-data:
+      needs: process-tstuff-model
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
