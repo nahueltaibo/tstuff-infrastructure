@@ -1,9 +1,15 @@
 name: "Build, Test, Pack, and Publish"
-description: "Build, Test, Pack, and Publish the project provided as parameter"
-inputs:
-  project-file-path:
-    description: "Path to .proj file from root of repo"
-    required: true
+
+on:
+  workflow_call:
+    inputs:
+      project-file-path:
+        required: true
+        type: string
+    secrets:
+      GITHUB_TOKEN:
+        required: true
+        
 
 jobs:
   build-test-pack-publish:
