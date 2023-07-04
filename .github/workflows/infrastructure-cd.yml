@@ -17,18 +17,10 @@ jobs:
         - name: Checkout code
           uses: actions/checkout@v2
 
-    build-test-pack-publish:
-      uses: ./.github/workflows/build-test-pack-publish.yml
-      with:
-        project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
-
-    last-job:
-      runs-on: ubuntu-latest
-      steps:
         - name: Trigger Reusable Workflow
-          uses: ../actions/reusable-workflow@main
+          uses: ./.github/actions/build-test-pack-publish
           with:
-            pathToProjectFile: './Net/TStuff.Model/TStuff.Model.csproj'
+            project-file-path: './Net/TStuff.Model/TStuff.Model.csproj'
 
         - name: Checkout code
           uses: actions/checkout@v2
