@@ -15,7 +15,7 @@
 <PropertyGroup>
   <VersionPrefix>$(VersionPrefix)</VersionPrefix>
   <VersionSuffix>$(VersionSuffix)</VersionSuffix>
-  <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+  <Version>$(VersionPrefix)$(VersionSuffix)</Version>
 </PropertyGroup>
 
   <ItemGroup>
