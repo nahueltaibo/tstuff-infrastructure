@@ -32,4 +32,4 @@ jobs:
 
       - name: Publish to GitHub Packages
         #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-        run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source "github"
+        run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
