@@ -33,3 +33,11 @@ jobs:
             project-name: 'TStuff.Model'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
+            
+        - name: Process TStuff.Data
+          uses: ./.github/actions/hello
+          with:
+            project-path: './Net/TStuff.Data/TStuff.Data.csproj'
+            project-name: 'TStuff.Data'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
