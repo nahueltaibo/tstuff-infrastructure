@@ -27,7 +27,7 @@ jobs:
           run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
 
         - name: Process TStuff.Model
-          uses: ./.github/actions/hello
+          uses: ./.github/actions/build-test-pack-publish
           with:
             project-path: './Net/TStuff.Model/TStuff.Model.csproj'
             project-name: 'TStuff.Model'
@@ -35,7 +35,7 @@ jobs:
             github-token: ${{ secrets.GITHUB_TOKEN }}
             
         - name: Process TStuff.Data
-          uses: ./.github/actions/hello
+          uses: ./.github/actions/build-test-pack-publish
           with:
             project-path: './Net/TStuff.Data/TStuff.Data.csproj'
             project-name: 'TStuff.Data'
@@ -43,7 +43,7 @@ jobs:
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
         - name: Process TStuff.Logic
-          uses: ./.github/actions/hello
+          uses: ./.github/actions/build-test-pack-publish
           with:
             project-path: './Net/TStuff.Logic/TStuff.Logic.csproj'
             project-name: 'TStuff.Logic'
@@ -51,7 +51,7 @@ jobs:
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
         - name: Process TStuff.WebApi
-          uses: ./.github/actions/hello
+          uses: ./.github/actions/build-test-pack-publish
           with:
             project-path: './Net/TStuff.WebApi/TStuff.WebApi.csproj'
             project-name: 'TStuff.WebApi'
