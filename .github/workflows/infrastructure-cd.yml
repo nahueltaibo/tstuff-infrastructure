@@ -31,8 +31,11 @@ jobs:
       - name: Build
         run: dotnet build ${{env.MODEL_PROJECT}} --configuration Release --no-restore
 
+      - name: Run tests
+        run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
+
       - name: Publish NuGet package
-        run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release
+        run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
