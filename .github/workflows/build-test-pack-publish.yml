@@ -1,5 +1,10 @@
 name: Build, Test, Pack, and Publish
 
+on:
+  push:
+    branches:
+      - main
+      
 inputs:
   pathToProjectFile:
     description: 'Path to .proj file from root of repo'
