@@ -40,5 +40,5 @@ runs:
 
     - name: Publish to GitHub Packages
       #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-      run: dotnet nuget push "**/${{project-name}}.*.nupkg" --api-key ${{ inputs.cd-pat }} --source "github"
+      run: dotnet nuget push "**/${{ inputs.project-name }}.*.nupkg" --api-key ${{ inputs.cd-pat }} --source "github"
       shell: bash
