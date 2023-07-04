@@ -28,6 +28,6 @@ jobs:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to GitHub Packages
-        run: dotnet nuget push **/TStuff.Model.*.nupkg --source "github"
+        run: dotnet nuget push **/TStuff.Model.*.nupkg --source "https://nuget.pkg.github.com/nahueltaibo/index.json"
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
