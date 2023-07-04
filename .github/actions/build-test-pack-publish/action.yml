@@ -1,5 +1,4 @@
-name: 'Hello World'
-description: 'Greet someone'
+name: 'Build Test Pack and Publish'
 inputs:
   project-path:
     description: 'Path to the project to process'
