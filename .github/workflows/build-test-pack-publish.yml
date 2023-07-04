@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Restore dependencies
-        run: dotnet restore ${{ github.event.inputs.project-file-path}}  
+        run: dotnet restore ${{ inputs.project-file-path}}  
 
       - name: Build
         run: dotnet build ${{inputs.project-file-path}} --configuration Release --no-restore      
