@@ -18,67 +18,15 @@ jobs:
         - name: Checkout code
           uses: actions/checkout@v2
 
-        - name: Checkout code
+        - name: Setup .NET
+          uses: actions/setup-dotnet@v1
+          with:
+            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
+
+        - name: Add GitHub Packages Source
+          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
+
+        - name: Process TStuff.Model
           uses: ./.github/actions/hello
           with:
-            who-to-greet: 'Mona the Octocat'
-
-        - name: Setup .NET
-          uses: actions/setup-dotnet@v1
-          with:
-            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
-
-        - name: Add GitHub Packages Source
-          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
-
-        - name: Restore dependencies
-          run: dotnet restore ${{env.MODEL_PROJECT}}
-
-        - name: Build
-          run: dotnet build ${{env.MODEL_PROJECT}} --configuration Release --no-restore
-
-        - name: Run tests
-          run: dotnet test ${{env.MODEL_PROJECT}} --configuration Release --no-build --verbosity normal
-
-        - name: Publish NuGet package
-          run: dotnet pack ${{env.MODEL_PROJECT}} --configuration Release  --no-build --no-restore
-          env:
-            NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-        - name: Publish to GitHub Packages
-          #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-          run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
-          
-    process-tstuff-data:
-      needs: process-tstuff-model
-      runs-on: ubuntu-latest
-      steps:
-        - name: Checkout code
-          uses: actions/checkout@v2
-
-        - name: Setup .NET
-          uses: actions/setup-dotnet@v1
-          with:
-            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
-
-        - name: Add GitHub Packages Source
-          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
-
-        - name: Restore dependencies
-          run: dotnet restore ${{env.DATA_PROJECT}}
-
-        - name: Build
-          run: dotnet build ${{env.DATA_PROJECT}} --configuration Release --no-restore
-
-        - name: Run tests
-          run: dotnet test ${{env.DATA_PROJECT}} --configuration Release --no-build --verbosity normal
-
-        - name: Publish NuGet package
-          run: dotnet pack ${{env.DATA_PROJECT}} --configuration Release  --no-build --no-restore
-          env:
-            NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-        - name: Publish to GitHub Packages
-          #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
-          run: dotnet nuget push "**/TStuff.Model.*.nupkg" --api-key ${{ secrets.CD_PAT }} --source "github"
-
+            project-path: './Net/TStuff.Model/TStuff.Model.csproj'
