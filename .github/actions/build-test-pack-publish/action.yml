@@ -1,21 +1,43 @@
-name: Build, Test, Pack and Publish
+name: 'Build Test Pack and Publish'
 inputs:
-  project-file-path:
-    description: Path to the .proj file to process
+  project-path:
+    description: 'Path to the project to process'
     required: true
+  project-name:
+    description: 'Name of the project to process'
+    required: true
+  cd-pat:
+    description: 'CD PAT secret'
+    required: true
+  github-token:
+    description: 'GitHub Token secret'
+    required: true
+    
+runs:
+  using: "composite"
+  steps:
+    - run: echo Processing ${{ inputs.project-path }}.
+      shell: bash
 
+    - name: Restore dependencies
+      run: dotnet restore ${{inputs.project-path}}
+      shell: bash
 
-steps:
-  - name: Restore dependencies
-    run: dotnet restore ${{ inputs.project-file-path}}  
+    - name: Build
+      run: dotnet build ${{inputs.project-path}} --configuration Release --no-restore
+      shell: bash
 
-  - name: Build
-    run: dotnet build ${{inputs.project-file-path}} --configuration Release --no-restore      
-  
-  - name: Run tests
-    run: dotnet test ${{inputs.project-file-path}} --configuration Release --no-build --verbosity normal
+    - name: Run tests
+      run: dotnet test ${{inputs.project-path}} --configuration Release --no-build --verbosity normal
+      shell: bash
 
-  - name: Publish NuGet package
-    run: dotnet pack ${{inputs.project-file-path}} --configuration Release  --no-build --no-restore
-    env:
-      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Publish NuGet package
+      run: dotnet pack ${{inputs.project-path}} --configuration Release  --no-build --no-restore
+      shell: bash
+      env:
+        NUGET_AUTH_TOKEN: ${{ inputs.github-token }}
+
+    - name: Publish to GitHub Packages
+      #run: dotnet nuget push **/TStuff.Model.*.nupkg --source github
+      run: dotnet nuget push "**/${{ inputs.project-name }}.*.nupkg" --api-key ${{ inputs.cd-pat }} --source "github"
+      shell: bash
