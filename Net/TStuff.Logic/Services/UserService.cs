@@ -1,9 +1,11 @@
 ﻿using Auth0.AuthenticationApi;
 using Auth0.AuthenticationApi.Models;
 using Auth0.ManagementApi;
+using Auth0.ManagementApi.Models;
 using Microsoft.Extensions.Options;
-using TStuff.Model;
 using TStuff.Model.Configuration;
+using TStuff.Model.Queries;
+using User = TStuff.Model.User;
 
 namespace TStuff.Logic.Services
 {
@@ -28,13 +30,46 @@ namespace TStuff.Logic.Services
 			// Get the user details for a specific user
 			var user = await client.Users.GetAsync(id);
 
+			return MapToUser(user);
+		}
+
+
+		public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
+		{
+			var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+
+			// Get the user details for a specific user
+			var result = await client.Users.GetAllAsync(new GetUsersRequest());
+
+			var response = new QueryResponse<User>
+			{
+				Page = result.Paging.Start / result.Paging.Limit,
+				Total = result.Paging.Total,
+				TotalPages = result.Paging.Total / result.Paging.Limit,
+				Data = result.Select(MapToUser)
+			};
+
+			return response;
+		}
+
+		private User MapToUser(Auth0.ManagementApi.Models.User user)
+		{
 			return new User
 			{
 				Id = user.UserId,
 				Name = user.FullName,
-				Email = user.Email
+				Email = user.Email,
+				PhoneNumber = user.PhoneNumber,
+				Picture = user.Picture,
+				CreatedAt = user.CreatedAt,
+				LastIpAddress = user.LastIpAddress,
+				LastLogin = user.LastLogin,
+				LoginsCount = user.LoginsCount,
+				EmailVerified = user.EmailVerified,
+				PhoneVerified = user.PhoneVerified
 			};
 		}
+
 
 		private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
 		{
