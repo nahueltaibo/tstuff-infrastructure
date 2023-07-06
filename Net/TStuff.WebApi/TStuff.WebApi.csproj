@@ -15,8 +15,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1" PrivateAssets="All" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
-    <PackageReference Include="TStuff.Data" Version="1.0.0-*" AllowPrerelease="true" />
-    <PackageReference Include="TStuff.Logic" Version="1.0.0-*" AllowPrerelease="true" />
-    <PackageReference Include="TStuff.Model" Version="1.0.0-*" AllowPrerelease="true" />
+    <PackageReference Include="TStuff.Data" Version="1.0.*" />
+    <PackageReference Include="TStuff.Logic" Version="1.0.*" />
+    <PackageReference Include="TStuff.Model" Version="1.0.*" />
   </ItemGroup>
 </Project>
