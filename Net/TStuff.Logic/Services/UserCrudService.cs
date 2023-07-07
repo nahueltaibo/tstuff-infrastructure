@@ -34,7 +34,7 @@ namespace TStuff.Logic.Services
 			await base.DeleteAsync(id);
 		}
 
-		public override IEnumerable<UD> GetAllByIdsAsync(IEnumerable<string> ids)
+		public override IEnumerable<UD> GetAllById(IEnumerable<string> ids)
 		{
 			var userId = GetUserId();
 

@@ -24,7 +24,7 @@ namespace TStuff.Logic.Services
 			return await Task.FromResult(repository.AsQueryable());
 		}
 
-		public virtual IEnumerable<D> GetAllByIdsAsync(IEnumerable<string> ids)
+		public virtual IEnumerable<D> GetAllById(IEnumerable<string> ids)
 		{
 			string[] idsArray = ids.ToArray();
 			return repository.FilterBy(d => idsArray.Contains(d.Id));
