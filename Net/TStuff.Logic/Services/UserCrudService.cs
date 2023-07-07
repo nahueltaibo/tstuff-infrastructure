@@ -34,6 +34,16 @@ namespace TStuff.Logic.Services
 			await base.DeleteAsync(id);
 		}
 
+		public override IEnumerable<UD> GetAllByIdsAsync(IEnumerable<string> ids)
+		{
+			var userId = GetUserId();
+
+			string[] idsArray = ids.ToArray();
+
+			// Limit the results by the user id
+			return repository.FilterBy(d => d.UserId == userId && idsArray.Contains(d.Id));
+		}
+
 		public override async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
 		{
 			var userId = GetUserId();

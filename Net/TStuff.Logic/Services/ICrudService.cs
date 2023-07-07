@@ -8,6 +8,13 @@ namespace TStuff.Logic.Services
 	{
 		Task<IEnumerable<D>> GetAllAsync();
 
+		/// <summary>
+		/// Gets all documents with the given ids
+		/// </summary>
+		/// <param name="ids"></param>
+		/// <returns></returns>
+		IEnumerable<D> GetAllByIdsAsync(IEnumerable<string> ids);
+
 		Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters);
 
 		Task<D> GetByIdAsync(string id);
