@@ -35,6 +35,8 @@ namespace TStuff.Data.Repositories
 
 		Task<D> ReplaceOneAsync(D document);
 
+		Task<IEnumerable<D>> ReplaceManyAsync(IEnumerable<D> documents);
+
 		Task DeleteOneAsync(Expression<Func<D, bool>> filterExpression);
 
 		Task DeleteByIdAsync(string id);

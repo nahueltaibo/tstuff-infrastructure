@@ -93,6 +93,25 @@ namespace TStuff.Data.Repositories
 			return await this.FindByIdAsync(document.Id);
 		}
 
+		public async Task<IEnumerable<D>> ReplaceManyAsync(IEnumerable<D> documents)
+		{
+			var bulkWriteModels = new List<ReplaceOneModel<D>>();
+
+			foreach (var document in documents)
+			{
+				var filter = Builders<D>.Filter.Eq("_id", document.Id);
+				var replacement = new ReplaceOneModel<D>(filter, document) { IsUpsert = true };
+				bulkWriteModels.Add(replacement);
+			}
+
+			var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+			await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
+
+			// Return the updated documents
+			var updatedDocuments = await collection.FindAsync(Builders<D>.Filter.In("_id", documents.Select(d => d.Id)));
+			return await updatedDocuments.ToListAsync();
+		}
+
 		public Task DeleteOneAsync(Expression<Func<D, bool>> filterExpression)
 		{
 			return Task.Run(() => collection.FindOneAndDeleteAsync(filterExpression));
@@ -219,6 +238,5 @@ namespace TStuff.Data.Repositories
 
 			return sortDefinition;
 		}
-
 	}
 }
