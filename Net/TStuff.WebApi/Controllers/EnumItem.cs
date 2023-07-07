@@ -1,4 +1,6 @@
-﻿namespace TStuff.WebApi.Controllers
+﻿#nullable disable warnings
+
+namespace TStuff.WebApi.Controllers
 {
 	public class EnumItem
 	{

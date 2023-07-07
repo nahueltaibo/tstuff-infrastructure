@@ -9,7 +9,7 @@ namespace TStuff.WebApi.Controllers
 	public abstract class EnumController<TEnum> : ControllerBase where TEnum : Enum
 	{
 		[HttpGet]
-		public async Task<ActionResult<IEnumerable<EnumItem>>> GetAll()
+		public ActionResult<IEnumerable<EnumItem>> GetAll()
 		{
 			var enumList = new List<EnumItem>();
 			foreach (TEnum enumValue in Enum.GetValues(typeof(TEnum)))

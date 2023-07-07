@@ -179,7 +179,7 @@ namespace TStuff.Data.Repositories
 					else
 					{
 						//filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
-						filterDefinition &= filterBuilder.Regex(fieldName, new BsonRegularExpression(fieldValue.ToObject<object>().ToString(), "i"));
+						filterDefinition &= filterBuilder.Regex(fieldName, new BsonRegularExpression(fieldValue?.ToObject<object>()?.ToString(), "i"));
 					}
 				}
 			}
@@ -192,9 +192,12 @@ namespace TStuff.Data.Repositories
 			var nestedFilters = new List<FilterDefinition<D>>();
 
 			var nestedObject = fieldValue.ToObject<Dictionary<string, object>>();
-			foreach (var property in nestedObject)
+			if (nestedObject != null)
 			{
-				nestedFilters.Add(filterBuilder.Eq(property.Key, property.Value));
+				foreach (var property in nestedObject)
+				{
+					nestedFilters.Add(filterBuilder.Eq(property.Key, property.Value));
+				}
 			}
 
 			return nestedFilters;

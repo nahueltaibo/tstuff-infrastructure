@@ -34,7 +34,7 @@ namespace TStuff.Logic.Services
 			await base.DeleteAsync(id);
 		}
 
-		public async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
+		public override async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
 		{
 			var userId = GetUserId();
 
@@ -72,7 +72,7 @@ namespace TStuff.Logic.Services
 		}
 
 
-		protected string GetUserId()
+		protected string? GetUserId()
 		{
 			return httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 		}

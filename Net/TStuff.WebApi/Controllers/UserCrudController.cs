@@ -42,7 +42,7 @@ namespace TStuff.WebApi.Controllers
 		{
 			var result = await service.CreateAsync(document);
 
-			return CreatedAtRoute(new { id = result.Id.ToString() }, result);
+			return CreatedAtRoute(new { id = result?.Id?.ToString() }, result);
 		}
 
 		[HttpPut("{id:length(24)}")]

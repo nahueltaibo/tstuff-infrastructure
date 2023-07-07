@@ -24,7 +24,7 @@ namespace TStuff.Logic.Services
 			return await Task.FromResult(repository.AsQueryable());
 		}
 
-		public async Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters)
+		public virtual async Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters)
 		{
 			return await repository.FindAsync(queryParameters);
 		}
