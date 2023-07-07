@@ -35,11 +35,21 @@ namespace TStuff.Data.Repositories
 
 		Task<D> ReplaceOneAsync(D document);
 
+		/// <summary>
+		/// Bulk operation that updates all provided documents finding them by their <see cref="Document.Id"/>
+		/// </summary>
+		/// <param name="documents">The documents to delete</param>
 		Task<IEnumerable<D>> ReplaceManyAsync(IEnumerable<D> documents);
 
 		Task DeleteOneAsync(Expression<Func<D, bool>> filterExpression);
 
 		Task DeleteByIdAsync(string id);
+
+		/// <summary>
+		/// Bulk operation that deletes all provided documents finding them by their <see cref="Document.Id"/>
+		/// </summary>
+		/// <param name="documents">The documents to delete</param>
+		Task DeleteManyAsync(IEnumerable<D> documents);
 
 		Task DeleteManyAsync(Expression<Func<D, bool>> filterExpression);
 	}

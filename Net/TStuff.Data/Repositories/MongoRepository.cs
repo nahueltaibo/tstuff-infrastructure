@@ -131,6 +131,21 @@ namespace TStuff.Data.Repositories
 			return Task.Run(() => collection.DeleteManyAsync(filterExpression));
 		}
 
+		public async Task DeleteManyAsync(IEnumerable<D> documents)
+		{
+			var bulkWriteModels = new List<WriteModel<D>>();
+
+			foreach (var document in documents)
+			{
+				var filter = Builders<D>.Filter.Eq("_id", document.Id);
+				var deleteOneModel = new DeleteOneModel<D>(filter);
+				bulkWriteModels.Add(deleteOneModel);
+			}
+
+			var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+			await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
+		}
+
 		public Task<IEnumerable<Document>> GetAllAsync()
 		{
 			throw new NotImplementedException();
