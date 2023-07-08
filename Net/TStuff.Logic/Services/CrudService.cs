@@ -35,14 +35,14 @@ namespace TStuff.Logic.Services
 			return await repository.FindAsync(queryParameters);
 		}
 
-		public virtual async Task<D> GetByIdAsync(string id)
+		public virtual async Task<D?> GetByIdAsync(string id)
 		{
 			var result = await repository.FindByIdAsync(id);
 
 			return result;
 		}
 
-		public async Task<D> GetOneAsync(Expression<Func<D, bool>> value)
+		public async Task<D?> GetOneAsync(Expression<Func<D, bool>> value)
 		{
 			var result = await repository.FindOneAsync(value);
 

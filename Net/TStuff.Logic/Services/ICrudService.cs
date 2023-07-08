@@ -17,9 +17,9 @@ namespace TStuff.Logic.Services
 
 		Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters);
 
-		Task<D> GetByIdAsync(string id);
+		Task<D?> GetByIdAsync(string id);
 
-		Task<D> GetOneAsync(Expression<Func<D, bool>> value);
+		Task<D?> GetOneAsync(Expression<Func<D, bool>> value);
 
 		Task<D> CreateAsync(D document);
 
