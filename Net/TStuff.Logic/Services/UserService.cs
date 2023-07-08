@@ -21,7 +21,7 @@ namespace TStuff.Logic.Services
 			managementApiToken = GetManagementApiToken(auth0Options).Result;
 		}
 
-		public async Task<User> GetByIdAsync(string id)
+		public async Task<User?> GetByIdAsync(string id)
 		{
 			// Create an Auth0 Management API client
 
@@ -32,7 +32,6 @@ namespace TStuff.Logic.Services
 
 			return MapToUser(user);
 		}
-
 
 		public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
 		{
@@ -69,7 +68,6 @@ namespace TStuff.Logic.Services
 				PhoneVerified = user.PhoneVerified
 			};
 		}
-
 
 		private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
 		{

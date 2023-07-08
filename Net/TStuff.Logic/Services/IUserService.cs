@@ -5,7 +5,7 @@ namespace TStuff.Logic.Services
 {
 	public interface IUserService
 	{
-		Task<User> GetByIdAsync(string id);
+		Task<User?> GetByIdAsync(string id);
 
 		Task<QueryResponse<User>> GetAllAsync(int? page = 1);
 	}
