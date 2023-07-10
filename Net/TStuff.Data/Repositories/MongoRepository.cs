@@ -187,7 +187,7 @@ namespace TStuff.Data.Repositories
 
 				foreach (var property in jObject.Properties())
 				{
-					var fieldName = property.Name;
+					var fieldName = property.Name == "id" ? "_id" : property.Name;
 					var fieldValue = property.Value;
 
 					if (fieldValue.Type == JTokenType.Object)
@@ -198,17 +198,8 @@ namespace TStuff.Data.Repositories
 					}
 					else if (fieldValue.Type == JTokenType.Array)
 					{
-						if (fieldName == "id")
-						{
-							var fieldValues = fieldValue.ToObject<IEnumerable<string>>();
-							filterDefinition = filterBuilder.In(x => x.Id, fieldValues);
-							filterDefinition &= filterBuilder.In("_id", fieldValues.Select(id => new ObjectId(id)));
-						}
-						else
-						{
-							var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
-							filterDefinition &= filterBuilder.In(fieldName, fieldValues);
-						}
+						var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
+						filterDefinition &= filterBuilder.In(fieldName, fieldValues);
 					}
 					else
 					{
