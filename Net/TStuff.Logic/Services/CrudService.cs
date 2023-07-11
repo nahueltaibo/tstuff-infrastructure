@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using TStuff.Data.Repositories;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
@@ -59,10 +60,14 @@ namespace TStuff.Logic.Services
 			return await this.repository.ReplaceManyAsync(documents);
 		}
 
+		public virtual async Task DeleteAsync(D document)
+		{
+			await this.DeleteAsync(document.Id);
+		}
+
 		public virtual async Task DeleteAsync(string id)
 		{
 			await repository.DeleteByIdAsync(id);
 		}
-
 	}
 }

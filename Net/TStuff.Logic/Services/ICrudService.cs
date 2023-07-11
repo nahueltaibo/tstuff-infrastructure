@@ -27,6 +27,8 @@ namespace TStuff.Logic.Services
 
 		Task<IEnumerable<D>> UpdateManyAsync(IEnumerable<D> documents);
 
+		Task DeleteAsync(D document);
+
 		Task DeleteAsync(string id);
 	}
 }
