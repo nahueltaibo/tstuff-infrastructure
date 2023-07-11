@@ -59,7 +59,7 @@ namespace TStuff.Logic.Services
 			return Task.FromResult(repository.FilterBy(userDocument => userDocument.UserId == userId));
 		}
 
-		public override async Task<UD> GetByIdAsync(string id)
+		public override async Task<UD?> GetByIdAsync(string id)
 		{
 			var userId = GetUserId();
 
