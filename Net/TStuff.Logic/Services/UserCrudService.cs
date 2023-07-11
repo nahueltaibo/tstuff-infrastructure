@@ -81,6 +81,19 @@ namespace TStuff.Logic.Services
 			return await base.UpdateAsync(document);
 		}
 
+		public override async Task<IEnumerable<UD>> UpdateManyAsync(IEnumerable<UD> documents)
+		{
+			var userId = GetUserId();
+
+			if (documents.Any(d => d.UserId != userId))
+			{
+				throw new NotAuthorizedException();
+			}
+
+			// Only allow updating the documents that belong to the logged in user
+			return await base.UpdateManyAsync(documents);
+		}
+
 
 		protected string? GetUserId()
 		{

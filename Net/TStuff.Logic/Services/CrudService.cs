@@ -54,9 +54,15 @@ namespace TStuff.Logic.Services
 			return await repository.ReplaceOneAsync(document);
 		}
 
+		public virtual async Task<IEnumerable<D>> UpdateManyAsync(IEnumerable<D> documents)
+		{
+			return await this.repository.ReplaceManyAsync(documents);
+		}
+
 		public virtual async Task DeleteAsync(string id)
 		{
 			await repository.DeleteByIdAsync(id);
 		}
+
 	}
 }
