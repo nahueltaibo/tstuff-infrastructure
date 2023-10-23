@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <PackageReference Include="Auth0.AuthenticationApi" Version="7.22.2" />
-    <PackageReference Include="Auth0.ManagementApi" Version="7.22.2" />
+    <PackageReference Include="Auth0.ManagementApi" Version="7.23.0" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.1.1" PrivateAssets="All" />
     <PackageReference Include="SendGrid" Version="9.28.1" />
