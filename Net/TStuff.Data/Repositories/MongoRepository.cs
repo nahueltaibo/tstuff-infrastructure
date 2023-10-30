@@ -138,6 +138,14 @@ namespace TStuff.Data.Repositories
 			throw new NotImplementedException();
 		}
 
+		/// <summary>
+		/// Finds all documents in the collection
+		/// </summary>
+		/// <param name="filter"></param>
+		/// <param name="sort"></param>
+		/// <param name="page">The size of each page (if any) default is 50</param>
+		/// <param name="pageSize">If pagesize is 0, then all records will be returned</param>
+		/// <returns></returns>
 		public async Task<QueryResponse<D>> FindAsync(
 			FilterDefinition<D>? filter = null,
 			SortDefinition<D>? sort = null,
@@ -145,11 +153,19 @@ namespace TStuff.Data.Repositories
 			int pageSize = 50)
 		{
 			var totalItems = await collection.CountDocumentsAsync(filter);
-			var items = await collection.Find(filter)
-										 .Sort(sort)
-										 .Skip((page - 1) * pageSize)
-										 .Limit(pageSize)
-										 .ToListAsync();
+
+			var search = collection
+				.Find(filter)
+				.Sort(sort);
+
+			if (pageSize > 0)
+			{
+				search = search
+					.Skip((page - 1) * pageSize)
+					.Limit(pageSize);
+			}
+
+			var items = await search.ToListAsync();
 
 			return new QueryResponse<D>
 			{
