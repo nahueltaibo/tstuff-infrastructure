@@ -1,5 +1,8 @@
-﻿using System.Linq.Expressions;
-using System.Runtime.CompilerServices;
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
+using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 using TStuff.Data.Repositories;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
@@ -20,20 +23,31 @@ namespace TStuff.Logic.Services
 			return await repository.InsertOneAsync(document);
 		}
 
-		public virtual async Task<IEnumerable<D>> GetAllAsync()
-		{
-			return await Task.FromResult(repository.AsQueryable());
-		}
 
-		public virtual IEnumerable<D> GetAllById(IEnumerable<string> ids)
+		public virtual async Task<IEnumerable<D>> GetAllByIdAsync(IEnumerable<string> ids)
 		{
 			string[] idsArray = ids.ToArray();
-			return repository.FilterBy(d => idsArray.Contains(d.Id));
+
+			var filterBuilder = Builders<D>.Filter;
+			var filter = filterBuilder.Empty;
+
+			filter &= filterBuilder.In(d => d.Id, ids);
+
+			var items = await this.repository.FindAsync(filter, null, 1, ids.Count());
+
+			return items.Data;
 		}
 
-		public virtual async Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters)
+		public virtual async Task<QueryResponse<D>> GetAllAsync(QueryParameters? queryParameters = null)
 		{
-			return await repository.FindAsync(queryParameters);
+			var filter = this.BuildFilter(queryParameters?.Filter);
+			var sort = this.BuildSort(queryParameters?.SortBy, queryParameters?.SortOrder);
+
+			return await repository.FindAsync(
+				filter,
+				sort,
+				queryParameters?.Page ?? QueryParameters.DefaultPage,
+				queryParameters?.PageSize ?? QueryParameters.DefaultPageSize);
 		}
 
 		public virtual async Task<D?> GetByIdAsync(string id)
@@ -68,6 +82,75 @@ namespace TStuff.Logic.Services
 		public virtual async Task DeleteAsync(string id)
 		{
 			await repository.DeleteByIdAsync(id);
+		}
+
+		protected FilterDefinition<D> BuildFilter(string? filterString)
+		{
+			var filterBuilder = Builders<D>.Filter;
+			var filterDefinition = filterBuilder.Empty;
+
+			if (!string.IsNullOrEmpty(filterString))
+			{
+				var jObject = JObject.Parse(filterString);
+
+				foreach (var property in jObject.Properties())
+				{
+					var fieldName = property.Name == "id" ? "_id" : property.Name;
+					var fieldValue = property.Value;
+
+					if (fieldValue.Type == JTokenType.Object)
+					{
+						var nestedFilters = GetNestedFilters(fieldValue);
+						var nestedFilter = filterBuilder.And(nestedFilters);
+						filterDefinition &= filterBuilder.Eq(fieldName, nestedFilter);
+					}
+					else if (fieldValue.Type == JTokenType.Array)
+					{
+						var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
+						filterDefinition &= filterBuilder.In(fieldName, fieldValues);
+					}
+					else
+					{
+						//filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
+						filterDefinition &= filterBuilder.Regex(fieldName, new BsonRegularExpression(fieldValue?.ToObject<object>()?.ToString(), "i"));
+					}
+				}
+			}
+			return filterDefinition;
+		}
+
+		private IEnumerable<FilterDefinition<D>> GetNestedFilters(JToken fieldValue)
+		{
+			var filterBuilder = Builders<D>.Filter;
+			var nestedFilters = new List<FilterDefinition<D>>();
+
+			var nestedObject = fieldValue.ToObject<Dictionary<string, object>>();
+			if (nestedObject != null)
+			{
+				foreach (var property in nestedObject)
+				{
+					nestedFilters.Add(filterBuilder.Eq(property.Key, property.Value));
+				}
+			}
+
+			return nestedFilters;
+		}
+
+		protected SortDefinition<D> BuildSort(string sortBy, string sortOrder)
+		{
+			if (string.IsNullOrEmpty(sortBy) || string.IsNullOrEmpty(sortOrder))
+			{
+				return Builders<D>.Sort.Ascending("id");
+			}
+
+			var sortDefinition = sortOrder.ToLower() switch
+			{
+				"asc" => Builders<D>.Sort.Ascending(sortBy),
+				"desc" => Builders<D>.Sort.Descending(sortBy),
+				_ => Builders<D>.Sort.Ascending("id"),
+			};
+
+			return sortDefinition;
 		}
 	}
 }

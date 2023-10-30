@@ -6,14 +6,12 @@ namespace TStuff.Logic.Services
 {
 	public interface ICrudService<D> where D : Document
 	{
-		Task<IEnumerable<D>> GetAllAsync();
-
 		/// <summary>
 		/// Gets all documents with the given ids
 		/// </summary>
 		/// <param name="ids"></param>
 		/// <returns></returns>
-		IEnumerable<D> GetAllById(IEnumerable<string> ids);
+		Task<IEnumerable<D>> GetAllByIdAsync(IEnumerable<string> ids);
 
 		Task<QueryResponse<D>> GetAllAsync(QueryParameters queryParameters);
 

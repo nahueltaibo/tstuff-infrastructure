@@ -39,19 +39,6 @@ namespace TStuff.Data.Repositories
 			return collection.AsQueryable();
 		}
 
-		public virtual IEnumerable<D> FilterBy(
-			Expression<Func<D, bool>> filterExpression)
-		{
-			return collection.Find(filterExpression).ToEnumerable();
-		}
-
-		public virtual IEnumerable<TProjected> FilterBy<TProjected>(
-			Expression<Func<D, bool>> filterExpression,
-			Expression<Func<D, TProjected>> projectionExpression)
-		{
-			return collection.Find(filterExpression).Project(projectionExpression).ToEnumerable();
-		}
-
 		public virtual Task<D> FindOneAsync(Expression<Func<D, bool>> filterExpression)
 		{
 			return Task.Run(() => collection.Find(filterExpression).FirstOrDefaultAsync());
@@ -151,98 +138,27 @@ namespace TStuff.Data.Repositories
 			throw new NotImplementedException();
 		}
 
-		public async Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters, string? userId = null)
+		public async Task<QueryResponse<D>> FindAsync(
+			FilterDefinition<D>? filter = null,
+			SortDefinition<D>? sort = null,
+			int page = 1,
+			int pageSize = 50)
 		{
-			var filter = BuildFilter(queryParameters, userId);
-			var sort = BuildSort(queryParameters);
-
 			var totalItems = await collection.CountDocumentsAsync(filter);
 			var items = await collection.Find(filter)
 										 .Sort(sort)
-										 .Skip((queryParameters.Page - 1) * queryParameters.PageSize)
-										 .Limit(queryParameters.PageSize)
+										 .Skip((page - 1) * pageSize)
+										 .Limit(pageSize)
 										 .ToListAsync();
 
 			return new QueryResponse<D>
 			{
 				Data = items,
-				Total = (int)totalItems
+				Total = (int)totalItems,
+				Page = page,
+				TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
 			};
 		}
 
-		private FilterDefinition<D> BuildFilter(QueryParameters queryParameters, string? userId = null)
-		{
-			var filterParams = queryParameters.Filter;
-			var filterBuilder = Builders<D>.Filter;
-			var filterDefinition = filterBuilder.Empty;
-
-			if (!string.IsNullOrEmpty(userId))
-			{
-				filterDefinition &= filterBuilder.Eq("userId", userId);
-			}
-
-			if (!string.IsNullOrEmpty(filterParams))
-			{
-				var jObject = JObject.Parse(filterParams);
-
-				foreach (var property in jObject.Properties())
-				{
-					var fieldName = property.Name == "id" ? "_id" : property.Name;
-					var fieldValue = property.Value;
-
-					if (fieldValue.Type == JTokenType.Object)
-					{
-						var nestedFilters = GetNestedFilters(fieldValue);
-						var nestedFilter = filterBuilder.And(nestedFilters);
-						filterDefinition &= filterBuilder.Eq(fieldName, nestedFilter);
-					}
-					else if (fieldValue.Type == JTokenType.Array)
-					{
-						var fieldValues = fieldValue.ToObject<IEnumerable<object>>();
-						filterDefinition &= filterBuilder.In(fieldName, fieldValues);
-					}
-					else
-					{
-						//filterDefinition &= filterBuilder.Eq(fieldName, fieldValue.ToObject<object>());
-						filterDefinition &= filterBuilder.Regex(fieldName, new BsonRegularExpression(fieldValue?.ToObject<object>()?.ToString(), "i"));
-					}
-				}
-			}
-			return filterDefinition;
-		}
-
-		private IEnumerable<FilterDefinition<D>> GetNestedFilters(JToken fieldValue)
-		{
-			var filterBuilder = Builders<D>.Filter;
-			var nestedFilters = new List<FilterDefinition<D>>();
-
-			var nestedObject = fieldValue.ToObject<Dictionary<string, object>>();
-			if (nestedObject != null)
-			{
-				foreach (var property in nestedObject)
-				{
-					nestedFilters.Add(filterBuilder.Eq(property.Key, property.Value));
-				}
-			}
-
-			return nestedFilters;
-		}
-
-		private SortDefinition<D> BuildSort(QueryParameters queryParameters)
-		{
-			if (string.IsNullOrEmpty(queryParameters.SortOrder) || string.IsNullOrEmpty(queryParameters.SortBy))
-			{
-				return Builders<D>.Sort.Ascending("id");
-			}
-
-			var sortDefinition = queryParameters.SortOrder.ToLower() switch
-			{
-				"asc" => Builders<D>.Sort.Ascending(queryParameters.SortBy),
-				"desc" => Builders<D>.Sort.Descending(queryParameters.SortBy),
-				_ => Builders<D>.Sort.Ascending("id"),
-			};
-
-			return sortDefinition;
-		}
 	}
 }

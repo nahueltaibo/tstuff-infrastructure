@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using MongoDB.Driver;
 using System.Security.Claims;
 using TStuff.Data.Repositories;
 using TStuff.Model.Data;
@@ -34,29 +35,36 @@ namespace TStuff.Logic.Services
 			await base.DeleteAsync(id);
 		}
 
-		public override IEnumerable<UD> GetAllById(IEnumerable<string> ids)
+		public override async Task<IEnumerable<UD>> GetAllByIdAsync(IEnumerable<string> ids)
 		{
 			var userId = GetUserId();
 
 			string[] idsArray = ids.ToArray();
+			var filterBuilder = Builders<UD>.Filter;
+			var filter = filterBuilder.Empty;
 
-			// Limit the results by the user id
-			return repository.FilterBy(d => d.UserId == userId && idsArray.Contains(d.Id));
+			filter &= filterBuilder.Eq(d => d.UserId, userId);
+			filter &= filterBuilder.In(d => d.Id, ids);
+
+			var items = await this.repository.FindAsync(filter, null, 1, ids.Count());
+
+			return items.Data;
 		}
 
 		public override async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
 		{
 			var userId = GetUserId();
 
-			return await repository.FindAsync(queryParameters, userId);
-			//return Task.FromResult(repository.FilterBy(userDocument => userDocument.UserId == userId));
-		}
+			var filter = this.BuildFilter(queryParameters?.Filter);
+			var sort = this.BuildSort(queryParameters?.SortBy, queryParameters?.SortOrder);
 
-		public override Task<IEnumerable<UD>> GetAllAsync()
-		{
-			var userId = GetUserId();
+			filter &= Builders<UD>.Filter.Eq(d => d.UserId, userId);
 
-			return Task.FromResult(repository.FilterBy(userDocument => userDocument.UserId == userId));
+			return await repository.FindAsync(
+				filter,
+				sort,
+				queryParameters?.Page ?? QueryParameters.DefaultPage,
+				queryParameters?.PageSize ?? QueryParameters.DefaultPageSize);
 		}
 
 		public override async Task<UD?> GetByIdAsync(string id)

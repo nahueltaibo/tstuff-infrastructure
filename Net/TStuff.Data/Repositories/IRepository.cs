@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using MongoDB.Driver;
+using System.Linq.Expressions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
@@ -7,8 +8,6 @@ namespace TStuff.Data.Repositories
 	public interface IRepository<D> where D : Document
 	{
 		IQueryable<D> AsQueryable();
-
-		IEnumerable<D> FilterBy(Expression<Func<D, bool>> filterExpression);
 
 		Task<IEnumerable<Document>> GetAllAsync();
 
@@ -19,11 +18,11 @@ namespace TStuff.Data.Repositories
 		/// <param name="queryParameters">Parameters used to filter the data</param>
 		/// <param name="userId">Will only return elements that belong to the associated user</param>
 		/// <returns></returns>
-		Task<QueryResponse<D>> FindAsync(QueryParameters queryParameters, string? userId = null);
-
-		IEnumerable<TProjected> FilterBy<TProjected>(
-			Expression<Func<D, bool>> filterExpression,
-			Expression<Func<D, TProjected>> projectionExpression);
+		public Task<QueryResponse<D>> FindAsync(
+			FilterDefinition<D>? filter = null,
+			SortDefinition<D>? sort = null,
+			int page = 1,
+			int pageSize = 50);
 
 		Task<D> FindOneAsync(Expression<Func<D, bool>> filterExpression);
 
