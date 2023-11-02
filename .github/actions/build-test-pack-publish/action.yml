@@ -31,7 +31,7 @@ runs:
       shell: bash
 
     - name: Run tests
-      run: dotnet test ${{inputs.test-project-path}} --configuration Release --no-build --verbosity normal
+      run: dotnet test ${{inputs.test-project-path}} --configuration Release --verbosity normal
       shell: bash
       if: inputs.test-project-path != ''
 
