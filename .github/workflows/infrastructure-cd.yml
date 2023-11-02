@@ -2,8 +2,6 @@ name: Build, Test, and Deploy
 
 env:
   DOTNET_VERSION: '7.x'   
-  MODEL_PROJECT: './Net/TStuff.Model/TStuff.Model.csproj'
-  DATA_PROJECT: './Net/TStuff.Data/TStuff.Data.csproj'
   VERSION: '1.0.${{ github.run_number }}'
 
 on:
