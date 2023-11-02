@@ -85,7 +85,7 @@ namespace TStuff.Logic.Services
 			await repository.DeleteByIdAsync(id);
 		}
 
-		protected FilterDefinition<D> BuildFilter(string? filterString)
+		protected virtual FilterDefinition<D> BuildFilter(string? filterString)
 		{
 			var filterBuilder = Builders<D>.Filter;
 			var filterDefinition = filterBuilder.Empty;
@@ -147,7 +147,7 @@ namespace TStuff.Logic.Services
 			return nestedFilters;
 		}
 
-		protected SortDefinition<D> BuildSort(string sortBy, string sortOrder)
+		protected virtual SortDefinition<D> BuildSort(string sortBy, string sortOrder)
 		{
 			if (string.IsNullOrEmpty(sortBy) || string.IsNullOrEmpty(sortOrder))
 			{
