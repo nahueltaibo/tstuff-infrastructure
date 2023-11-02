@@ -3,6 +3,7 @@ using MongoDB.Driver;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Reflection;
 using TStuff.Data.Repositories;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
@@ -97,6 +98,16 @@ namespace TStuff.Logic.Services
 				{
 					var fieldName = property.Name == "id" ? "_id" : property.Name;
 					var fieldValue = property.Value;
+
+					var hasProperty = typeof(D)
+						.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
+						.Any(prop => string.Equals(prop.Name, fieldName, StringComparison.OrdinalIgnoreCase));
+
+					if (!hasProperty)
+					{
+						// I only want to create filters for properties that exist in the document
+						continue;
+					}
 
 					if (fieldValue.Type == JTokenType.Object)
 					{
