@@ -45,7 +45,7 @@ jobs:
           with:
             project-path: './Net/TStuff.Logic/TStuff.Logic.csproj'
             project-name: 'TStuff.Logic'
-            test-project-path: 'TStuff.Logic.Tests'
+            test-project-path: 'TStuff.Logic.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
