@@ -6,6 +6,9 @@ inputs:
   project-name:
     description: 'Name of the project to process'
     required: true
+  test-project-path:
+    description: 'Path to the test project to run'
+    required: false
   cd-pat:
     description: 'CD PAT secret'
     required: true
