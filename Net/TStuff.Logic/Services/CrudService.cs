@@ -96,12 +96,13 @@ namespace TStuff.Logic.Services
 
 				foreach (var property in jObject.Properties())
 				{
-					var fieldName = property.Name == "id" ? "_id" : property.Name;
-					var fieldValue = property.Value;
 
 					var hasProperty = typeof(D)
 						.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-						.Any(prop => string.Equals(prop.Name, fieldName, StringComparison.OrdinalIgnoreCase));
+						.Any(prop => string.Equals(prop.Name, property.Name, StringComparison.OrdinalIgnoreCase));
+
+					var fieldName = property.Name == "id" ? "_id" : property.Name;
+					var fieldValue = property.Value;
 
 					if (!hasProperty)
 					{
