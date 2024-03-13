@@ -55,7 +55,7 @@ namespace TStuff.Logic.Tests
 			// Convert the FilterDefinition to a BsonDocument
 			BsonDocument filterDocument = filter.Render(BsonSerializer.SerializerRegistry.GetSerializer<TestDocument>(), BsonSerializer.SerializerRegistry);
 
-			Assert.IsFalse(filterDocument.Contains("q"));
+			Assert.That(filterDocument.Contains("q"));
 		}
 	}
 }
