@@ -9,79 +9,83 @@ using User = TStuff.Model.User;
 
 namespace TStuff.Logic.Services
 {
-	public class UserService : IUserService
-	{
-		private readonly Auth0Options auth0Options;
-		private readonly string managementApiToken;
+    public class UserService : IUserService
+    {
+        private readonly Auth0Options auth0Options;
+        private readonly string managementApiToken;
 
-		public UserService(IOptions<Auth0Options> auth0options)
-		{
-			auth0Options = auth0options.Value;
+        public UserService(IOptions<Auth0Options> auth0options)
+        {
+            auth0Options = auth0options.Value;
 
-			managementApiToken = GetManagementApiToken(auth0Options).Result;
-		}
+            managementApiToken = GetManagementApiToken(auth0Options).Result;
+        }
 
-		public async Task<User?> GetByIdAsync(string id)
-		{
-			// Create an Auth0 Management API client
+        public async Task<User?> GetByIdAsync(string id)
+        {
+            // Create an Auth0 Management API client
 
-			var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
 
-			// Get the user details for a specific user
-			var user = await client.Users.GetAsync(id);
+            // Get the user details for a specific user
+            var user = await client.Users.GetAsync(id);
 
-			return MapToUser(user);
-		}
+            return MapToUser(user);
+        }
 
-		public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
-		{
-			var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+        public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
+        {
+            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
 
-			// Get the user details for a specific user
-			var result = await client.Users.GetAllAsync(new GetUsersRequest());
+            // Get the user details for a specific user
+            var result = await client.Users.GetAllAsync(new GetUsersRequest());
 
-			var response = new QueryResponse<User>
-			{
-				Page = result.Paging.Start / result.Paging.Limit,
-				Total = result.Paging.Total,
-				TotalPages = result.Paging.Total / result.Paging.Limit,
-				Data = result.Select(MapToUser)
-			};
+            var response = new QueryResponse<User>
+            {
+                Data = result.Select(MapToUser),
+                Metadata = new ResponseMetadata
+                {
+                    Page = result.Paging.Start / result.Paging.Limit,
+                    TotalItems = result.Paging.Total,
+                    TotalPages = result.Paging.Total / result.Paging.Limit
+                },
 
-			return response;
-		}
+            };
 
-		private User MapToUser(Auth0.ManagementApi.Models.User user)
-		{
-			return new User
-			{
-				Id = user.UserId,
-				Name = user.FullName,
-				Email = user.Email,
-				PhoneNumber = user.PhoneNumber,
-				Picture = user.Picture,
-				CreatedAt = user.CreatedAt,
-				LastIpAddress = user.LastIpAddress,
-				LastLogin = user.LastLogin,
-				LoginsCount = user.LoginsCount,
-				EmailVerified = user.EmailVerified,
-				PhoneVerified = user.PhoneVerified
-			};
-		}
+            return response;
+        }
 
-		private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
-		{
-			var authApiClient = new AuthenticationApiClient(auth0Options.Domain);
+        private User MapToUser(Auth0.ManagementApi.Models.User user)
+        {
+            return new User
+            {
+                Id = user.UserId,
+                Name = user.FullName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                Picture = user.Picture,
+                CreatedAt = user.CreatedAt,
+                LastIpAddress = user.LastIpAddress,
+                LastLogin = user.LastLogin,
+                LoginsCount = user.LoginsCount,
+                EmailVerified = user.EmailVerified,
+                PhoneVerified = user.PhoneVerified
+            };
+        }
 
-			// Call the GetTokenAsync method with your APIv2 client ID, client secret, and the audience value of your Management API
-			var tokenResponse = await authApiClient.GetTokenAsync(new ClientCredentialsTokenRequest
-			{
-				ClientId = auth0Options.ManagementApiClientId,
-				ClientSecret = auth0Options.ManagementApiClientSecret,
-				Audience = $"https://{auth0Options.Domain}/api/v2/",
-			});
+        private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
+        {
+            var authApiClient = new AuthenticationApiClient(auth0Options.Domain);
 
-			return tokenResponse.AccessToken;
-		}
-	}
+            // Call the GetTokenAsync method with your APIv2 client ID, client secret, and the audience value of your Management API
+            var tokenResponse = await authApiClient.GetTokenAsync(new ClientCredentialsTokenRequest
+            {
+                ClientId = auth0Options.ManagementApiClientId,
+                ClientSecret = auth0Options.ManagementApiClientSecret,
+                Audience = $"https://{auth0Options.Domain}/api/v2/",
+            });
+
+            return tokenResponse.AccessToken;
+        }
+    }
 }

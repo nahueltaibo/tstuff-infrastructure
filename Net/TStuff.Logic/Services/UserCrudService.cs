@@ -51,7 +51,7 @@ namespace TStuff.Logic.Services
 			return items.Data;
 		}
 
-		public override async Task<QueryResponse<UD>> GetAllAsync(QueryParameters queryParameters)
+		public override async Task<QueryResponse<UD>> GetAllAsync(RequestParams queryParameters)
 		{
 			var userId = GetUserId();
 
@@ -63,8 +63,8 @@ namespace TStuff.Logic.Services
 			return await repository.FindAsync(
 				filter,
 				sort,
-				queryParameters?.Page ?? QueryParameters.DefaultPage,
-				queryParameters?.PageSize ?? QueryParameters.DefaultPageSize);
+				queryParameters?.Page ?? RequestParams.DefaultPage,
+				queryParameters?.PageSize ?? RequestParams.DefaultPageSize);
 		}
 
 		public override async Task<UD?> GetByIdAsync(string id)

@@ -39,7 +39,7 @@ namespace TStuff.Logic.Services
 			return items.Data;
 		}
 
-		public virtual async Task<QueryResponse<D>> GetAllAsync(QueryParameters? queryParameters = null)
+		public virtual async Task<QueryResponse<D>> GetAllAsync(RequestParams? queryParameters = null)
 		{
 			var filter = this.BuildFilter(queryParameters?.Filter);
 			var sort = this.BuildSort(queryParameters?.SortBy, queryParameters?.SortOrder);
@@ -47,8 +47,8 @@ namespace TStuff.Logic.Services
 			return await repository.FindAsync(
 				filter,
 				sort,
-				queryParameters?.Page ?? QueryParameters.DefaultPage,
-				queryParameters?.PageSize ?? QueryParameters.DefaultPageSize);
+				queryParameters?.Page ?? RequestParams.DefaultPage,
+				queryParameters?.PageSize ?? RequestParams.DefaultPageSize);
 		}
 
 		public virtual async Task<D?> GetByIdAsync(string id)
