@@ -3,8 +3,6 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework.Internal;
-using System.Linq.Expressions;
-using System.Xml.Linq;
 using TStuff.Data.Repositories;
 using TStuff.Logic.Services;
 using TStuff.Model.Queries;
