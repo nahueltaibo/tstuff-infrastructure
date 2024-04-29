@@ -5,7 +5,7 @@ using TStuff.Model.Data;
 
 namespace TStuff.Data.Sql
 {
-    public class UserSpecificSqlRepository<UE> : SqlRepository<UE>, IRepository<UE> where UE : UserEntity
+    public class UserSpecificSqlRepository<UE> : SqlRepository<UE>, IUserSpecificRepository<UE> where UE : UserEntity
     {
         protected readonly IUserIdProvider userIdProvider;
 
@@ -50,7 +50,7 @@ namespace TStuff.Data.Sql
             await _context.SaveChangesAsync();
         }
 
-        public virtual void Update(UE entity)
+        public override void Update(UE entity)
         {
             if (entity.UserId != userIdProvider.GetUserId())
             {
@@ -61,7 +61,7 @@ namespace TStuff.Data.Sql
             _context.SaveChanges();
         }
 
-        public virtual async Task UpdateAsync(UE entity)
+        public override async Task UpdateAsync(UE entity)
         {
             if (entity.UserId != userIdProvider.GetUserId())
             {
@@ -71,7 +71,7 @@ namespace TStuff.Data.Sql
             await _context.SaveChangesAsync();
         }
 
-        public virtual void UpdateRange(IEnumerable<UE> entities)
+        public override void UpdateRange(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
@@ -86,7 +86,7 @@ namespace TStuff.Data.Sql
             _context.SaveChanges();
         }
 
-        public virtual async Task UpdateRangeAsync(IEnumerable<UE> entities)
+        public override async Task UpdateRangeAsync(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
@@ -100,7 +100,7 @@ namespace TStuff.Data.Sql
             await _context.SaveChangesAsync();
         }
 
-        public virtual void Delete(UE entity)
+        public override void Delete(UE entity)
         {
             if (entity.UserId != userIdProvider.GetUserId())
             {
@@ -110,7 +110,7 @@ namespace TStuff.Data.Sql
             _context.SaveChanges();
         }
 
-        public virtual async Task DeleteAsync(UE entity)
+        public override async Task DeleteAsync(UE entity)
         {
             if (entity.UserId != userIdProvider.GetUserId())
             {
@@ -121,7 +121,7 @@ namespace TStuff.Data.Sql
             await _context.SaveChangesAsync();
         }
 
-        public virtual async Task DeleteRangeAsync(IList<UE> entities)
+        public override async Task DeleteRangeAsync(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {

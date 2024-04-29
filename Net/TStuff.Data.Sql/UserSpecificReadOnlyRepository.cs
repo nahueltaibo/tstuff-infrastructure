@@ -37,6 +37,14 @@ namespace TStuff.Data.Sql
             return result;
         }
 
+        public override async Task<IEnumerable<UE>> GetByIdsAsync(IList<int> ids)
+        {
+            var result = await base.GetByIdsAsync(ids);
+
+            // Ensure we only returns the entities that belong to the current user
+            return result.Where(e => e.UserId == userIdProvider.GetUserId());
+        }
+
         public override IQueryable<UE> GetAll()
         {
             return base

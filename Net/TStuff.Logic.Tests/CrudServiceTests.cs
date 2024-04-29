@@ -62,7 +62,7 @@ namespace TStuff.Logic.Tests
         {
             // Arrange
             var document = new TestDocument();
-            repositoryMock.Setup(r => r.InsertOneAsync(document)).ReturnsAsync(document);
+            repositoryMock.Setup(r => r.CreateOneAsync(document)).ReturnsAsync(document);
 
             // Act
             var result = await service.CreateAsync(document);

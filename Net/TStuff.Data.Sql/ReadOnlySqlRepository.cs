@@ -29,6 +29,15 @@ namespace TStuff.Data.Sql
             return await _context.Set<E>().FindAsync(id);
         }
 
+        public virtual async Task<IEnumerable<E>> GetByIdsAsync(IList<int> ids)
+        {
+            return await _context
+                .Set<E>()
+                .Where(e => ids.Contains(e.Id))
+                .ToListAsync();
+        }
+
+
         public virtual IQueryable<E> GetAll()
         {
             return _context.Set<E>().AsQueryable();

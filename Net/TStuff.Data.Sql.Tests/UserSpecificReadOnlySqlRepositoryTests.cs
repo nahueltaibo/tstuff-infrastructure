@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Model.Queries;
 
 namespace TStuff.Data.Sql.Tests
 {
@@ -75,6 +74,43 @@ namespace TStuff.Data.Sql.Tests
 
             // Assert
             Assert.IsNull(result); // Ensure that null is returned, indicating that the entity does not belong to the current user
+        }
+
+        [Test]
+        public async Task GetByIdsAsync_Returns_Entities_Belonging_To_Current_User()
+        {
+            // Arrange
+            var userId = "user1";
+            var ids = new List<int> { 1, 2, 3 };
+            var entities = new List<TestUserEntity>
+            {
+                new TestUserEntity { Id = 1, UserId = userId },
+                new TestUserEntity { Id = 2, UserId = userId },
+                new TestUserEntity { Id = 3, UserId = "otherUser" } // Entity belonging to a different user
+            };
+
+            // Add entities to the database
+            using (var context = new TestDbContext(_options))
+            {
+                await context.AddRangeAsync(entities);
+                await context.SaveChangesAsync();
+            }
+
+            // Set up the mock UserIdProvider
+            var mockUserIdProvider = new Mock<IUserIdProvider>();
+            mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId);
+
+            // Create the repository instance
+            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<ReadOnlySqlRepository<TestUserEntity>>());
+
+            // Act
+            var result = await repository.GetByIdsAsync(ids);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(2, result.Count()); // Ensure only entities belonging to the current user are returned
+            Assert.IsTrue(result.All(e => ids.Contains(e.Id))); // Ensure all returned entities have the correct IDs
+            Assert.IsTrue(result.All(e => e.UserId == userId)); // Ensure all returned entities have the correct user ID
         }
 
         [Test]

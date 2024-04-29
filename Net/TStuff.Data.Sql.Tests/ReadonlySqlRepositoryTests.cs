@@ -70,6 +70,37 @@ namespace TStuff.Data.Sql.Tests
         }
 
         [Test]
+        public async Task GetByIdsAsync_Returns_Entities_Belonging_To_Current_User()
+        {
+            // Arrange
+            var ids = new List<int> { 1, 2 };
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = 1, Name = "First"},
+                new TestEntity { Id = 2, Name = "Second" },
+                new TestEntity { Id = 3, Name = "Third" } // Entity belonging to a different user
+            };
+
+            // Add entities to the database
+            using (var context = new TestDbContext(_options))
+            {
+                await context.AddRangeAsync(entities);
+                await context.SaveChangesAsync();
+            }
+
+            // Create the repository instance
+            var repository = new ReadOnlySqlRepository<TestEntity>(new TestDbContext(_options), new NullLogger<ReadOnlySqlRepository<TestEntity>>());
+
+            // Act
+            var result = await repository.GetByIdsAsync(ids);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(2, result.Count()); // Ensure only entities belonging to the current user are returned
+            Assert.IsTrue(result.All(e => ids.Contains(e.Id))); // Ensure all returned entities have the correct IDs
+        }
+
+        [Test]
         public async Task GetByIdAsync_Returns_EntityIfExists()
         {
             // Arrange
@@ -220,7 +251,7 @@ namespace TStuff.Data.Sql.Tests
         }
 
         [Test]
-        public async Task GetAllAsync_Throws_NotSupportedException_When_Filtering_By_Nonexistent_Property()
+        public void GetAllAsync_Throws_NotSupportedException_When_Filtering_By_Nonexistent_Property()
         {
             // Arrange
             using (var context = new TestDbContext(_options))
@@ -465,7 +496,7 @@ namespace TStuff.Data.Sql.Tests
         }
 
         [Test]
-        public async Task GetAllAsync_Throws_NotSupportedException_When_Sorting_By_Nonexistent_Property()
+        public void GetAllAsync_Throws_NotSupportedException_When_Sorting_By_Nonexistent_Property()
         {
             using (var context = new TestDbContext(_options))
             {
@@ -482,7 +513,7 @@ namespace TStuff.Data.Sql.Tests
         }
 
         [Test]
-        public async Task GetAllAsync_Throws_NotSupportedException_When_Invalid_Sorting_Order()
+        public void GetAllAsync_Throws_NotSupportedException_When_Invalid_Sorting_Order()
         {
             using (var context = new TestDbContext(_options))
             {

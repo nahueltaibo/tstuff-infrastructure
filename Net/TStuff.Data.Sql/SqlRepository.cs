@@ -79,7 +79,7 @@ namespace TStuff.Data.Sql
             await _context.SaveChangesAsync();
         }
 
-        public virtual async Task DeleteRangeAsync(IList<E> entities)
+        public virtual async Task DeleteRangeAsync(IEnumerable<E> entities)
         {
             foreach (var entity in entities)
             {

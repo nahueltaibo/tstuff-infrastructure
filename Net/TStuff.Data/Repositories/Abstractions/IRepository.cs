@@ -25,6 +25,6 @@ namespace TStuff.Data.Repositories.Abstractions
 
         Task DeleteAsync(E entity);
 
-        Task DeleteRangeAsync(IList<E> entities);
+        Task DeleteRangeAsync(IEnumerable<E> entities);
     }
 }

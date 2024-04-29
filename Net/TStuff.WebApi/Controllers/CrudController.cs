@@ -1,30 +1,29 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Services;
-using TStuff.Model.Data;
+using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Queries;
 
 namespace TStuff.WebApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public abstract class CrudController<D> : ControllerBase where D : Document
+    public abstract class CrudController<Entity> : ControllerBase where Entity : Model.Data.Entity
     {
-        protected readonly ICrudService<D> service;
+        protected readonly IService<Entity> service;
 
-        public CrudController(ICrudService<D> service)
+        public CrudController(IService<Entity> service)
         {
             this.service = service;
         }
 
         [HttpGet]
-        public virtual async Task<ActionResult<QueryResponse<D>>> GetAll([FromQuery] RequestParams queryParameters)
+        public virtual async Task<ActionResult<QueryResponse<Entity>>> GetAll([FromQuery] RequestParams queryParameters)
         {
             var documents = await service.GetAllAsync(queryParameters);
             return Ok(documents);
         }
 
-        [HttpGet("{id:length(24)}")]
-        public virtual async Task<ActionResult<D>> Get(string id)
+        [HttpGet("{id}")]
+        public virtual async Task<ActionResult<Entity>> Get(int id)
         {
             var document = await service.GetByIdAsync(id);
 
@@ -37,15 +36,15 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpPost]
-        public virtual async Task<ActionResult<D>> Create(D document)
+        public virtual async Task<ActionResult<Entity>> Create(Entity entity)
         {
-            var result = await service.CreateAsync(document);
+            await service.AddAsync(entity);
 
-            return CreatedAtRoute(new { id = result?.Id?.ToString() }, result);
+            return CreatedAtRoute(new { id = entity.Id }, entity);
         }
 
-        [HttpPut("{id:length(24)}")]
-        public virtual async Task<ActionResult<D>> Update(string id, D document)
+        [HttpPut("{id}")]
+        public virtual async Task<ActionResult<Entity>> Update(int id, Entity document)
         {
             var toUpdate = await service.GetByIdAsync(id);
 
@@ -62,7 +61,7 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpDelete("{id:length(24)}")]
-        public virtual async Task<IActionResult> Delete(string id)
+        public virtual async Task<IActionResult> Delete(int id)
         {
             var toDelete = await service.GetByIdAsync(id);
 
@@ -71,7 +70,7 @@ namespace TStuff.WebApi.Controllers
                 return NotFound();
             }
 
-            await service.DeleteAsync(toDelete.Id);
+            await service.DeleteAsync(toDelete);
 
             return NoContent();
         }

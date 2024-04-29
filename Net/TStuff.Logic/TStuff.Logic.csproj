@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TStuff.Data.Sql\TStuff.Data.Sql.csproj" />
     <ProjectReference Include="..\TStuff.Data\TStuff.Data.csproj" />
     <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
   </ItemGroup>

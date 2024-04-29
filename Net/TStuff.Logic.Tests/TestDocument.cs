@@ -2,7 +2,7 @@
 
 namespace TStuff.Logic.Tests
 {
-	public class TestDocument : Document
+	public class TestDocument : Entity
 	{
 		public string Name { get; set; }
 
