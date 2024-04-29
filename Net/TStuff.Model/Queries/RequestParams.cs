@@ -10,10 +10,24 @@
 
         public int? PageSize { get; set; } = DefaultPageSize;
 
-        public string? Filter { get; set; } = null;
+        public IList<Filter> Filter { get; set; } = null;
 
-        public string? SortBy { get; set; } = null;
+        public IList<Sort> Sort { get; set; }
+    }
 
-        public string? SortOrder { get; set; } = "desc";
+    public class Filter
+    {
+        public string? Property { get; set; }
+
+        public string? Value { get; set; }
+
+        public string? Operation { get; set; }
+    }
+
+    public class Sort
+    {
+        public string? Property { get; set; }
+
+        public string? Order { get; set; }
     }
 }

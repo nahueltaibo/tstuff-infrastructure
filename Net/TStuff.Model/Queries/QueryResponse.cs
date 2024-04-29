@@ -2,7 +2,7 @@
 
 namespace TStuff.Model.Queries
 {
-    public class QueryResponse<T> where T : Document
+    public class QueryResponse<T> where T : Entity
     {
         public IEnumerable<T> Data { get; set; } = new List<T>();
 
