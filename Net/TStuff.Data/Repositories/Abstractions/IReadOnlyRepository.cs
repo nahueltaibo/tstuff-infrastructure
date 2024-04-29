@@ -2,7 +2,7 @@
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Data.Repositories
+namespace TStuff.Data.Repositories.Abstractions
 {
     public interface IReadOnlyRepository<E> where E : Entity
     {

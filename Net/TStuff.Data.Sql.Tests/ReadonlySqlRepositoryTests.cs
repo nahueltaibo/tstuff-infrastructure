@@ -5,7 +5,7 @@ using TStuff.Model.Queries;
 namespace TStuff.Data.Sql.Tests
 {
     [TestFixture]
-    public class ReadonlySqlRepositoryTests
+    public class ReadOnlySqlRepositoryTests
     {
         private DbContextOptions<TestDbContext> _options;
 

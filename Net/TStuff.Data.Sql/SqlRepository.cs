@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using TStuff.Data.Repositories;
+using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 
 namespace TStuff.Data.Sql

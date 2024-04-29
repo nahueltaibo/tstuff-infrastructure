@@ -9,5 +9,7 @@ namespace TStuff.Data.Sql.Tests
         }
 
         public DbSet<TestEntity> TestEntities { get; set; }
+
+        public DbSet<TestUserEntity> TestUserEntities { get; set; }
     }
 }

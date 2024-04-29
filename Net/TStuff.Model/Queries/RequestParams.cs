@@ -10,9 +10,9 @@
 
         public int? PageSize { get; set; } = DefaultPageSize;
 
-        public IList<Filter> Filter { get; set; } = null;
+        public IList<Filter> Filter { get; set; } = new List<Filter>();
 
-        public IList<Sort> Sort { get; set; }
+        public IList<Sort> Sort { get; set; } = new List<Sort>();
     }
 
     public class Filter
