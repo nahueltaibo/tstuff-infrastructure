@@ -5,7 +5,6 @@
         public const int DefaultPage = 1;
         public const int DefaultPageSize = 20;
 
-
         public int? Page { get; set; } = DefaultPage;
 
         public int? PageSize { get; set; } = DefaultPageSize;

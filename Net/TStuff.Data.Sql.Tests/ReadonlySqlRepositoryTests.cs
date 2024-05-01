@@ -445,6 +445,33 @@ namespace TStuff.Data.Sql.Tests
         }
 
         [Test]
+        public async Task GetAllAsync_Filters_Contains_Entities_With_Multiple_Numbers()
+        {
+            // Arrange: Add entities with different IDs to the database
+            using (var context = new TestDbContext(_options))
+            {
+                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Category = "Apple" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Test Entity 2", Category = "Banana" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Test Entity 3", Category = "Orange" });
+                await context.SaveChangesAsync();
+            }
+
+            using (var context = new TestDbContext(_options))
+            {
+                var repository = new ReadOnlySqlRepository<TestEntity>(context, new NullLogger<ReadOnlySqlRepository<TestEntity>>());
+
+                // Act: Call GetAllAsync with a filter for IDs contained in a list
+                var filter = new List<Filter> { new Filter { Property = "Id", Value = "2,3", Operation = "contains" } };
+                var response = await repository.GetAllAsync(new RequestParams { Filter = filter });
+
+                // Assert: Verify that the filter is applied correctly
+                Assert.AreEqual(2, response.Data.Count());
+                Assert.IsTrue(response.Data.Any(e => e.Id == 2));
+                Assert.IsTrue(response.Data.Any(e => e.Id == 3));
+            }
+        }
+
+        [Test]
         public async Task GetAllAsync_Sorts_Entities_By_Property_In_Ascending_Order()
         {
             // Arrange: Add entities with different category cases to the database

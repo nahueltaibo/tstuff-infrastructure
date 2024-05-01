@@ -131,24 +131,60 @@ namespace TStuff.Data.Sql.Repositories
                         Expression.Call(constant, typeof(string).GetMethod("ToLower", Type.EmptyTypes))
                     );
                 case "contains": // Contains
-                    var words = (constant.Value as string ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    Expression expression = null;
-                    foreach (var word in words)
+                    if (memberAccess.Type == typeof(string))
                     {
-                        var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
-                        var wordExpression = Expression.Constant(word.ToLower());
-                        var wordContainsExpression = Expression.Call(
-                            Expression.Call(memberAccess, typeof(string).GetMethod("ToLower", Type.EmptyTypes)),
-                            containsMethod,
-                            wordExpression
-                        );
-                        expression = expression == null ? wordContainsExpression : Expression.AndAlso(expression, wordContainsExpression);
+                        return GenerateContainsStringComparisonExpression(memberAccess, constant);
                     }
-                    return expression;
+                    if (memberAccess.Type == typeof(int) || memberAccess.Type == typeof(long))
+                    {
+                        return GenerateContainsIntComparisonExpression(memberAccess, constant);
+                    }
+
+                    throw new NotSupportedException($"Operation 'contains' is not supported for properties of type {memberAccess.Type}.");
+
                 // Add more cases for other operations as needed
                 default:
                     throw new NotSupportedException($"Operation '{operation}' is not supported.");
             }
+        }
+
+        private static Expression GenerateContainsIntComparisonExpression(MemberExpression memberAccess, ConstantExpression constant)
+        {
+            // Convert the constant value to the type of the member property
+            var targetType = memberAccess.Type;
+
+            var convertedConstants = (constant.Value as string ?? "")
+            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(value => (int)Convert.ChangeType(value.Trim(), targetType))
+            .ToArray();
+
+            // Create an expression to check if the member property value is contained in the list of constant values
+            var containsMethod = typeof(Enumerable).GetMethods()
+                .First(method => method.Name == "Contains" && method.GetParameters().Length == 2)
+                .MakeGenericMethod(targetType);
+
+            var constantArray = Expression.Constant(convertedConstants, typeof(IEnumerable<>).MakeGenericType(targetType));
+            var containsCall = Expression.Call(containsMethod, constantArray, memberAccess);
+
+            return containsCall;
+        }
+
+        private static Expression GenerateContainsStringComparisonExpression(MemberExpression memberAccess, ConstantExpression constant)
+        {
+            var words = (constant.Value as string ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            Expression expression = null;
+            foreach (var word in words)
+            {
+                var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
+                var wordExpression = Expression.Constant(word.ToLower());
+                var wordContainsExpression = Expression.Call(
+                    Expression.Call(memberAccess, typeof(string).GetMethod("ToLower", Type.EmptyTypes)),
+                    containsMethod,
+                    wordExpression
+                );
+                expression = expression == null ? wordContainsExpression : Expression.AndAlso(expression, wordContainsExpression);
+            }
+            return expression;
         }
 
         private IQueryable<E> ApplySort(IQueryable<E> query, IList<Sort> sorts)

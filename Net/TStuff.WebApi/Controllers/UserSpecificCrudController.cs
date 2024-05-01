@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
-using TStuff.Model.Queries;
 using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
