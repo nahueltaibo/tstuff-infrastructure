@@ -6,7 +6,7 @@ using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Data.Sql.Repositories
 {
     public class ReadOnlySqlRepository<E> : BaseSqlRepository, IReadOnlyRepository<E> where E : Entity
     {
@@ -47,7 +47,7 @@ namespace TStuff.Data.Sql
             queryParameters ??= new RequestParams();
 
             // Get IQueryable of entities
-            var query = this._context.Set<E>().AsQueryable();
+            var query = _context.Set<E>().AsQueryable();
 
             // Apply filtering if provided
             if (queryParameters.Filter != null && queryParameters.Filter.Any())
@@ -142,7 +142,7 @@ namespace TStuff.Data.Sql
                             containsMethod,
                             wordExpression
                         );
-                        expression = expression == null ? (Expression)wordContainsExpression : Expression.AndAlso(expression, wordContainsExpression);
+                        expression = expression == null ? wordContainsExpression : Expression.AndAlso(expression, wordContainsExpression);
                     }
                     return expression;
                 // Add more cases for other operations as needed
@@ -157,7 +157,7 @@ namespace TStuff.Data.Sql
 
             foreach (var sort in sorts)
             {
-                if (sort.Order == null || (sort.Order.ToLower() != "asc" && sort.Order.ToLower() != "desc"))
+                if (sort.Order == null || sort.Order.ToLower() != "asc" && sort.Order.ToLower() != "desc")
                 {
                     throw new NotSupportedException($"Invalid sort order '{sort.Order}'.");
                 }

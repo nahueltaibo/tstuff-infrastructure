@@ -4,13 +4,13 @@ using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Data.Sql.Repositories
 {
-    public class UserSpecificReadOnlyRepository<UE> : ReadOnlySqlRepository<UE>, IUserSpecificReadOnlyRepository<UE> where UE : UserEntity
+    public class UserSpecificReadOnlySqlRepository<UE> : ReadOnlySqlRepository<UE>, IUserSpecificReadOnlyRepository<UE> where UE : UserEntity
     {
         protected readonly IUserIdProvider userIdProvider;
 
-        public UserSpecificReadOnlyRepository(DbContext context, IUserIdProvider userIdProvider, ILogger<ReadOnlySqlRepository<UE>> logger) : base(context, logger)
+        public UserSpecificReadOnlySqlRepository(DbContext context, IUserIdProvider userIdProvider, ILogger<ReadOnlySqlRepository<UE>> logger) : base(context, logger)
         {
             this.userIdProvider = userIdProvider;
         }

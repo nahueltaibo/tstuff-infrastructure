@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using TStuff.Data.Sql.Repositories;
 
 namespace TStuff.Data.Sql.Tests
 {

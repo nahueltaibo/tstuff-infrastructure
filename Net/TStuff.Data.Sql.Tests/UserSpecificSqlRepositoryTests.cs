@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Data.Sql.Repositories;
 
 namespace TStuff.Data.Sql.Tests
 {

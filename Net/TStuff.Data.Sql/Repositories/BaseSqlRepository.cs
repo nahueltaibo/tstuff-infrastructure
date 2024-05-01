@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Data.Sql.Repositories
 {
     public abstract class BaseSqlRepository
     {
@@ -8,7 +8,7 @@ namespace TStuff.Data.Sql
 
         protected BaseSqlRepository(DbContext context)
         {
-            this._context = context;
+            _context = context;
         }
     }
 }

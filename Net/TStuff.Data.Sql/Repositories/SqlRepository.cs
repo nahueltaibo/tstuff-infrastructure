@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Data.Sql.Repositories
 {
     public class SqlRepository<E> : ReadOnlySqlRepository<E>, IRepository<E> where E : Entity
     {

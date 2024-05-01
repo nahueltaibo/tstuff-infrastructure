@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Data.Sql.Repositories;
 
 namespace TStuff.Data.Sql.Tests
 {
@@ -42,7 +43,7 @@ namespace TStuff.Data.Sql.Tests
             }
             var mockUserIdProvider = new Mock<IUserIdProvider>();
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId1); // Set the user ID to user1
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlyRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var result = repository.GetById(entityId1);
@@ -67,7 +68,7 @@ namespace TStuff.Data.Sql.Tests
             }
             var mockUserIdProvider = new Mock<IUserIdProvider>();
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId1); // Set the user ID to user1
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlyRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var result = repository.GetById(entityId);
@@ -101,7 +102,7 @@ namespace TStuff.Data.Sql.Tests
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId);
 
             // Create the repository instance
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<ReadOnlySqlRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<ReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var result = await repository.GetByIdsAsync(ids);
@@ -130,7 +131,7 @@ namespace TStuff.Data.Sql.Tests
             }
             var mockUserIdProvider = new Mock<IUserIdProvider>();
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId1); // Set the user ID to user1
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlyRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var result = await repository.GetByIdAsync(entityId1);
@@ -155,7 +156,7 @@ namespace TStuff.Data.Sql.Tests
             }
             var mockUserIdProvider = new Mock<IUserIdProvider>();
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId1); // Set the user ID to user1
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlyRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var result = await repository.GetByIdAsync(entityId);
@@ -184,7 +185,7 @@ namespace TStuff.Data.Sql.Tests
 
             var mockUserIdProvider = new Mock<IUserIdProvider>();
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId1); // Set the user ID to user1
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlyRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<UserSpecificReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var results = repository.GetAll().ToList();
@@ -218,7 +219,7 @@ namespace TStuff.Data.Sql.Tests
             mockUserIdProvider.Setup(m => m.GetUserId()).Returns(userId);
 
             // Create the repository instance
-            var repository = new UserSpecificReadOnlyRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<ReadOnlySqlRepository<TestUserEntity>>());
+            var repository = new UserSpecificReadOnlySqlRepository<TestUserEntity>(new TestDbContext(_options), mockUserIdProvider.Object, new NullLogger<ReadOnlySqlRepository<TestUserEntity>>());
 
             // Act
             var response = await repository.GetAllAsync();
