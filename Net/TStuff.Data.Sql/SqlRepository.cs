@@ -20,6 +20,7 @@ namespace TStuff.Data.Sql
         public virtual async Task AddAsync(E entity)
         {
             _context.Set<E>().Add(entity);
+
             await _context.SaveChangesAsync();
         }
 
