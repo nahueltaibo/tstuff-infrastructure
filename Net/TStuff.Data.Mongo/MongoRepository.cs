@@ -9,7 +9,7 @@ using TStuff.Model.Queries;
 
 namespace TStuff.Data.Repositories
 {
-    public class MongoRepository<D> : IRepository<D> where D : Document
+    public class MongoRepository<D> : IRepository<D> where D : Entity
     {
         protected readonly IMongoCollection<D> collection;
 
