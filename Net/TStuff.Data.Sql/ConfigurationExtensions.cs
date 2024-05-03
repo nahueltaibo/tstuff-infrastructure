@@ -11,8 +11,6 @@ namespace TStuff.Data.Sql
         {
             services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlySqlRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(SqlRepository<>));
-            services.AddScoped(typeof(IUserSpecificReadOnlyRepository<>), typeof(UserSpecificReadOnlySqlRepository<>));
-            services.AddScoped(typeof(IUserSpecificRepository<>), typeof(UserSpecificSqlRepository<>));
 
             return services;
         }

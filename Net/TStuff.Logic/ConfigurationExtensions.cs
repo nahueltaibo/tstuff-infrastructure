@@ -11,8 +11,8 @@ namespace TStuff.Logic
         {
             services.AddScoped(typeof(IReadOnlyService<>), typeof(ReadOnlyService<>));
             services.AddScoped(typeof(IService<>), typeof(Service<>));
-            services.AddScoped(typeof(IUserSpecificReadOnlyService<>), typeof(UserSpecificReadOnlyService<>));
-            services.AddScoped(typeof(IUserSpecificService<>), typeof(UserSpecificService<>));
+            services.AddScoped(typeof(IUserEntityReadOnlyService<>), typeof(UserEntityReadOnlyService<>));
+            services.AddScoped(typeof(IUserEntityService<>), typeof(UserEntityService<>));
 
             services.AddScoped<IEmailService, EmailService>();
 

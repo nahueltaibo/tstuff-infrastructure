@@ -1,4 +1,4 @@
-﻿namespace TStuff.Data.Repositories.Abstractions
+﻿namespace TStuff.Logic.Services.Abstractions
 {
     public interface IUserIdProvider
     {
