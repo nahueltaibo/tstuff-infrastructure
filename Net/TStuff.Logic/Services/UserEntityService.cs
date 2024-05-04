@@ -1,70 +1,68 @@
-﻿using Auth0.ManagementApi.Models;
-using TStuff.Data.Repositories.Abstractions;
+﻿using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
-using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services
 {
-    public class UserEntityService<UE> : Service<UE>, IUserEntityService<UE> where UE : UserEntity
+    public class UserEntityService<UE> : UserEntityReadOnlyService<UE>, IUserEntityService<UE> where UE : UserEntity
     {
-        protected readonly IUserIdProvider userIdProvider;
+        private readonly IRepository<UE> repository;
 
-        public UserEntityService(IRepository<UE> repository, IUserIdProvider userIdProvider) : base(repository)
+        public UserEntityService(IRepository<UE> repository, IUserIdProvider userIdProvider) : base(repository, userIdProvider)
         {
-            this.userIdProvider = userIdProvider;
+            this.repository = repository;
         }
 
-        public override void Add(UE entity)
-        {
-            entity.UserId = userIdProvider.GetUserId();
-            base.Add(entity);
-        }
-
-        public override async Task AddAsync(UE entity)
+        public virtual void Add(UE entity)
         {
             entity.UserId = userIdProvider.GetUserId();
-            await base.AddAsync(entity);
+            this.repository.Add(entity);
         }
 
-        public override void AddRange(IEnumerable<UE> entities)
+        public virtual async Task AddAsync(UE entity)
+        {
+            entity.UserId = userIdProvider.GetUserId();
+            await repository.AddAsync(entity);
+        }
+
+        public virtual void AddRange(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
                 entity.UserId = userIdProvider.GetUserId();
             }
-            base.AddRange(entities);
+            repository.AddRange(entities);
         }
 
-        public override async Task AddRangeAsync(IEnumerable<UE> entities)
+        public virtual async Task AddRangeAsync(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
                 entity.UserId = userIdProvider.GetUserId();
             }
-            await base.AddRangeAsync(entities);
+            await repository.AddRangeAsync(entities);
         }
 
-        public override void Delete(UE entity)
+        public virtual void Delete(UE entity)
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
                 throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
             }
-            base.Delete(entity);
+            repository.Delete(entity);
         }
 
-        public override async Task DeleteAsync(UE entity)
+        public virtual async Task DeleteAsync(UE entity)
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
                 throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
             }
-            await base.DeleteAsync(entity);
+            await repository.DeleteAsync(entity);
         }
 
-        public override async Task DeleteRangeAsync(IList<UE> entities)
+        public virtual async Task DeleteRangeAsync(IList<UE> entities)
         {
             foreach (var entity in entities)
             {
@@ -73,29 +71,29 @@ namespace TStuff.Logic.Services
                     throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
                 }
             }
-            await base.DeleteRangeAsync(entities);
+            await repository.DeleteRangeAsync(entities);
         }
 
-        public override void Update(UE entity)
+        public virtual void Update(UE entity)
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
                 throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
             }
 
-            base.Update(entity);
+            repository.Update(entity);
         }
 
-        public override async Task UpdateAsync(UE entity)
+        public virtual async Task UpdateAsync(UE entity)
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
                 throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
             }
-            await base.UpdateAsync(entity);
+            await repository.UpdateAsync(entity);
         }
 
-        public override void UpdateRange(IEnumerable<UE> entities)
+        public virtual void UpdateRange(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
@@ -104,10 +102,10 @@ namespace TStuff.Logic.Services
                     throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
                 }
             }
-            base.UpdateRange(entities);
+            repository.UpdateRange(entities);
         }
 
-        public override async Task UpdateRangeAsync(IEnumerable<UE> entities)
+        public virtual async Task UpdateRangeAsync(IEnumerable<UE> entities)
         {
             foreach (var entity in entities)
             {
@@ -116,7 +114,7 @@ namespace TStuff.Logic.Services
                     throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
                 }
             }
-            await base.UpdateRangeAsync(entities);
+            await repository.UpdateRangeAsync(entities);
         }
     }
 }
