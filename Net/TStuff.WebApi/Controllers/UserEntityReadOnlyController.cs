@@ -1,17 +1,48 @@
-﻿using TStuff.Logic.Services.Abstractions;
+﻿using Microsoft.AspNetCore.Mvc;
+using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
+using TStuff.Model.Queries;
 using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
 {
-    public class UserEntityReadOnlyController<UE> : ReadOnlyController<UE>, IUserEntityReadOnlyController<UE>
+    public class UserEntityReadOnlyController<UE> : ControllerBase, IUserEntityReadOnlyController<UE>
         where UE : UserEntity
     {
-        protected new readonly IUserEntityReadOnlyService<UE> service;
+        protected readonly IUserEntityReadOnlyService<UE> service;
 
-        public UserEntityReadOnlyController(IUserEntityReadOnlyService<UE> service) : base(service)
+        public UserEntityReadOnlyController(IUserEntityReadOnlyService<UE> service)
         {
             this.service = service;
+        }
+
+        [HttpGet("{id}")]
+        public virtual async Task<ActionResult<UE?>> GetByIdAsync(int id)
+        {
+            if (id == 0)
+            {
+                return BadRequest("id cannot be empty");
+            }
+
+            var result = await this.service.GetByIdAsync(id);
+
+            if (result == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(result);
+        }
+
+        [HttpGet]
+        public virtual async Task<ActionResult<QueryResponse<UE>>> GetAllAsync(RequestParams? queryParameters = null)
+        {
+            // If no query parameters is provided use RequestParams defaults
+            queryParameters = queryParameters ?? new RequestParams();
+
+            var result = await this.service.GetAllAsync(queryParameters);
+
+            return Ok(result);
         }
     }
 }
