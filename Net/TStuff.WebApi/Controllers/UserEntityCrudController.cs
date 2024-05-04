@@ -7,9 +7,10 @@ namespace TStuff.WebApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public abstract class UserSpecificCrudController<UE> : CrudController<UE>, IUserSpecificCrudController<UE> where UE : UserEntity
+    public abstract class UserEntityCrudController<UE> : CrudController<UE>, IUserEntityCrudController<UE>
+        where UE : UserEntity
     {
-        protected UserSpecificCrudController(IUserEntityService<UE> service) : base(service)
+        protected UserEntityCrudController(IUserEntityService<UE> service) : base(service)
         {
         }
     }
