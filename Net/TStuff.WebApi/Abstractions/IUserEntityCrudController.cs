@@ -2,7 +2,8 @@
 
 namespace TStuff.WebApi.Abstractions
 {
-    public interface IUserEntityCrudController<UE> : IUserEntityReadOnlyController<UE> where UE : UserEntity
+    public interface IUserEntityCrudController<UE> : ICrudController<UE> where UE : UserEntity
     {
+
     }
 }
