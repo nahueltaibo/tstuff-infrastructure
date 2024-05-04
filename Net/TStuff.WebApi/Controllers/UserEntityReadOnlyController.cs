@@ -7,7 +7,7 @@ namespace TStuff.WebApi.Controllers
     public class UserEntityReadOnlyController<UE> : ReadOnlyController<UE>, IUserEntityReadOnlyController<UE>
         where UE : UserEntity
     {
-        private readonly IUserEntityReadOnlyService<UE> service;
+        protected new readonly IUserEntityReadOnlyService<UE> service;
 
         public UserEntityReadOnlyController(IUserEntityReadOnlyService<UE> service) : base(service)
         {

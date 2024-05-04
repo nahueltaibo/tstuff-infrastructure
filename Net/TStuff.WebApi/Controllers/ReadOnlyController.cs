@@ -8,7 +8,7 @@ namespace TStuff.WebApi.Controllers
 {
     public class ReadOnlyController<E> : ControllerBase, IReadOnlyController<E> where E : Entity
     {
-        private readonly IReadOnlyService<E> service;
+        protected readonly IReadOnlyService<E> service;
 
         public ReadOnlyController(IReadOnlyService<E> service)
         {

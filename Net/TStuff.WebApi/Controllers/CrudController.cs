@@ -9,7 +9,7 @@ namespace TStuff.WebApi.Controllers
     [Route("[controller]")]
     public class CrudController<E> : ReadOnlyController<E>, ICrudController<E> where E : Entity
     {
-        private readonly IService<E> service;
+        protected new readonly IService<E> service;
 
         public CrudController(IService<E> service) : base(service)
         {

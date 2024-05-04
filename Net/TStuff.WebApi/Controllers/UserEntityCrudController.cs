@@ -10,8 +10,11 @@ namespace TStuff.WebApi.Controllers
     public abstract class UserEntityCrudController<UE> : CrudController<UE>, IUserEntityCrudController<UE>
         where UE : UserEntity
     {
+        protected new readonly IUserEntityService<UE> service;
+
         protected UserEntityCrudController(IUserEntityService<UE> service) : base(service)
         {
+            this.service = service;
         }
     }
 }

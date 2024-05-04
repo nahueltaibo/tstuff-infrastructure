@@ -5,23 +5,25 @@ using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services
 {
-    public class UserEntityReadOnlyService<UE> : ReadOnlyService<UE>, IReadOnlyService<UE> where UE : UserEntity
+    public class UserEntityReadOnlyService<UE> : IUserEntityReadOnlyService<UE> where UE : UserEntity
     {
+        private readonly IReadOnlyRepository<UE> repository;
         protected readonly IUserIdProvider userIdProvider;
 
-        public UserEntityReadOnlyService(IReadOnlyRepository<UE> repository, IUserIdProvider userIdProvider) : base(repository)
+        public UserEntityReadOnlyService(IReadOnlyRepository<UE> repository, IUserIdProvider userIdProvider)
         {
+            this.repository = repository;
             this.userIdProvider = userIdProvider;
         }
 
-        public override IQueryable<UE> GetAll()
+        public virtual IQueryable<UE> GetAll()
         {
-            return base
+            return repository
                 .GetAll()
                 .Where(ue => ue.UserId == userIdProvider.GetUserId());
         }
 
-        public override Task<QueryResponse<UE>> GetAllAsync(RequestParams? queryParameters = null)
+        public virtual Task<QueryResponse<UE>> GetAllAsync(RequestParams? queryParameters = null)
         {
             //Add a filter by userId so we only returns items relevant to the logged in user
             if (queryParameters == null)
@@ -47,12 +49,13 @@ namespace TStuff.Logic.Services
                 userFilter.Operation = "eq";
             }
 
-            return base.GetAllAsync(queryParameters);
+            return repository.GetAllAsync(queryParameters);
         }
 
-        public override UE? GetById(int id)
+        public virtual UE? GetById(int id)
         {
-            var result = base.GetById(id);
+            var result = repository.GetById(id);
+
             if (result == null || result.UserId != userIdProvider.GetUserId())
             {
                 return null;
@@ -60,9 +63,9 @@ namespace TStuff.Logic.Services
             return result;
         }
 
-        public override async Task<UE?> GetByIdAsync(int id)
+        public virtual async Task<UE?> GetByIdAsync(int id)
         {
-            var result = await base.GetByIdAsync(id);
+            var result = await repository.GetByIdAsync(id);
             if (result == null || result.UserId != userIdProvider.GetUserId())
             {
                 return null;
