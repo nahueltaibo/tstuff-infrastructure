@@ -103,7 +103,12 @@ namespace TStuff.Logic.Services
             {
                 try
                 {
-                    sort.AddRange(JsonSerializer.Deserialize<List<Sort>>(sortString));
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } // Optional: convert enum strings to camelCase
+                    };
+                    sort.AddRange(JsonSerializer.Deserialize<List<Sort>>(sortString, options));
                 }
                 catch (Exception)
                 {
@@ -159,10 +164,13 @@ namespace TStuff.Logic.Services
             // Convert the constant value to the type of the member property
             var targetType = memberAccess.Type;
 
+            // Value will be a list of int like [1,2,3] so we remove the [] and split by comma
             var convertedConstants = (constant.Value as string ?? "")
-            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(value => (int)Convert.ChangeType(value.Trim(), targetType))
-            .ToArray();
+                .Replace("[", "")
+                .Replace("]", "")
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(value => (int)Convert.ChangeType(value.Trim(), targetType))
+                .ToArray();
 
             // Create an expression to check if the member property value is contained in the list of constant values
             var containsMethod = typeof(Enumerable).GetMethods()
