@@ -10,6 +10,7 @@ on:
 
 jobs:
     process-tstuff-model:
+      name: Build & Test Tstuff.Model
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
