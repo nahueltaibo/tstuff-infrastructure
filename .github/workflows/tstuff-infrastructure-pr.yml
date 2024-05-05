@@ -1,4 +1,4 @@
-name: Build, Test, and Deploy
+name: Pull Request - Build & Test
 
 env:
   DOTNET_VERSION: '8.x'   
