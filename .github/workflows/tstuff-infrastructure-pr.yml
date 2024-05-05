@@ -43,7 +43,7 @@ jobs:
         - name: Process TStuff.Data.Sql
           uses: ./.github/actions/build-test
           with:
-            project-path: './Net/TStuff.Data/TStuff.Data.Sql.csproj'
+            project-path: './Net/TStuff.Sql.Data/TStuff.Data.Sql.csproj'
             project-name: 'TStuff.Data.Sql'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
