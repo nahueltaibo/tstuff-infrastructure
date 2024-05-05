@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
@@ -80,7 +81,12 @@ namespace TStuff.Logic.Services
             {
                 try
                 {
-                    filter.AddRange(JsonSerializer.Deserialize<List<Filter>>(filterString));
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } // Optional: convert enum strings to camelCase
+                    };
+                    filter.AddRange(JsonSerializer.Deserialize<List<Filter>>(filterString, options));
                 }
                 catch (Exception)
                 {
