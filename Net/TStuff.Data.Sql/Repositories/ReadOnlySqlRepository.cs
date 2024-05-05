@@ -1,10 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System.Linq.Expressions;
-using System.Reflection;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
-using TStuff.Model.Queries;
 
 namespace TStuff.Data.Sql.Repositories
 {
