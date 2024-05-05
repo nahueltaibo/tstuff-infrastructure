@@ -10,7 +10,7 @@ on:
 
 jobs:
     process-tstuff-infrastructure:
-      name: Build & Test Tstuff.Model
+      name: Build & Test Tstuff Infrastructure
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
