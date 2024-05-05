@@ -5,7 +5,7 @@ using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services
 {
-    public class UserEntityReadOnlyService<UE> : IUserEntityReadOnlyService<UE> where UE : UserEntity
+    public class UserEntityReadOnlyService<UE> : BaseReadOnlyService<UE>, IUserEntityReadOnlyService<UE> where UE : UserEntity
     {
         private readonly IReadOnlyRepository<UE> repository;
         protected readonly IUserIdProvider userIdProvider;
@@ -23,16 +23,57 @@ namespace TStuff.Logic.Services
                 .Where(ue => ue.UserId == userIdProvider.GetUserId());
         }
 
-        public virtual Task<QueryResponse<UE>> GetAllAsync(RequestParams? queryParameters = null)
+        public virtual async Task<QueryResponse<UE>> GetAllAsync(RequestParams? requestParameters = null)
         {
-            //Add a filter by userId so we only returns items relevant to the logged in user
-            if (queryParameters == null)
+            // Set default query parameters if not provided
+            requestParameters ??= new RequestParams();
+
+            // Get IQueryable of entities
+            var query = repository.GetAll();
+
+            // Apply filters
+            var filters = DeserializeFilters(requestParameters.Filter);
+            AddUserIdFilterIfneeded(filters);
+            query = ApplyFilter(query, filters);
+
+            // Apply sorting if provided
+            var sorts = DeserializeSort(requestParameters.Sort);
+            query = ApplySort(query, sorts);
+
+            // Get total count before pagination
+            var totalCount = query.Count();
+
+            // Apply pagination
+            var pageSize = requestParameters.PageSize ?? RequestParams.DefaultPageSize;
+            var pageNumber = requestParameters.Page ?? RequestParams.DefaultPage;
+            var skipAmount = (pageNumber - 1) * pageSize;
+
+            query = query.Skip(skipAmount).Take(pageSize);
+
+            // Execute query to retrieve paginated data
+            var data = query.ToList();
+
+            // Construct and return QueryResponse
+            var response = new QueryResponse<UE>
             {
-                queryParameters = new RequestParams();
-            }
+                Data = data,
+                Metadata = new ResponseMetadata
+                {
+                    Page = pageNumber,
+                    PageSize = pageSize,
+                    TotalItems = totalCount,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+                }
+            };
 
-            var userFilter = queryParameters.Filter.FirstOrDefault(f => f.Property != null && f.Property.ToLower() == "userid");
+            return await Task.FromResult(response);
+        }
 
+        private void AddUserIdFilterIfneeded(IList<Filter> filters)
+        {
+            var userFilter = filters.FirstOrDefault(f => f.Property != null && f.Property.ToLower() == "userid");
+
+            // Add the userid filter if it doesn't exist
             if (userFilter == null)
             {
                 userFilter = new Filter
@@ -41,15 +82,13 @@ namespace TStuff.Logic.Services
                     Value = userIdProvider.GetUserId(),
                     Operation = "eq"
                 };
-                queryParameters.Filter.Add(userFilter);
+                filters.Add(userFilter);
             }
             else
             {
                 userFilter.Value = userIdProvider.GetUserId();
                 userFilter.Operation = "eq";
             }
-
-            return repository.GetAllAsync(queryParameters);
         }
 
         public virtual UE? GetById(int id)

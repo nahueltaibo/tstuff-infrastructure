@@ -21,9 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Data.Sql\TStuff.Data.Sql.csproj" />
     <ProjectReference Include="..\TStuff.Data\TStuff.Data.csproj" />
     <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Queries\" />
   </ItemGroup>
 
 </Project>

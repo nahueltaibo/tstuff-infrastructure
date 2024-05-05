@@ -12,7 +12,5 @@ namespace TStuff.Data.Repositories.Abstractions
         Task<E?> GetByIdAsync(int id);
 
         Task<IEnumerable<E>> GetByIdsAsync(IList<int> ids);
-
-        Task<QueryResponse<E>> GetAllAsync(RequestParams? queryParameters = null);
     }
 }
