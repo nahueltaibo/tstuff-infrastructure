@@ -9,7 +9,7 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
-    process-tstuff-model:
+    process-tstuff-infrastructure:
       name: Build & Test Tstuff.Model
       runs-on: ubuntu-latest
       steps:
