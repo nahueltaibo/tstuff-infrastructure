@@ -34,7 +34,7 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpGet]
-        public virtual async Task<ActionResult<QueryResponse<E>>> GetAllAsync(RequestParams? queryParameters = null)
+        public virtual async Task<ActionResult<QueryResponse<E>>> GetAllAsync([FromQuery] RequestParams? queryParameters = null)
         {
             // If no query parameters is provided use RequestParams defaults
             queryParameters = queryParameters ?? new RequestParams();
