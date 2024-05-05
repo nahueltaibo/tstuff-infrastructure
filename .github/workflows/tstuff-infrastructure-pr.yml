@@ -1,4 +1,4 @@
-name: Pull Request - Build & Test
+name: PR - Build & Test
 
 env:
   DOTNET_VERSION: '8.x'   
