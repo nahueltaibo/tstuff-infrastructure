@@ -1,1 +1,33 @@
+name: Build, Test, and Deploy
 
+env:
+  DOTNET_VERSION: '8.x'   
+  VERSION: '1.0.${{ github.run_number }}'
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+    process-tstuff-model:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v2
+
+        - name: Setup .NET
+          uses: actions/setup-dotnet@v1
+          with:
+            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
+
+        - name: Add GitHub Packages Source
+          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
+
+        - name: Process TStuff.Model
+          uses: ./.github/actions/build-test
+          with:
+            project-path: './Net/TStuff.Model/TStuff.Model.csproj'
+            project-name: 'TStuff.Model'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+            
