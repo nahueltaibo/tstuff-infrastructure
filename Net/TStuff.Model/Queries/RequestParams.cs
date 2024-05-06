@@ -5,15 +5,28 @@
         public const int DefaultPage = 1;
         public const int DefaultPageSize = 20;
 
-
         public int? Page { get; set; } = DefaultPage;
 
         public int? PageSize { get; set; } = DefaultPageSize;
 
-        public string? Filter { get; set; } = null;
+        public string? Filter { get; set; }
 
-        public string? SortBy { get; set; } = null;
+        public string? Sort { get; set; }
+    }
 
-        public string? SortOrder { get; set; } = "desc";
+    public class Filter
+    {
+        public string? Property { get; set; }
+
+        public string? Value { get; set; }
+
+        public string? Operation { get; set; }
+    }
+
+    public class Sort
+    {
+        public string? Property { get; set; }
+
+        public string? Order { get; set; }
     }
 }

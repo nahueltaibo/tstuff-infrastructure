@@ -1,6 +1,6 @@
 ﻿namespace TStuff.Model.Data
 {
-    public class UserDocument : Document
+    public class UserEntity : Entity
     {
         public string? UserId { get; set; }
     }

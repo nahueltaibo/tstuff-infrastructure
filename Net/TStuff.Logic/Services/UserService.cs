@@ -3,6 +3,7 @@ using Auth0.AuthenticationApi.Models;
 using Auth0.ManagementApi;
 using Auth0.ManagementApi.Models;
 using Microsoft.Extensions.Options;
+using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Configuration;
 using TStuff.Model.Queries;
 using User = TStuff.Model.User;
@@ -21,14 +22,14 @@ namespace TStuff.Logic.Services
             managementApiToken = GetManagementApiToken(auth0Options).Result;
         }
 
-        public async Task<User?> GetByIdAsync(string id)
+        public async Task<User?> GetByXRefCodeAsync(string xRefCode)
         {
             // Create an Auth0 Management API client
 
             var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
 
             // Get the user details for a specific user
-            var user = await client.Users.GetAsync(id);
+            var user = await client.Users.GetAsync(xRefCode);
 
             return MapToUser(user);
         }
@@ -59,7 +60,8 @@ namespace TStuff.Logic.Services
         {
             return new User
             {
-                Id = user.UserId,
+                // Id = user.UserId, //I dont have an int Id property as the user is not stored on my database
+                XRefCode = user.UserId,
                 Name = user.FullName,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
