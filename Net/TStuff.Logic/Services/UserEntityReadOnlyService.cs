@@ -24,10 +24,10 @@ namespace TStuff.Logic.Services
                 .Where(ue => ue.UserId == userIdProvider.GetUserId());
         }
 
-        public virtual async Task<QueryResponse<UE>> GetAllAsync(RequestParams? requestParameters = null)
+        public virtual async Task<QueryResponse<UE>> GetAllAsync(RequestParameters? requestParameters = null)
         {
             // Set default query parameters if not provided
-            requestParameters ??= new RequestParams();
+            requestParameters ??= new RequestParameters();
 
             // Get IQueryable of entities
             var query = repository
@@ -44,7 +44,7 @@ namespace TStuff.Logic.Services
             // Get total count before pagination
             var totalCount = query.Count();
 
-            query = query.ApplyPaging(requestParameters.Page ?? RequestParams.DefaultPage, requestParameters.PageSize ?? RequestParams.DefaultPageSize);
+            query = query.ApplyPaging(requestParameters.Page ?? RequestParameters.DefaultPage, requestParameters.PageSize ?? RequestParameters.DefaultPageSize);
 
             // Execute query to retrieve paginated data
             var data = query.ToList();
@@ -55,10 +55,10 @@ namespace TStuff.Logic.Services
                 Data = data,
                 Metadata = new ResponseMetadata
                 {
-                    Page = requestParameters.Page ?? RequestParams.DefaultPage,
-                    PageSize = requestParameters.PageSize ?? RequestParams.DefaultPageSize,
+                    Page = requestParameters.Page ?? RequestParameters.DefaultPage,
+                    PageSize = requestParameters.PageSize ?? RequestParameters.DefaultPageSize,
                     TotalItems = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? RequestParams.DefaultPageSize))
+                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? RequestParameters.DefaultPageSize))
                 }
             };
 

@@ -8,6 +8,6 @@ namespace TStuff.WebApi.Abstractions
     {
         Task<ActionResult<E?>> GetByIdAsync(int id);
 
-        Task<ActionResult<QueryResponse<E>>> GetAllAsync(RequestParams? queryParameters = null);
+        Task<ActionResult<QueryResponse<E>>> GetAllAsync(RequestParameters? queryParameters = null);
     }
 }

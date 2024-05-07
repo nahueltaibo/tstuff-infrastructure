@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TStuff.Data.Sql\TStuff.Data.Sql.csproj" />
     <ProjectReference Include="..\TStuff.Logic\TStuff.Logic.csproj" />
   </ItemGroup>
 
