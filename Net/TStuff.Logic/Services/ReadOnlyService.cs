@@ -1,4 +1,6 @@
 ﻿using TStuff.Data.Repositories.Abstractions;
+using TStuff.Logic.Extensions;
+using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
@@ -28,30 +30,23 @@ namespace TStuff.Logic.Services
             return repository.GetAll();
         }
 
-        public virtual async Task<QueryResponse<E>> GetAllAsync(RequestParams? requestParameters = null)
+        public virtual async Task<QueryResponse<E>> GetAllAsync(RequestParameters? requestParameters = null)
         {
             // Set default query parameters if not provided
-            requestParameters ??= new RequestParams();
+            requestParameters ??= new RequestParameters();
 
             // Get IQueryable of entities
-            var query = repository.GetAll();
+            var query = repository
+                .GetAll();
 
-            var filters = DeserializeFilters(requestParameters.Filter);
-            query = ApplyFilter(query, filters);
-
-            // Apply sorting if provided
-            var sorts = DeserializeSort(requestParameters.Sort);
-            query = ApplySort(query, sorts);
+            query = query.ApplySearchTerm(requestParameters.SearchTerm);
+            query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
+            query = query.ApplySorting(DeserializeSort(requestParameters.Sort));
 
             // Get total count before pagination
             var totalCount = query.Count();
 
-            // Apply pagination
-            var pageSize = requestParameters.PageSize ?? RequestParams.DefaultPageSize;
-            var pageNumber = requestParameters.Page ?? RequestParams.DefaultPage;
-            var skipAmount = (pageNumber - 1) * pageSize;
-
-            query = query.Skip(skipAmount).Take(pageSize);
+            query = query.ApplyPaging(requestParameters.Page ?? RequestParameters.DefaultPage, requestParameters.PageSize ?? RequestParameters.DefaultPageSize);
 
             // Execute query to retrieve paginated data
             var data = query.ToList();
@@ -62,10 +57,10 @@ namespace TStuff.Logic.Services
                 Data = data,
                 Metadata = new ResponseMetadata
                 {
-                    Page = pageNumber,
-                    PageSize = pageSize,
+                    Page = requestParameters.Page ?? RequestParameters.DefaultPage,
+                    PageSize = requestParameters.PageSize ?? RequestParameters.DefaultPageSize,
                     TotalItems = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? RequestParameters.DefaultPageSize))
                 }
             };
 

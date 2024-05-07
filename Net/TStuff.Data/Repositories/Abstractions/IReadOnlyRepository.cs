@@ -1,5 +1,4 @@
 ﻿using TStuff.Model.Data;
-using TStuff.Model.Queries;
 
 namespace TStuff.Data.Repositories.Abstractions
 {

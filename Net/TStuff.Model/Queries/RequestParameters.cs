@@ -1,6 +1,6 @@
 ﻿namespace TStuff.Model.Queries
 {
-    public class RequestParams
+    public class RequestParameters
     {
         public const int DefaultPage = 1;
         public const int DefaultPageSize = 20;
@@ -8,6 +8,8 @@
         public int? Page { get; set; } = DefaultPage;
 
         public int? PageSize { get; set; } = DefaultPageSize;
+
+        public string? SearchTerm { get; set; }
 
         public string? Filter { get; set; }
 
