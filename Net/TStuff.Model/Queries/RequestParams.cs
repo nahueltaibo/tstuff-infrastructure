@@ -9,6 +9,8 @@
 
         public int? PageSize { get; set; } = DefaultPageSize;
 
+        public string? SearchTerm { get; set; }
+
         public string? Filter { get; set; }
 
         public string? Sort { get; set; }
