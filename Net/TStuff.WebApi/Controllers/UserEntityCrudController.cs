@@ -18,7 +18,7 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public virtual async Task<ActionResult<UE>> UpdateAsync(int id, UE document)
+        public virtual async Task<ActionResult<UE>> UpdateAsync(string id, UE document)
         {
             var toUpdate = await service.GetByIdAsync(id);
 
@@ -35,7 +35,7 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        public virtual async Task<ActionResult> DeleteAsync(int id)
+        public virtual async Task<ActionResult> DeleteAsync(string id)
         {
             var toDelete = await service.GetByIdAsync(id);
 

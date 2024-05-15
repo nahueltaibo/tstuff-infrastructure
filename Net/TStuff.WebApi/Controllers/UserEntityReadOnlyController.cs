@@ -17,9 +17,9 @@ namespace TStuff.WebApi.Controllers
         }
 
         [HttpGet("{id}")]
-        public virtual async Task<ActionResult<UE?>> GetByIdAsync(int id)
+        public virtual async Task<ActionResult<UE?>> GetByIdAsync(string id)
         {
-            if (id == 0)
+            if (string.IsNullOrEmpty(id))
             {
                 return BadRequest("id cannot be empty");
             }

@@ -12,21 +12,35 @@ namespace TStuff.Data.Mongo.Repositories
 
         public void Add(E entity)
         {
+            entity.CreatedOn = DateTime.UtcNow;
+            entity.UpdatedOn = DateTime.UtcNow;
             collection.InsertOne(entity);
         }
 
         public async Task AddAsync(E entity)
         {
+            entity.CreatedOn = DateTime.UtcNow;
+            entity.UpdatedOn = DateTime.UtcNow;
             await collection.InsertOneAsync(entity);
         }
 
         public void AddRange(IEnumerable<E> entities)
         {
+            foreach (var entity in entities)
+            {
+                entity.CreatedOn = DateTime.UtcNow;
+                entity.UpdatedOn = DateTime.UtcNow;
+            }
             collection.InsertMany(entities);
         }
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
+            foreach (var entity in entities)
+            {
+                entity.CreatedOn = DateTime.UtcNow;
+                entity.UpdatedOn = DateTime.UtcNow;
+            }
             await collection.InsertManyAsync(entities);
         }
 
@@ -49,11 +63,14 @@ namespace TStuff.Data.Mongo.Repositories
 
         public void Update(E entity)
         {
+            entity.UpdatedOn = DateTime.UtcNow;
+
             collection.ReplaceOne(e => e.Id == entity.Id, entity);
         }
 
         public async Task UpdateAsync(E entity)
         {
+            entity.UpdatedOn = DateTime.UtcNow;
             await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
         }
 
@@ -63,6 +80,7 @@ namespace TStuff.Data.Mongo.Repositories
 
             foreach (var entity in entities)
             {
+                entity.UpdatedOn = DateTime.UtcNow;
                 var filter = Builders<E>.Filter.Eq("_id", entity.Id);
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
@@ -78,6 +96,7 @@ namespace TStuff.Data.Mongo.Repositories
 
             foreach (var entity in entities)
             {
+                entity.UpdatedOn = DateTime.UtcNow;
                 var filter = Builders<E>.Filter.Eq("_id", entity.Id);
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);

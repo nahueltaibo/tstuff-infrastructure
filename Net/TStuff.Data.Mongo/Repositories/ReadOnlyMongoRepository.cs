@@ -15,18 +15,18 @@ namespace TStuff.Data.Mongo.Repositories
             return collection.AsQueryable();
         }
 
-        public E? GetById(int id)
+        public E? GetById(string id)
         {
             return collection.FindSync(e => e.Id == id).SingleOrDefault();
         }
 
-        public async Task<E?> GetByIdAsync(int id)
+        public async Task<E?> GetByIdAsync(string id)
         {
             var cursor = await collection.FindAsync(e => e.Id == id);
             return await cursor.SingleOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<E>> GetByIdsAsync(IList<int> ids)
+        public async Task<IEnumerable<E>> GetByIdsAsync(IList<string> ids)
         {
             var filter = Builders<E>.Filter.In(e => e.Id, ids);
             var cursor = await collection.FindAsync(filter);
