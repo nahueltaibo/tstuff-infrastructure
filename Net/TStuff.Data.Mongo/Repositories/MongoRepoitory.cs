@@ -1,0 +1,90 @@
+﻿using MongoDB.Driver;
+using TStuff.Data.Repositories.Abstractions;
+using TStuff.Model.Data;
+
+namespace TStuff.Data.Mongo.Repositories
+{
+    public class MongoRepository<E> : ReadOnlyMongoRepository<E>, IRepository<E> where E : Entity
+    {
+        public MongoRepository(IMongoDatabase database) : base(database)
+        {
+        }
+
+        public void Add(E entity)
+        {
+            collection.InsertOne(entity);
+        }
+
+        public async Task AddAsync(E entity)
+        {
+            await collection.InsertOneAsync(entity);
+        }
+
+        public void AddRange(IEnumerable<E> entities)
+        {
+            collection.InsertMany(entities);
+        }
+
+        public async Task AddRangeAsync(IEnumerable<E> entities)
+        {
+            await collection.InsertManyAsync(entities);
+        }
+
+        public void Delete(E entity)
+        {
+            collection.DeleteOne(e => e.Id == entity.Id);
+        }
+
+        public async Task DeleteAsync(E entity)
+        {
+            await collection.DeleteOneAsync(e => e.Id == entity.Id);
+        }
+
+        public async Task DeleteRangeAsync(IEnumerable<E> entities)
+        {
+            var ids = entities.Select(e => e.Id);
+            var filter = Builders<E>.Filter.In(e => e.Id, ids);
+            await collection.DeleteManyAsync(filter);
+        }
+
+        public void Update(E entity)
+        {
+            collection.ReplaceOne(e => e.Id == entity.Id, entity);
+        }
+
+        public async Task UpdateAsync(E entity)
+        {
+            await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
+        }
+
+        public void UpdateRange(IEnumerable<E> entities)
+        {
+            var bulkWriteModels = new List<ReplaceOneModel<E>>();
+
+            foreach (var entity in entities)
+            {
+                var filter = Builders<E>.Filter.Eq("_id", entity.Id);
+                var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
+                bulkWriteModels.Add(replacement);
+            }
+
+            var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+            collection.BulkWrite(bulkWriteModels, bulkWriteOptions);
+        }
+
+        public async Task UpdateRangeAsync(IEnumerable<E> entities)
+        {
+            var bulkWriteModels = new List<ReplaceOneModel<E>>();
+
+            foreach (var entity in entities)
+            {
+                var filter = Builders<E>.Filter.Eq("_id", entity.Id);
+                var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
+                bulkWriteModels.Add(replacement);
+            }
+
+            var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+            await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
+        }
+    }
+}

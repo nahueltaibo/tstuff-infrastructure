@@ -24,7 +24,8 @@ namespace TStuff.Data.Sql.Repositories
             return await _context.Set<E>().FindAsync(id);
         }
 
-        public virtual async Task<IEnumerable<E>> GetByIdsAsync(IList<int> ids)
+        public virtual async Task<IEnumerable<E>> 
+            GetByIdsAsync(IList<int> ids)
         {
             return await _context
                 .Set<E>()
