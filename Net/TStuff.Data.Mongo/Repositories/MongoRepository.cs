@@ -12,34 +12,38 @@ namespace TStuff.Data.Mongo.Repositories
 
         public void Add(E entity)
         {
-            entity.CreatedOn = DateTime.UtcNow;
-            entity.UpdatedOn = DateTime.UtcNow;
+            var currentTime = DateTime.UtcNow;
+            entity.CreatedOn = currentTime;
+            entity.UpdatedOn = currentTime;
             collection.InsertOne(entity);
         }
 
         public async Task AddAsync(E entity)
         {
-            entity.CreatedOn = DateTime.UtcNow;
-            entity.UpdatedOn = DateTime.UtcNow;
+            var currentTime = DateTime.UtcNow;
+            entity.CreatedOn = currentTime;
+            entity.UpdatedOn = currentTime;
             await collection.InsertOneAsync(entity);
         }
 
         public void AddRange(IEnumerable<E> entities)
         {
+            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = DateTime.UtcNow;
-                entity.UpdatedOn = DateTime.UtcNow;
+                entity.CreatedOn = currentTime;
+                entity.UpdatedOn = currentTime;
             }
             collection.InsertMany(entities);
         }
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
+            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = DateTime.UtcNow;
-                entity.UpdatedOn = DateTime.UtcNow;
+                entity.CreatedOn = currentTime;
+                entity.UpdatedOn = currentTime;
             }
             await collection.InsertManyAsync(entities);
         }
@@ -78,9 +82,10 @@ namespace TStuff.Data.Mongo.Repositories
         {
             var bulkWriteModels = new List<ReplaceOneModel<E>>();
 
+            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = DateTime.UtcNow;
+                entity.UpdatedOn = currentTime;
                 var filter = Builders<E>.Filter.Eq("_id", entity.Id);
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
@@ -94,9 +99,10 @@ namespace TStuff.Data.Mongo.Repositories
         {
             var bulkWriteModels = new List<ReplaceOneModel<E>>();
 
+            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = DateTime.UtcNow;
+                entity.UpdatedOn = currentTime;
                 var filter = Builders<E>.Filter.Eq("_id", entity.Id);
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);

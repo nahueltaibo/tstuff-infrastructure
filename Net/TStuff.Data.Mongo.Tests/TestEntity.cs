@@ -3,7 +3,7 @@ using TStuff.Model.Data;
 
 namespace TStuff.Data.Mongo.Tests
 {
-    [StoredIn("testEntities")]
+    [StoredIn("test-entities")]
     internal class TestEntity : Entity
     {
         public string Name { get; set; }

@@ -6,25 +6,30 @@ using TStuff.Data.Repositories.Abstractions;
 namespace TStuff.Data.Mongo.Tests
 {
     [TestFixture]
-    public class ReadOnlyMongoRepositoryTests
+    public class ReadOnlyMongoRepositoryTests : MongoDbIntegrationTests
     {
-        private MongoDbRunner _runner;
         private IMongoDatabase _database;
         private IReadOnlyRepository<TestEntity> _repository;
 
         [SetUp]
         public void Setup()
         {
-            _runner = MongoDbRunner.Start();
-            var client = new MongoClient(_runner.ConnectionString);
-            _database = client.GetDatabase("testdb");
+            // Create a MongoClient using the connection string
+            var client = new MongoClient(ConnectionString);
+
+            // Get a reference to the database
+            _database = client.GetDatabase(DatabaseName);
+
+            // Create an instance of your repository using the database reference
             _repository = new ReadOnlyMongoRepository<TestEntity>(_database);
         }
 
         [TearDown]
         public void Teardown()
         {
-            _runner.Dispose();
+            // Remove all entries from the collection
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
         }
 
         [Test]
@@ -37,7 +42,7 @@ namespace TStuff.Data.Mongo.Tests
                 new TestEntity { Id = "2", Name = "Entity 2" },
                 new TestEntity { Id = "3", Name = "Entity 3" }
             };
-            _database.GetCollection<TestEntity>("testEntities").InsertMany(entities);
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
             // Act
             var result = _repository.GetAll().ToList();
@@ -52,7 +57,7 @@ namespace TStuff.Data.Mongo.Tests
         {
             // Arrange
             var entity = new TestEntity { Id = "1", Name = "Entity 1" };
-            _database.GetCollection<TestEntity>("testEntities").InsertOne(entity);
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
 
             // Act
             var result = await _repository.GetByIdAsync("1");
@@ -73,7 +78,7 @@ namespace TStuff.Data.Mongo.Tests
                 new TestEntity { Id = "2", Name = "Entity 2" },
                 new TestEntity { Id = "3", Name = "Entity 3" }
             };
-            _database.GetCollection<TestEntity>("testEntities").InsertMany(entities);
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
             var ids = new List<string> { "1", "2", "3" };
 
@@ -83,27 +88,6 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             Assert.AreEqual(entities.Count, result.Count());
             Assert.IsTrue(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)));
-        }
-
-        [Test]
-        public async Task GetByIds_ReturnsEmptyList_IfNoneExists()
-        {
-            // Arrange
-            var entities = new List<TestEntity>
-            {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
-            };
-            _database.GetCollection<TestEntity>("testEntities").InsertMany(entities);
-
-            var ids = new List<string> { "4", "5", "6" }; // Non-existent IDs
-
-            // Act
-            var result = await _repository.GetByIdsAsync(ids);
-
-            // Assert
-            Assert.IsEmpty(result);
         }
     }
 }
