@@ -44,7 +44,7 @@ jobs:
           uses: ./.github/actions/build-test
           with:
             project-name: 'TStuff.Data.Mongo'
-            project-path: './Net/TStuff.Data.Sql/TStuff.Data.Sql.csproj'
+            project-path: './Net/TStuff.Data.Mongo/TStuff.Data.Mongo.csproj'
             test-project-path: './Net/TStuff.Data.Mongo.Tests/TStuff.Data.Mongo.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
