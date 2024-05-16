@@ -20,7 +20,7 @@
     {
         public string? Property { get; set; }
 
-        public string? Value { get; set; }
+        public object? Value { get; set; } // Will be deserialized to the proper type
 
         public string? Operation { get; set; }
     }

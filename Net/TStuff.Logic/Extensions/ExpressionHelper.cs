@@ -1,4 +1,6 @@
 ﻿using Newtonsoft.Json;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 using TStuff.Model.Attributes;
@@ -12,7 +14,8 @@ namespace TStuff.Logic.Extensions
         {
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                var searchTermWords = searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var searchTermLower = searchTerm.ToLower(); // Convert search term to lowercase
+                var searchTermWords = searchTermLower.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 var quickSearchableProperties = typeof(T).GetProperties().Where(prop => Attribute.IsDefined(prop, typeof(QuickSearchableAttribute)));
 
                 var parameterExp = Expression.Parameter(typeof(T), "type");
@@ -20,12 +23,15 @@ namespace TStuff.Logic.Extensions
 
                 foreach (var word in searchTermWords)
                 {
+                    var wordLower = word.ToLower(); // Convert each word to lowercase
                     foreach (var property in quickSearchableProperties)
                     {
                         var propertyExp = Expression.Property(parameterExp, property);
-                        var constantExp = Expression.Constant(word);
+                        var toLowerMethod = typeof(string).GetMethod("ToLower", Type.EmptyTypes);
+                        var toLowerExp = Expression.Call(propertyExp, toLowerMethod); // Convert property value to lowercase
+                        var constantExp = Expression.Constant(wordLower);
                         var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
-                        var containsExp = Expression.Call(propertyExp, containsMethod, constantExp);
+                        var containsExp = Expression.Call(toLowerExp, containsMethod, constantExp); // Apply Contains on lowercase values
 
                         searchExp = searchExp == null ? containsExp : Expression.Or(searchExp, containsExp);
                     }
@@ -40,6 +46,38 @@ namespace TStuff.Logic.Extensions
 
             return query;
         }
+        //public static IQueryable<T> ApplySearchTerm<T>(this IQueryable<T> query, string? searchTerm)
+        //{
+        //    if (!string.IsNullOrWhiteSpace(searchTerm))
+        //    {
+        //        var searchTermWords = searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        //        var quickSearchableProperties = typeof(T).GetProperties().Where(prop => Attribute.IsDefined(prop, typeof(QuickSearchableAttribute)));
+
+        //        var parameterExp = Expression.Parameter(typeof(T), "type");
+        //        Expression? searchExp = null;
+
+        //        foreach (var word in searchTermWords)
+        //        {
+        //            foreach (var property in quickSearchableProperties)
+        //            {
+        //                var propertyExp = Expression.Property(parameterExp, property);
+        //                var constantExp = Expression.Constant(word);
+        //                var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
+        //                var containsExp = Expression.Call(propertyExp, containsMethod, constantExp);
+
+        //                searchExp = searchExp == null ? containsExp : Expression.Or(searchExp, containsExp);
+        //            }
+        //        }
+
+        //        if (searchExp != null)
+        //        {
+        //            var lambdaExp = Expression.Lambda<Func<T, bool>>(searchExp, parameterExp);
+        //            query = query.Where(lambdaExp);
+        //        }
+        //    }
+
+        //    return query;
+        //}
 
         public static IQueryable<T> ApplyFiltering<T>(this IQueryable<T> query, IEnumerable<Filter> filters)
         {
@@ -91,6 +129,10 @@ namespace TStuff.Logic.Extensions
             {
                 query = ApplyContainsFilter(query, filter, propertyExp, parameterExp);
             }
+            else if (filter.Operation == "in")
+            {
+                query = ApplyInFilter(query, filter, propertyExp, parameterExp);
+            }
             else
             {
                 query = ApplyEqualityFilter(query, filter, propertyExp, parameterExp);
@@ -98,28 +140,121 @@ namespace TStuff.Logic.Extensions
             return query;
         }
 
-        private static IQueryable<T> ApplyContainsFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
+        //private static IQueryable<T> ApplyInFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
+        //{
+        //    if (propertyExp.Type == typeof(int) || propertyExp.Type == typeof(double) || propertyExp.Type == typeof(decimal))
+        //    {
+        //        if (filter.Value is double[] numValues)
+        //        {
+        //            query = ApplyNumericContainsFilter(query, numValues, propertyExp, parameterExp);
+        //        }
+        //    }
+        //    else if (propertyExp.Type == typeof(string))
+        //    {
+        //        if (filter.Value is string[] stringArayValue)
+        //        {
+        //            query = ApplyStringContainsFilter(query, stringArayValue, propertyExp, parameterExp);
+        //        }
+        //    }
+
+        //    return query;
+
+        //}
+        private static IQueryable<T> ApplyInFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
         {
-            if (propertyExp.Type == typeof(int) || propertyExp.Type == typeof(double) || propertyExp.Type == typeof(decimal))
+            Type propertyType = propertyExp.Type;
+
+            // Check if filter.Value is a list of the same type as propertyExp.Type
+            if (filter.Value is IList filterList && filterList.Count > 0)
             {
-                var numValues = JsonConvert.DeserializeObject<double[]>(filter.Value);
-                query = ApplyNumericContainsFilter(query, numValues, propertyExp, parameterExp);
+                Type filterValueType = filterList[0]?.GetType();
+                if (filterValueType != null && filterValueType == propertyType)
+                {
+                    // Apply the filter based on the property type
+                    if (propertyType == typeof(int) || propertyType == typeof(double) || propertyType == typeof(decimal))
+                    {
+                        var numValues = filterList.Cast<double>().ToArray();
+                        query = ApplyNumericInFilter(query, numValues, propertyExp, parameterExp);
+                    }
+                    else if (propertyType == typeof(string))
+                    {
+                        var stringArrayValue = filterList.Cast<string>().ToArray();
+                        query = ApplyStringInFilter(query, stringArrayValue, propertyExp, parameterExp);
+                    }
+                    // Add more type checks as needed
+                }
+                else
+                {
+                    // Handle the case where filter.Value is not of the expected type
+                    throw new ArgumentException($"Filter value type {filterValueType} does not match property type {propertyType}");
+                }
             }
-            else if (propertyExp.Type == typeof(string))
+            else
             {
-                var words = filter.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                query = ApplyStringContainsFilter(query, words, propertyExp, parameterExp);
+                // Handle the case where filter.Value is not a list or is empty
+                throw new ArgumentException("Filter value is not a non-empty list");
             }
 
             return query;
         }
+        //private static IQueryable<T> ApplyContainsFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
+        //{
+        //    if (propertyExp.Type == typeof(int) || propertyExp.Type == typeof(double) || propertyExp.Type == typeof(decimal))
+        //    {
+        //        var numValues = JsonConvert.DeserializeObject<double[]>(filter.Value);
+        //        query = ApplyNumericContainsFilter(query, numValues, propertyExp, parameterExp);
+        //    }
+        //    else if (propertyExp.Type == typeof(string))
+        //    {
+        //        var words = filter.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        //        query = ApplyStringContainsFilter(query, words, propertyExp, parameterExp);
+        //    }
 
-        private static IQueryable<T> ApplyNumericContainsFilter<T>(IQueryable<T> query, double[] numValues, MemberExpression propertyExp, ParameterExpression parameterExp)
+        //    return query;
+        //}
+
+        private static IQueryable<T> ApplyContainsFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
+        {
+            if (propertyExp.Type == typeof(string))
+            {
+                if (filter.Value is string stringValue)
+                {
+                    var words = stringValue.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    query = ApplyStringContainsFilter(query, words, propertyExp, parameterExp);
+                }
+                else if (filter.Value is string[] stringArayValue)
+                {
+                    query = ApplyStringContainsFilter(query, stringArayValue, propertyExp, parameterExp);
+                }
+            }
+
+            return query;
+        }
+        private static IQueryable<T> ApplyNumericInFilter<T>(IQueryable<T> query, double[] numValues, MemberExpression propertyExp, ParameterExpression parameterExp)
         {
             Expression? operationExp = null;
             foreach (var numValue in numValues)
             {
                 var constantExp = Expression.Constant(Convert.ChangeType(numValue, propertyExp.Type));
+                var equalsExp = Expression.Equal(propertyExp, constantExp);
+                operationExp = operationExp == null ? equalsExp : Expression.Or(operationExp, equalsExp);
+            }
+
+            if (operationExp != null)
+            {
+                var lambdaExp = Expression.Lambda<Func<T, bool>>(operationExp, parameterExp);
+                query = query.Where(lambdaExp);
+            }
+
+            return query;
+        }
+
+        private static IQueryable<T> ApplyStringInFilter<T>(IQueryable<T> query, string[] stringValues, MemberExpression propertyExp, ParameterExpression parameterExp)
+        {
+            Expression? operationExp = null;
+            foreach (var stringValue in stringValues)
+            {
+                var constantExp = Expression.Constant(Convert.ChangeType(stringValue, propertyExp.Type));
                 var equalsExp = Expression.Equal(propertyExp, constantExp);
                 operationExp = operationExp == null ? equalsExp : Expression.Or(operationExp, equalsExp);
             }
