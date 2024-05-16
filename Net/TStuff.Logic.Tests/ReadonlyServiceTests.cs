@@ -36,9 +36,9 @@ namespace TStuff.Logic.Tests
             // Arrange
             using (var context = new TestDbContext(_options))
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" });
                 await context.SaveChangesAsync();
             }
 
@@ -61,9 +61,9 @@ namespace TStuff.Logic.Tests
             // Arrange
             using (var context = new TestDbContext(_options))
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" });
                 await context.SaveChangesAsync();
             }
 
@@ -82,8 +82,8 @@ namespace TStuff.Logic.Tests
 
                 // Assert
                 Assert.That(filteredEntities.Data.Count, Is.EqualTo(2));
-                Assert.That(filteredEntities.Data.Any(e => e.Id == 1));
-                Assert.That(filteredEntities.Data.Any(e => e.Id == 2));
+                Assert.That(filteredEntities.Data.Any(e => e.Id == "1"));
+                Assert.That(filteredEntities.Data.Any(e => e.Id == "2"));
             }
         }
 
@@ -93,9 +93,9 @@ namespace TStuff.Logic.Tests
             // Arrange
             using (var context = new TestDbContext(_options))
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" });
                 await context.SaveChangesAsync();
             }
 

@@ -14,12 +14,12 @@ namespace TStuff.Data.Sql.Repositories
             this.logger = logger;
         }
 
-        public virtual E? GetById(int id)
+        public virtual E? GetById(string id)
         {
             return _context.Set<E>().Find(id);
         }
 
-        public virtual async Task<E?> GetByIdAsync(int id)
+        public virtual async Task<E?> GetByIdAsync(string id)
         {
             return await _context.Set<E>().FindAsync(id);
         }

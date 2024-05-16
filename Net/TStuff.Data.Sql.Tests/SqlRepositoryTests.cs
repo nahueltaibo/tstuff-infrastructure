@@ -46,7 +46,7 @@ namespace TStuff.Data.Sql.Tests
                 var addedEntity = repository.GetById(1);
 
                 Assert.NotNull(addedEntity);
-                Assert.AreEqual(1, addedEntity.Id);
+                Assert.AreEqual("1", addedEntity.Id);
                 Assert.AreEqual("Test Entity 1", addedEntity.Name);
             }
         }
@@ -59,7 +59,7 @@ namespace TStuff.Data.Sql.Tests
             {
                 var repository = new SqlRepository<TestEntity>(context, new NullLogger<SqlRepository<TestEntity>>());
 
-                repository.Add(new TestEntity { Id = 1, Name = "Test Entity 1" });
+                repository.Add(new TestEntity { Id = "1", Name = "Test Entity 1" });
             }
 
             // Act & Assert: Attempt to add another entity with the same ID and verify that an exception is thrown
@@ -70,7 +70,7 @@ namespace TStuff.Data.Sql.Tests
                 // Attempt to add an entity with the same ID
                 Assert.Throws<ArgumentException>(() =>
                 {
-                    repository.Add(new TestEntity { Id = 1, Name = "Test Entity 2" });
+                    repository.Add(new TestEntity { Id = "1", Name = "Test Entity 2" });
                 });
             }
         }
@@ -79,7 +79,7 @@ namespace TStuff.Data.Sql.Tests
         public async Task AddAsync_AddsEntityToDatabase()
         {
             // Arrange: Create an instance of the entity to be added
-            var entityToAdd = new TestEntity { Id = 1, Name = "Test Entity 1" };
+            var entityToAdd = new TestEntity { Id = "1", Name = "Test Entity 1" };
 
             // Act: Add the entity to the database
             using (var context = new TestDbContext(_options))
@@ -152,8 +152,8 @@ namespace TStuff.Data.Sql.Tests
                 var addedEntities = repository.GetAll().ToList();
 
                 Assert.AreEqual(2, addedEntities.Count);
-                Assert.IsTrue(addedEntities.Any(e => e.Id == 1 && e.Name == "Test Entity 1"));
-                Assert.IsTrue(addedEntities.Any(e => e.Id == 2 && e.Name == "Test Entity 2"));
+                Assert.IsTrue(addedEntities.Any(e => e.Id == "1" && e.Name == "Test Entity 1"));
+                Assert.IsTrue(addedEntities.Any(e => e.Id == "2" && e.Name == "Test Entity 2"));
             }
         }
 
