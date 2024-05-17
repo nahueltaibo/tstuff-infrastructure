@@ -7,7 +7,7 @@ using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Data.Mongo
 {
     public static class ConfigurationExtensions
     {
