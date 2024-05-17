@@ -1,0 +1,323 @@
+﻿using MongoDB.Driver;
+using TStuff.Data.Mongo.Repositories;
+using TStuff.Data.Repositories.Abstractions;
+
+namespace TStuff.Data.Mongo.Tests
+{
+    [TestFixture]
+    public class MongoRepositoryTests : MongoDbIntegrationTests
+    {
+        private IMongoDatabase _database;
+        private IRepository<TestEntity> _repository;
+
+        [SetUp]
+        public void Setup()
+        {
+            // Create a MongoClient using the connection string
+            var client = new MongoClient(ConnectionString);
+
+            // Get a reference to the database
+            _database = client.GetDatabase(DatabaseName);
+
+            // Create an instance of your repository using the database reference
+            _repository = new MongoRepository<TestEntity>(_database);
+        }
+
+        [TearDown]
+        public void Teardown()
+        {
+            // Remove all entries from the collection
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
+        }
+
+        [Test]
+        public void Add_AddsEntityToCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+
+            // Act
+            _repository.Add(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = collection.Find(Builders<TestEntity>.Filter.Empty).ToList();
+            Assert.That(result.Count, Is.EqualTo(1));
+            Assert.That(result[0].Id, Is.EqualTo(entity.Id));
+            Assert.That(result[0].Name, Is.EqualTo(entity.Name));
+        }
+
+        [Test]
+        public void Add_SetsCreatedOnAndUpdatedOnProperties()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+
+            // Act
+            _repository.Add(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = collection.Find(Builders<TestEntity>.Filter.Empty).FirstOrDefault();
+            Assert.IsNotNull(result);
+            Assert.IsNotNull(result.CreatedOn);
+            Assert.IsNotNull(result.UpdatedOn);
+            Assert.That(result.UpdatedOn, Is.EqualTo(result.CreatedOn));
+        }
+
+        [Test]
+        public async Task GetByIds_ReturnsEmptyList_IfNoneExists()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            var ids = new List<string> { "4", "5", "6" }; // Non-existent IDs
+
+            // Act
+            var result = await _repository.GetByIdsAsync(ids);
+
+            // Assert
+            Assert.IsEmpty(result);
+        }
+
+        [Test]
+        public async Task AddAsync_AddsEntityToCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+
+            // Act
+            await _repository.AddAsync(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(entity.Id, result[0].Id);
+            Assert.AreEqual(entity.Name, result[0].Name);
+        }
+
+        [Test]
+        public async Task AddAsync_SetsCreatedOnAndUpdatedOnProperties()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+
+            // Act
+            await _repository.AddAsync(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = await collection.Find(Builders<TestEntity>.Filter.Empty).FirstOrDefaultAsync();
+            Assert.IsNotNull(result);
+            Assert.IsNotNull(result.CreatedOn);
+            Assert.IsNotNull(result.UpdatedOn);
+            Assert.AreEqual(result.CreatedOn, result.UpdatedOn);
+        }
+
+        [Test]
+        public void AddRange_AddsEntitiesToCollection()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+
+            // Act
+            _repository.AddRange(entities);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = collection.Find(Builders<TestEntity>.Filter.Empty).ToList();
+
+            Assert.That(result.Count, Is.EqualTo(entities.Count));
+
+            foreach (var entity in entities)
+            {
+                var dbEntity = result.FirstOrDefault(e => e.Id == entity.Id);
+                Assert.IsNotNull(dbEntity);
+                Assert.That(dbEntity.Name, Is.EqualTo(entity.Name));
+                Assert.That(dbEntity.CreatedOn, Is.EqualTo(dbEntity.UpdatedOn));
+            }
+        }
+
+        [Test]
+        public async Task AddRangeAsync_AddsEntitiesToCollection()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+
+            // Act
+            await _repository.AddRangeAsync(entities);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
+            Assert.That(result.Count, Is.EqualTo(entities.Count));
+
+            foreach (var entity in entities)
+            {
+                var dbEntity = result.FirstOrDefault(e => e.Id == entity.Id);
+                Assert.IsNotNull(dbEntity);
+                Assert.That(dbEntity.Name, Is.EqualTo(entity.Name));
+                Assert.That(dbEntity.CreatedOn, Is.EqualTo(dbEntity.UpdatedOn));
+            }
+        }
+
+        [Test]
+        public void Delete_RemovesEntityFromCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
+
+            // Act
+            _repository.Delete(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = collection.Find(Builders<TestEntity>.Filter.Empty).ToList();
+            Assert.IsEmpty(result);
+        }
+
+        [Test]
+        public async Task DeleteAsync_RemovesEntityFromCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
+
+            // Act
+            await _repository.DeleteAsync(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
+            Assert.IsEmpty(result);
+        }
+
+        [Test]
+        public async Task DeleteRangeAsync_RemovesEntitiesFromCollection()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            // Act
+            await _repository.DeleteRangeAsync(entities);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
+            Assert.IsEmpty(result);
+        }
+
+        [Test]
+        public void Update_UpdatesEntityInCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
+            entity.Name = "Updated Entity Name";
+
+            // Act
+            _repository.Update(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var updatedEntity = collection.Find(Builders<TestEntity>.Filter.Eq(e => e.Id, entity.Id)).SingleOrDefault();
+            Assert.IsNotNull(updatedEntity);
+            Assert.That(updatedEntity.Name, Is.EqualTo(entity.Name));
+        }
+
+        [Test]
+        public async Task UpdateAsync_UpdatesEntityInCollection()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
+            entity.Name = "Updated Entity Name";
+
+            // Act
+            await _repository.UpdateAsync(entity);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var updatedEntity = await collection.Find(Builders<TestEntity>.Filter.Eq(e => e.Id, entity.Id)).SingleOrDefaultAsync();
+            Assert.IsNotNull(updatedEntity);
+            Assert.That(updatedEntity.Name, Is.EqualTo(entity.Name));
+        }
+
+        [Test]
+        public void UpdateRange_UpdatesEntitiesInCollection()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            foreach (var entity in entities)
+            {
+                entity.Name = "Updated " + entity.Name;
+            }
+
+            // Act
+            _repository.UpdateRange(entities);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var updatedEntities = collection.Find(Builders<TestEntity>.Filter.In(e => e.Id, entities.Select(e => e.Id))).ToList();
+            Assert.IsTrue(updatedEntities.All(e => e.Name.StartsWith("Updated")));
+        }
+
+        [Test]
+        public async Task UpdateRangeAsync_UpdatesEntitiesInCollection()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            foreach (var entity in entities)
+            {
+                entity.Name = "Updated " + entity.Name;
+            }
+
+            // Act
+            await _repository.UpdateRangeAsync(entities);
+
+            // Assert
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            var updatedEntities = await collection.Find(Builders<TestEntity>.Filter.In(e => e.Id, entities.Select(e => e.Id))).ToListAsync();
+            Assert.IsTrue(updatedEntities.All(e => e.Name.StartsWith("Updated")));
+        }
+    }
+}

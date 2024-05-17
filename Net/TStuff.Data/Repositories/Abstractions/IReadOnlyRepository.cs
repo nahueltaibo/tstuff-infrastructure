@@ -6,10 +6,10 @@ namespace TStuff.Data.Repositories.Abstractions
     {
         IQueryable<E> GetAll();
 
-        E? GetById(int id);
+        E? GetById(string id);
 
-        Task<E?> GetByIdAsync(int id);
+        Task<E?> GetByIdAsync(string id);
 
-        Task<IEnumerable<E>> GetByIdsAsync(IList<int> ids);
+        Task<IEnumerable<E>> GetByIdsAsync(IList<string> ids);
     }
 }

@@ -1,119 +1,104 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
-using System.Linq;
-using TStuff.Data.Repositories.Abstractions;
-using TStuff.Data.Sql.Repositories;
+﻿using MongoDB.Driver;
+using TStuff.Data.Mongo.Repositories;
+using TStuff.Data.Mongo.Tests;
 using TStuff.Logic.Services;
 using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Tests
 {
     [TestFixture]
-    public class ReadonlyServiceTests
+    public class ReadonlyServiceTests : MongoDbIntegrationTests
     {
-        private DbContextOptions<TestDbContext> _options;
+        private IMongoDatabase _database;
 
         [SetUp]
         public void Setup()
         {
-            _options = new DbContextOptionsBuilder<TestDbContext>()
-                .UseInMemoryDatabase(databaseName: "TestDatabase")
-                .Options;
+            // Create a MongoClient using the connection string
+            var client = new MongoClient(ConnectionString);
 
-            // Clear all records from the database
-            using (var context = new TestDbContext(_options))
-            {
-                context.Database.EnsureDeleted();
-                context.Database.EnsureCreated(); // Recreate the database
-            }
+            // Get a reference to the database
+            _database = client.GetDatabase(DatabaseName);
         }
+
+        [TearDown]
+        public void Teardown()
+        {
+            // Remove all entries from the collection
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
+        }
+
 
         [Test]
         public async Task GetAll_With_No_SearchTerm_Nor_Filter_Returns_Everything()
         {
             // Arrange
-            using (var context = new TestDbContext(_options))
-            {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
-                await context.SaveChangesAsync();
-            }
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.InsertMany([
+                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" },
+                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
 
-            using (var context = new TestDbContext(_options))
-            {
-                var repository = new ReadOnlySqlRepository<TestEntity>(context, new NullLogger<ReadOnlySqlRepository<TestEntity>>());
-                var service = new ReadOnlyService<TestEntity>(repository);
+            var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
+            var service = new ReadOnlyService<TestEntity>(repository);
 
-                // Act
-                var filteredEntities = await service.GetAllAsync();
+            // Act
+            var filteredEntities = await service.GetAllAsync();
 
-                // Assert
-                Assert.That(filteredEntities.Data.Count, Is.EqualTo(3));
-            }
+            // Assert
+            Assert.That(filteredEntities.Data.Count, Is.EqualTo(3));
         }
 
         [Test]
         public async Task GetAll_With_SearchTerm_FiltersByQuickSearchableProperties()
         {
             // Arrange
-            using (var context = new TestDbContext(_options))
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.InsertMany([
+                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" },
+                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
+
+            var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
+            var service = new ReadOnlyService<TestEntity>(repository);
+
+            var requestParameters = new RequestParameters
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
-                await context.SaveChangesAsync();
-            }
+                SearchTerm = "Test"
+            };
 
-            using (var context = new TestDbContext(_options))
-            {
-                var repository = new ReadOnlySqlRepository<TestEntity>(context, new NullLogger<ReadOnlySqlRepository<TestEntity>>());
-                var service = new ReadOnlyService<TestEntity>(repository);
+            // Act
+            var filteredEntities = await service.GetAllAsync(requestParameters);
 
-                var requestParameters = new RequestParameters
-                {
-                    SearchTerm = "Test"
-                };
-
-                // Act
-                var filteredEntities = await service.GetAllAsync(requestParameters);
-
-                // Assert
-                Assert.That(filteredEntities.Data.Count, Is.EqualTo(2));
-                Assert.That(filteredEntities.Data.Any(e => e.Id == 1));
-                Assert.That(filteredEntities.Data.Any(e => e.Id == 2));
-            }
+            // Assert
+            Assert.That(filteredEntities.Data.Count, Is.EqualTo(2));
+            Assert.That(filteredEntities.Data.Any(e => e.Id == "1"));
+            Assert.That(filteredEntities.Data.Any(e => e.Id == "2"));
         }
 
         [Test]
         public async Task SearchByQuickFilter_IgnoresNonQuickSearchableProperties()
         {
             // Arrange
-            using (var context = new TestDbContext(_options))
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.InsertMany([
+                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" },
+                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
+
+            var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
+            var service = new ReadOnlyService<TestEntity>(repository);
+
+            // Act
+            var requestParameters = new RequestParameters
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1", Description = "Description 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 3, Name = "Another Entity", Description = "Another Description" });
-                await context.SaveChangesAsync();
-            }
+                SearchTerm = "NotQuickSearchable"
+            };
+            var filteredEntities = await service.GetAllAsync(requestParameters);
 
-            using (var context = new TestDbContext(_options))
-            {
-                var repository = new ReadOnlySqlRepository<TestEntity>(context, new NullLogger<ReadOnlySqlRepository<TestEntity>>());
-                var service = new ReadOnlyService<TestEntity>(repository);
-
-                // Act
-                var requestParameters = new RequestParameters
-                {
-                    SearchTerm = "NotQuickSearchable"
-                };
-                var filteredEntities = await service.GetAllAsync(requestParameters);
-
-                // Assert
-                Assert.That(filteredEntities.Data.Count, Is.EqualTo(0));
-            }
+            // Assert
+            Assert.That(filteredEntities.Data.Count, Is.EqualTo(0));
         }
     }
 }

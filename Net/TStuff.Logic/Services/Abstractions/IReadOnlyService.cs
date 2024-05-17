@@ -7,9 +7,9 @@ namespace TStuff.Logic.Services
     {
         IQueryable<E> GetAll();
 
-        E? GetById(int id);
+        E? GetById(string id);
 
-        Task<E?> GetByIdAsync(int id);
+        Task<E?> GetByIdAsync(string id);
 
         Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null);
     }

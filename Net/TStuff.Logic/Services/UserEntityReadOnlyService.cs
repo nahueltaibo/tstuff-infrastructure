@@ -65,7 +65,7 @@ namespace TStuff.Logic.Services
             return await Task.FromResult(response);
         }
 
-        public virtual UE? GetById(int id)
+        public virtual UE? GetById(string id)
         {
             var result = repository.GetById(id);
 
@@ -76,7 +76,7 @@ namespace TStuff.Logic.Services
             return result;
         }
 
-        public virtual async Task<UE?> GetByIdAsync(int id)
+        public virtual async Task<UE?> GetByIdAsync(string id)
         {
             var result = await repository.GetByIdAsync(id);
             if (result == null || result.UserId != userIdProvider.GetUserId())

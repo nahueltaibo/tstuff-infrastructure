@@ -15,12 +15,12 @@ namespace TStuff.Logic.Services
             this.repository = repository;
         }
 
-        public virtual E? GetById(int id)
+        public virtual E? GetById(string id)
         {
             return repository.GetById(id);
         }
 
-        public virtual Task<E?> GetByIdAsync(int id)
+        public virtual Task<E?> GetByIdAsync(string id)
         {
             return repository.GetByIdAsync(id);
         }

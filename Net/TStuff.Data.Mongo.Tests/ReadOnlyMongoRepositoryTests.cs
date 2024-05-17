@@ -1,0 +1,92 @@
+﻿using MongoDB.Driver;
+using TStuff.Data.Mongo.Repositories;
+using TStuff.Data.Repositories.Abstractions;
+
+namespace TStuff.Data.Mongo.Tests
+{
+    [TestFixture]
+    public class ReadOnlyMongoRepositoryTests : MongoDbIntegrationTests
+    {
+        private IMongoDatabase _database;
+        private IReadOnlyRepository<TestEntity> _repository;
+
+        [SetUp]
+        public void Setup()
+        {
+            // Create a MongoClient using the connection string
+            var client = new MongoClient(ConnectionString);
+
+            // Get a reference to the database
+            _database = client.GetDatabase(DatabaseName);
+
+            // Create an instance of your repository using the database reference
+            _repository = new ReadOnlyMongoRepository<TestEntity>(_database);
+        }
+
+        [TearDown]
+        public void Teardown()
+        {
+            // Remove all entries from the collection
+            var collection = _database.GetCollection<TestEntity>("test-entities");
+            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
+        }
+
+        [Test]
+        public void GetAll_ReturnsAllEntities()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            // Act
+            var result = _repository.GetAll().ToList();
+
+            // Assert
+            Assert.AreEqual(entities.Count, result.Count);
+            Assert.IsTrue(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)));
+        }
+
+        [Test]
+        public async Task GetById_ReturnsEntity_IfExists()
+        {
+            // Arrange
+            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
+
+            // Act
+            var result = await _repository.GetByIdAsync("1");
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(entity.Id, result.Id);
+            Assert.AreEqual(entity.Name, result.Name);
+        }
+
+        [Test]
+        public async Task GetByIds_ReturnsEntities_IfExists()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Id = "1", Name = "Entity 1" },
+                new TestEntity { Id = "2", Name = "Entity 2" },
+                new TestEntity { Id = "3", Name = "Entity 3" }
+            };
+            _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
+
+            var ids = new List<string> { "1", "2", "3" };
+
+            // Act
+            var result = await _repository.GetByIdsAsync(ids);
+
+            // Assert
+            Assert.AreEqual(entities.Count, result.Count());
+            Assert.IsTrue(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)));
+        }
+    }
+}

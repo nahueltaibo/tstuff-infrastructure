@@ -3,6 +3,7 @@ using TStuff.Model.Data;
 
 namespace TStuff.Logic.Tests
 {
+    [StoredIn("test-entities")]
     internal class TestEntity : Entity
     {
 

@@ -31,7 +31,7 @@ namespace TStuff.Data.Sql.Tests
             // Arrange
             using (var context = new TestDbContext(_options))
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "1", Name = "Test Entity" });
                 await context.SaveChangesAsync();
             }
 
@@ -44,7 +44,7 @@ namespace TStuff.Data.Sql.Tests
 
                 // Assert
                 Assert.NotNull(result);
-                Assert.AreEqual(1, result.Id);
+                Assert.AreEqual("1", result.Id);
                 Assert.AreEqual("Test Entity", result.Name);
             }
         }
@@ -152,8 +152,8 @@ namespace TStuff.Data.Sql.Tests
             // Arrange: Add two records to the database
             using (var context = new TestDbContext(_options))
             {
-                context.Set<TestEntity>().Add(new TestEntity { Id = 1, Name = "Test Entity 1" });
-                context.Set<TestEntity>().Add(new TestEntity { Id = 2, Name = "Test Entity 2" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "1", Name = "Test Entity 1" });
+                context.Set<TestEntity>().Add(new TestEntity { Id = "2", Name = "Test Entity 2" });
                 await context.SaveChangesAsync();
             }
 
@@ -166,8 +166,8 @@ namespace TStuff.Data.Sql.Tests
 
                 // Assert: Verify that both records are returned
                 Assert.AreEqual(2, allRecords.Count);
-                Assert.IsTrue(allRecords.Any(e => e.Id == 1 && e.Name == "Test Entity 1"));
-                Assert.IsTrue(allRecords.Any(e => e.Id == 2 && e.Name == "Test Entity 2"));
+                Assert.IsTrue(allRecords.Any(e => e.Id == "1" && e.Name == "Test Entity 1"));
+                Assert.IsTrue(allRecords.Any(e => e.Id == "2" && e.Name == "Test Entity 2"));
             }
         }
 

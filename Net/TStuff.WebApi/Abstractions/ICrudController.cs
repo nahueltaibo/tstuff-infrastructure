@@ -7,8 +7,8 @@ namespace TStuff.WebApi.Abstractions
     {
         Task<ActionResult<E>> CreateAsync(E entity);
 
-        Task<ActionResult<E>> UpdateAsync(int id, E entity);
+        Task<ActionResult<E>> UpdateAsync(string id, E entity);
 
-        Task<ActionResult> DeleteAsync(int id);
+        Task<ActionResult> DeleteAsync(string id);
     }
 }
