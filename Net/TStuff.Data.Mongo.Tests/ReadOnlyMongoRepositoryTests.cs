@@ -1,5 +1,4 @@
-﻿using Mongo2Go;
-using MongoDB.Driver;
+﻿using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
 
