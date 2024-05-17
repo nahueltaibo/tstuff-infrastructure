@@ -12,16 +12,16 @@ namespace TStuff.Data.Sql
     public static class ConfigurationExtensions
     {
         // Injects to DI all required dependencies
-        public static IServiceCollection AddTStuffSqlRepositories(this IServiceCollection services)
+        public static IServiceCollection AddTStuffMongoRepositories(this IServiceCollection services)
         {
             ConventionRegistry.Register(
-            "CustomConvention",
-            new ConventionPack
-            {
-                new IdMemberConvention()
-            },
-            t => true // Apply conventions to all types
-        );
+                "CustomConvention",
+                new ConventionPack
+                {
+                    new IdMemberConvention()
+                },
+                t => true // Apply conventions to all types
+            );
 
             // Configure how the ID of the entit is serialized
             BsonClassMap.RegisterClassMap<Entity>(cm =>
