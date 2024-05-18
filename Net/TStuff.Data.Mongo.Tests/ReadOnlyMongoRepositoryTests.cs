@@ -47,8 +47,8 @@ namespace TStuff.Data.Mongo.Tests
             var result = _repository.GetAll().ToList();
 
             // Assert
-            Assert.AreEqual(entities.Count, result.Count);
-            Assert.IsTrue(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)));
+            Assert.That(result.Count, Is.EqualTo(entities.Count));
+            Assert.That(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)), Is.True);
         }
 
         [Test]
@@ -62,9 +62,9 @@ namespace TStuff.Data.Mongo.Tests
             var result = await _repository.GetByIdAsync("1");
 
             // Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual(entity.Id, result.Id);
-            Assert.AreEqual(entity.Name, result.Name);
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.Id, Is.EqualTo(entity.Id));
+            Assert.That(result.Name, Is.EqualTo(entity.Name));
         }
 
         [Test]
@@ -85,8 +85,8 @@ namespace TStuff.Data.Mongo.Tests
             var result = await _repository.GetByIdsAsync(ids);
 
             // Assert
-            Assert.AreEqual(entities.Count, result.Count());
-            Assert.IsTrue(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)));
+            Assert.That(result.Count(), Is.EqualTo(entities.Count));
+            Assert.That(result.All(e => entities.Any(ee => ee.Id == e.Id && ee.Name == e.Name)), Is.True);
         }
     }
 }

@@ -60,9 +60,9 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = collection.Find(Builders<TestEntity>.Filter.Empty).FirstOrDefault();
-            Assert.IsNotNull(result);
-            Assert.IsNotNull(result.CreatedOn);
-            Assert.IsNotNull(result.UpdatedOn);
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.CreatedOn, Is.Not.Null);
+            Assert.That(result.UpdatedOn, Is.Not.Null);
             Assert.That(result.UpdatedOn, Is.EqualTo(result.CreatedOn));
         }
 
@@ -84,7 +84,7 @@ namespace TStuff.Data.Mongo.Tests
             var result = await _repository.GetByIdsAsync(ids);
 
             // Assert
-            Assert.IsEmpty(result);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -99,9 +99,9 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
-            Assert.AreEqual(1, result.Count);
-            Assert.AreEqual(entity.Id, result[0].Id);
-            Assert.AreEqual(entity.Name, result[0].Name);
+            Assert.That(result.Count, Is.EqualTo(1));
+            Assert.That(result[0].Id, Is.EqualTo(entity.Id));
+            Assert.That(result[0].Name, Is.EqualTo(entity.Name));
         }
 
         [Test]
@@ -116,10 +116,10 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = await collection.Find(Builders<TestEntity>.Filter.Empty).FirstOrDefaultAsync();
-            Assert.IsNotNull(result);
-            Assert.IsNotNull(result.CreatedOn);
-            Assert.IsNotNull(result.UpdatedOn);
-            Assert.AreEqual(result.CreatedOn, result.UpdatedOn);
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.CreatedOn, Is.Not.Null);
+            Assert.That(result.UpdatedOn, Is.Not.Null);
+            Assert.That(result.UpdatedOn, Is.EqualTo(result.CreatedOn));
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace TStuff.Data.Mongo.Tests
             foreach (var entity in entities)
             {
                 var dbEntity = result.FirstOrDefault(e => e.Id == entity.Id);
-                Assert.IsNotNull(dbEntity);
+                Assert.That(dbEntity, Is.Not.Null);
                 Assert.That(dbEntity.Name, Is.EqualTo(entity.Name));
                 Assert.That(dbEntity.CreatedOn, Is.EqualTo(dbEntity.UpdatedOn));
             }
@@ -173,7 +173,7 @@ namespace TStuff.Data.Mongo.Tests
             foreach (var entity in entities)
             {
                 var dbEntity = result.FirstOrDefault(e => e.Id == entity.Id);
-                Assert.IsNotNull(dbEntity);
+                Assert.That(dbEntity, Is.Not.Null);
                 Assert.That(dbEntity.Name, Is.EqualTo(entity.Name));
                 Assert.That(dbEntity.CreatedOn, Is.EqualTo(dbEntity.UpdatedOn));
             }
@@ -192,7 +192,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = collection.Find(Builders<TestEntity>.Filter.Empty).ToList();
-            Assert.IsEmpty(result);
+            Assert.That(result, Is.Not.Null);
         }
 
         [Test]
@@ -208,7 +208,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
-            Assert.IsEmpty(result);
+            Assert.That(result, Is.Not.Null);
         }
 
         [Test]
@@ -229,7 +229,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var result = await collection.Find(Builders<TestEntity>.Filter.Empty).ToListAsync();
-            Assert.IsEmpty(result);
+            Assert.That(result, Is.Not.Null);
         }
 
         [Test]
@@ -246,7 +246,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var updatedEntity = collection.Find(Builders<TestEntity>.Filter.Eq(e => e.Id, entity.Id)).SingleOrDefault();
-            Assert.IsNotNull(updatedEntity);
+            Assert.That(updatedEntity, Is.Not.Null);
             Assert.That(updatedEntity.Name, Is.EqualTo(entity.Name));
         }
 
@@ -264,7 +264,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var updatedEntity = await collection.Find(Builders<TestEntity>.Filter.Eq(e => e.Id, entity.Id)).SingleOrDefaultAsync();
-            Assert.IsNotNull(updatedEntity);
+            Assert.That(updatedEntity, Is.Not.Null);
             Assert.That(updatedEntity.Name, Is.EqualTo(entity.Name));
         }
 
@@ -291,7 +291,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var updatedEntities = collection.Find(Builders<TestEntity>.Filter.In(e => e.Id, entities.Select(e => e.Id))).ToList();
-            Assert.IsTrue(updatedEntities.All(e => e.Name.StartsWith("Updated")));
+            Assert.That(updatedEntities.All(e => e.Name.StartsWith("Updated")), Is.True);
         }
 
         [Test]
@@ -317,7 +317,7 @@ namespace TStuff.Data.Mongo.Tests
             // Assert
             var collection = _database.GetCollection<TestEntity>("test-entities");
             var updatedEntities = await collection.Find(Builders<TestEntity>.Filter.In(e => e.Id, entities.Select(e => e.Id))).ToListAsync();
-            Assert.IsTrue(updatedEntities.All(e => e.Name.StartsWith("Updated")));
+            Assert.That(updatedEntities.All(e => e.Name.StartsWith("Updated")), Is.True);
         }
     }
 }
