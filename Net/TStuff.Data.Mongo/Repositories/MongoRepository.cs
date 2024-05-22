@@ -1,4 +1,5 @@
-﻿using MongoDB.Driver;
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 
@@ -86,7 +87,7 @@ namespace TStuff.Data.Mongo.Repositories
             foreach (var entity in entities)
             {
                 entity.UpdatedOn = currentTime;
-                var filter = Builders<E>.Filter.Eq("_id", entity.Id);
+                var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
             }
@@ -103,7 +104,7 @@ namespace TStuff.Data.Mongo.Repositories
             foreach (var entity in entities)
             {
                 entity.UpdatedOn = currentTime;
-                var filter = Builders<E>.Filter.Eq("_id", entity.Id);
+                var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
             }
