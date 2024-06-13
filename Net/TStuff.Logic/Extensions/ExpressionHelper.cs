@@ -197,21 +197,6 @@ namespace TStuff.Logic.Extensions
 
             return query;
         }
-        //private static IQueryable<T> ApplyContainsFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
-        //{
-        //    if (propertyExp.Type == typeof(int) || propertyExp.Type == typeof(double) || propertyExp.Type == typeof(decimal))
-        //    {
-        //        var numValues = JsonConvert.DeserializeObject<double[]>(filter.Value);
-        //        query = ApplyNumericContainsFilter(query, numValues, propertyExp, parameterExp);
-        //    }
-        //    else if (propertyExp.Type == typeof(string))
-        //    {
-        //        var words = filter.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        //        query = ApplyStringContainsFilter(query, words, propertyExp, parameterExp);
-        //    }
-
-        //    return query;
-        //}
 
         private static IQueryable<T> ApplyContainsFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
         {
@@ -273,10 +258,12 @@ namespace TStuff.Logic.Extensions
             Expression? operationExp = null;
             foreach (var word in words)
             {
-                var constantExp = Expression.Constant(word);
+                var constantExp = Expression.Constant(word.ToLower()); // Convert search term to lowercase
+                var toLowerMethod = typeof(string).GetMethod("ToLower", System.Type.EmptyTypes);
+                var propertyToLowerExp = Expression.Call(propertyExp, toLowerMethod);
                 var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
-                var containsExp = Expression.Call(propertyExp, containsMethod, constantExp);
-                operationExp = operationExp == null ? containsExp : Expression.Or(operationExp, containsExp);
+                var containsExp = Expression.Call(propertyToLowerExp, containsMethod, constantExp);
+                operationExp = operationExp == null ? containsExp : Expression.And(operationExp, containsExp);
             }
 
             if (operationExp != null)
