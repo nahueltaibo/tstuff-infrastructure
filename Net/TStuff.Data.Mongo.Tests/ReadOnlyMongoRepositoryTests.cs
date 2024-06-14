@@ -1,4 +1,5 @@
-﻿using MongoDB.Driver;
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
 
@@ -37,9 +38,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
@@ -55,11 +56,11 @@ namespace TStuff.Data.Mongo.Tests
         public async Task GetById_ReturnsEntity_IfExists()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
             _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
 
             // Act
-            var result = await _repository.GetByIdAsync("1");
+            var result = await _repository.GetByIdAsync(entity.Id);
 
             // Assert
             Assert.That(result, Is.Not.Null);
@@ -73,13 +74,13 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
-            var ids = new List<string> { "1", "2", "3" };
+            var ids = new List<string> { entities[0].Id, entities[1].Id, entities[2].Id };
 
             // Act
             var result = await _repository.GetByIdsAsync(ids);

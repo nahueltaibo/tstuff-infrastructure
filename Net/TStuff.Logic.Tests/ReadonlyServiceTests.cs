@@ -1,4 +1,5 @@
-﻿using MongoDB.Driver;
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Mongo.Tests;
 using TStuff.Logic.Services;
@@ -24,11 +25,8 @@ namespace TStuff.Logic.Tests
         [TearDown]
         public void Teardown()
         {
-            // Remove all entries from the collection
-            var collection = _database.GetCollection<TestEntity>("test-entities");
-            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
+            _database.DropCollection("test-entities");
         }
-
 
         [Test]
         public async Task GetAll_With_No_SearchTerm_Nor_Filter_Returns_Everything()
@@ -36,9 +34,9 @@ namespace TStuff.Logic.Tests
             // Arrange
             var collection = _database.GetCollection<TestEntity>("test-entities");
             collection.InsertMany([
-                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
-                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" },
-                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2", Description = "Test Description" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Another Entity", Description = "Another Description" }]);
 
             var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
             var service = new ReadOnlyService<TestEntity>(repository);
@@ -55,10 +53,12 @@ namespace TStuff.Logic.Tests
         {
             // Arrange
             var collection = _database.GetCollection<TestEntity>("test-entities");
-            collection.InsertMany([
-                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
-                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description" },
-                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
+            var entities = new List<TestEntity>([
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2", Description = "Test Description" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Another Entity", Description = "Another Description" }]);
+
+            collection.InsertMany(entities);
 
             var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
             var service = new ReadOnlyService<TestEntity>(repository);
@@ -73,8 +73,8 @@ namespace TStuff.Logic.Tests
 
             // Assert
             Assert.That(filteredEntities.Data.Count, Is.EqualTo(2));
-            Assert.That(filteredEntities.Data.Any(e => e.Id == "1"));
-            Assert.That(filteredEntities.Data.Any(e => e.Id == "2"));
+            Assert.That(filteredEntities.Data.Any(e => e.Id == entities[0].Id));
+            Assert.That(filteredEntities.Data.Any(e => e.Id == entities[1].Id));
         }
 
         [Test]
@@ -83,9 +83,9 @@ namespace TStuff.Logic.Tests
             // Arrange
             var collection = _database.GetCollection<TestEntity>("test-entities");
             collection.InsertMany([
-                new TestEntity { Id = "1", Name = "Test Entity 1", Description = "Description 1" },
-                new TestEntity { Id = "2", Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" },
-                new TestEntity { Id = "3", Name = "Another Entity", Description = "Another Description" }]);
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Test Entity 1", Description = "Description 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2", Description = "Test Description", NotQuickSearchable = "Test NotQuickSearchable" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Another Entity", Description = "Another Description" }]);
 
             var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
             var service = new ReadOnlyService<TestEntity>(repository);

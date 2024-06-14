@@ -1,4 +1,5 @@
-﻿using MongoDB.Driver;
+﻿using MongoDB.Bson;
+using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
 
@@ -26,16 +27,14 @@ namespace TStuff.Data.Mongo.Tests
         [TearDown]
         public void Teardown()
         {
-            // Remove all entries from the collection
-            var collection = _database.GetCollection<TestEntity>("test-entities");
-            collection.DeleteMany(Builders<TestEntity>.Filter.Empty);
+            _database.DropCollection("test-entities");
         }
 
         [Test]
         public void Add_AddsEntityToCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
 
             // Act
             _repository.Add(entity);
@@ -52,7 +51,7 @@ namespace TStuff.Data.Mongo.Tests
         public void Add_SetsCreatedOnAndUpdatedOnProperties()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
 
             // Act
             _repository.Add(entity);
@@ -72,13 +71,17 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
-            var ids = new List<string> { "4", "5", "6" }; // Non-existent IDs
+            var ids = new List<string> {
+                ObjectId.GenerateNewId().ToString(),
+                ObjectId.GenerateNewId().ToString(),
+                ObjectId.GenerateNewId().ToString()
+            }; // Non-existent IDs
 
             // Act
             var result = await _repository.GetByIdsAsync(ids);
@@ -91,7 +94,7 @@ namespace TStuff.Data.Mongo.Tests
         public async Task AddAsync_AddsEntityToCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
 
             // Act
             await _repository.AddAsync(entity);
@@ -108,7 +111,7 @@ namespace TStuff.Data.Mongo.Tests
         public async Task AddAsync_SetsCreatedOnAndUpdatedOnProperties()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
 
             // Act
             await _repository.AddAsync(entity);
@@ -128,9 +131,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
 
             // Act
@@ -157,9 +160,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
 
             // Act
@@ -183,7 +186,7 @@ namespace TStuff.Data.Mongo.Tests
         public void Delete_RemovesEntityFromCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
             _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
 
             // Act
@@ -199,7 +202,7 @@ namespace TStuff.Data.Mongo.Tests
         public async Task DeleteAsync_RemovesEntityFromCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
             _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
 
             // Act
@@ -217,9 +220,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
@@ -236,7 +239,7 @@ namespace TStuff.Data.Mongo.Tests
         public void Update_UpdatesEntityInCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
             _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
             entity.Name = "Updated Entity Name";
 
@@ -254,7 +257,7 @@ namespace TStuff.Data.Mongo.Tests
         public async Task UpdateAsync_UpdatesEntityInCollection()
         {
             // Arrange
-            var entity = new TestEntity { Id = "1", Name = "Entity 1" };
+            var entity = new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" };
             _database.GetCollection<TestEntity>("test-entities").InsertOne(entity);
             entity.Name = "Updated Entity Name";
 
@@ -274,9 +277,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
@@ -300,9 +303,9 @@ namespace TStuff.Data.Mongo.Tests
             // Arrange
             var entities = new List<TestEntity>
             {
-                new TestEntity { Id = "1", Name = "Entity 1" },
-                new TestEntity { Id = "2", Name = "Entity 2" },
-                new TestEntity { Id = "3", Name = "Entity 3" }
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 1" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 2" },
+                new TestEntity { Id = ObjectId.GenerateNewId().ToString(), Name = "Entity 3" }
             };
             _database.GetCollection<TestEntity>("test-entities").InsertMany(entities);
 
