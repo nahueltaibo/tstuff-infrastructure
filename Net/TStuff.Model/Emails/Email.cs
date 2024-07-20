@@ -5,28 +5,25 @@
     /// </summary>
     public class Email
     {
-        public To To { get; set; }
-        public From From { get; set; }
+        public MailBox From { get; set; }
+
+        public IList<MailBox> To { get; set; }
+
+        public IList<MailBox> Cc { get; set; }
+
+        public IList<MailBox> Bcc { get; set; }
+
+        public string Subject { get; set; }
+
+        public string Body { get; set; }
+
+        public bool IsHtml { get; set; }
     }
 
-    public class To
+    public class MailBox
     {
-        public string Email { get; set; }
-        public string Name { get; set; }
-    }
-
-    public class From
-    {
-        public string Email { get; set; }
-
         public string Name { get; set; }
 
-        public string? Address { get; set; }
-
-        public string? City { get; set; }
-
-        public string? ZipCode { get; set; }
-
-        public string? State { get; set; }
+        public string Email { get; set; }
     }
 }

@@ -1,12 +1,14 @@
-﻿using SendGrid;
+﻿using TStuff.Model;
 using TStuff.Model.Emails;
 
 namespace TStuff.Logic.Services.Abstractions
 {
     public interface IEmailService
     {
-        Task<Response> SendEmailAsync(string toEmail, string toName, string subject, string message);
+        Task SendEmailAsync(Email email);
+        Task SendNoReplyEmailAsync(Email email);
+        Task SendTemplatedEmailAsync<M>(Email email, string templateName, M model) where M : TemplateModel;
 
-        Task<Response> SendTemplatedEmailAsync<T>(T emailParameters) where T : BaseEmail;
+        Task SendTemplatedNoReplyEmailAsync<M>(Email email, string templateName, M model) where M : TemplateModel;
     }
 }

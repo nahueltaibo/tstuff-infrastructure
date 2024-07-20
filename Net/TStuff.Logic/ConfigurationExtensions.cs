@@ -14,7 +14,7 @@ namespace TStuff.Logic
             services.AddScoped(typeof(IUserEntityReadOnlyService<>), typeof(UserEntityReadOnlyService<>));
             services.AddScoped(typeof(IUserEntityService<>), typeof(UserEntityService<>));
 
-            services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IEmailService, SendgridEmailService>();
 
             return services;
         }

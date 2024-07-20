@@ -1,9 +1,9 @@
-﻿using System.Net.Mail;
+﻿using TStuff.Model.Emails;
 
 namespace TStuff.Logic.Services.Abstractions
 {
     public interface IEmailSender
     {
-        Task SendEmailAsync(MailMessage mailMessage);
+        Task SendEmailAsync(Email email);
     }
 }
