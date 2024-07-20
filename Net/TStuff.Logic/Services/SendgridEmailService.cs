@@ -115,15 +115,5 @@ namespace TStuff.Logic.Services
             }
             return mailboxes.Select(x => new EmailAddress(x.Email, x.Name)).ToList();
         }
-
-        private void CompleteEmailParameters<T>(T emailParameters) where T : BaseEmail
-        {
-            emailParameters.Sender_Email = emailParameters.Sender_Email ?? sendGridSettings.FromEmail;
-            emailParameters.Sender_Name = emailParameters.Sender_Name ?? sendGridSettings.FromName;
-            emailParameters.Sender_Address = emailParameters.Sender_Address ?? sendGridSettings.FromAddress;
-            emailParameters.Sender_City = emailParameters.Sender_City ?? sendGridSettings.FromCity;
-            emailParameters.Sender_ZipCode = emailParameters.Sender_ZipCode ?? sendGridSettings.FromZipCode;
-            emailParameters.Sender_State = emailParameters.Sender_State ?? sendGridSettings.FromState;
-        }
     }
 }
