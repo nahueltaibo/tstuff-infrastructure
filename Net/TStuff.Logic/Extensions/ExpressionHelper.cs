@@ -140,26 +140,6 @@ namespace TStuff.Logic.Extensions
             return query;
         }
 
-        //private static IQueryable<T> ApplyInFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
-        //{
-        //    if (propertyExp.Type == typeof(int) || propertyExp.Type == typeof(double) || propertyExp.Type == typeof(decimal))
-        //    {
-        //        if (filter.Value is double[] numValues)
-        //        {
-        //            query = ApplyNumericContainsFilter(query, numValues, propertyExp, parameterExp);
-        //        }
-        //    }
-        //    else if (propertyExp.Type == typeof(string))
-        //    {
-        //        if (filter.Value is string[] stringArayValue)
-        //        {
-        //            query = ApplyStringContainsFilter(query, stringArayValue, propertyExp, parameterExp);
-        //        }
-        //    }
-
-        //    return query;
-
-        //}
         private static IQueryable<T> ApplyInFilter<T>(IQueryable<T> query, Filter filter, MemberExpression propertyExp, ParameterExpression parameterExp)
         {
             Type propertyType = propertyExp.Type;

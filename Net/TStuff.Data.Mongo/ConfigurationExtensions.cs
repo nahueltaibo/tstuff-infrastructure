@@ -24,11 +24,14 @@ namespace TStuff.Data.Mongo
             );
 
             // Configure how the ID of the entit is serialized
-            BsonClassMap.RegisterClassMap<Entity>(cm =>
+            if (BsonClassMap.TryRegisterClassMap<Entity>())
             {
-                cm.AutoMap();
-                cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
-            });
+                BsonClassMap.RegisterClassMap<Entity>(cm =>
+                {
+                    cm.AutoMap();
+                    cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
+                });
+            }
 
             services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyMongoRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
