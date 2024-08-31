@@ -11,6 +11,8 @@ namespace TStuff.Data.Mongo
 {
     public static class ConfigurationExtensions
     {
+        private static object _lock = new object();
+
         // Injects to DI all required dependencies
         public static IServiceCollection AddTStuffMongoRepositories(this IServiceCollection services)
         {
@@ -24,13 +26,17 @@ namespace TStuff.Data.Mongo
             );
 
             // Configure how the ID of the entit is serialized
-            if (BsonClassMap.TryRegisterClassMap<Entity>())
+            lock (_lock)
             {
-                BsonClassMap.RegisterClassMap<Entity>(cm =>
+                if (!BsonClassMap.IsClassMapRegistered(typeof(Entity)))
                 {
-                    cm.AutoMap();
-                    cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
-                });
+                    BsonClassMap.RegisterClassMap<Entity>(cm =>
+                    {
+                        cm.AutoMap();
+                        cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
+                    });
+                }
+
             }
 
             services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyMongoRepository<>));
