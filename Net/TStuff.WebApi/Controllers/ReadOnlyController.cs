@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Logic.Services;
 using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
 using TStuff.WebApi.Abstractions;
 
@@ -18,30 +19,44 @@ namespace TStuff.WebApi.Controllers
         [HttpGet("{id}")]
         public virtual async Task<ActionResult<E?>> GetByIdAsync(string id)
         {
-            if (string.IsNullOrEmpty(id))
+            try
             {
-                return BadRequest("id cannot be empty");
+                if (string.IsNullOrEmpty(id))
+                {
+                    return BadRequest("id cannot be empty");
+                }
+
+                var result = await this.service.GetByIdAsync(id);
+
+                if (result == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(result);
             }
-
-            var result = await this.service.GetByIdAsync(id);
-
-            if (result == null)
+            catch (BadRequestException e)
             {
-                return NotFound();
+                return BadRequest(e.Message);
             }
-
-            return Ok(result);
         }
 
         [HttpGet]
         public virtual async Task<ActionResult<QueryResponse<E>>> GetAllAsync([FromQuery] RequestParameters? queryParameters = null)
         {
-            // If no query parameters is provided use RequestParameters defaults
-            queryParameters = queryParameters ?? new RequestParameters();
+            try
+            {
+                // If no query parameters is provided use RequestParameters defaults
+                queryParameters = queryParameters ?? new RequestParameters();
 
-            var result = await this.service.GetAllAsync(queryParameters);
+                var result = await this.service.GetAllAsync(queryParameters);
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch (BadRequestException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
     }
 }

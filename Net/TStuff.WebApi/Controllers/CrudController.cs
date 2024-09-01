@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
 using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
@@ -19,41 +20,62 @@ namespace TStuff.WebApi.Controllers
         [HttpPut("{id}")]
         public virtual async Task<ActionResult<E>> UpdateAsync(string id, E document)
         {
-            var toUpdate = await service.GetByIdAsync(id);
-
-            if (toUpdate == null)
+            try
             {
-                return NotFound();
+                var toUpdate = await service.GetByIdAsync(id);
+
+                if (toUpdate == null)
+                {
+                    return NotFound();
+                }
+
+                document.Id = toUpdate.Id;
+
+                await service.UpdateAsync(document);
+
+                return Ok(document);
             }
-
-            document.Id = toUpdate.Id;
-
-            await service.UpdateAsync(document);
-
-            return Ok(document);
+            catch (BadRequestException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
 
         [HttpDelete("{id}")]
         public virtual async Task<ActionResult> DeleteAsync(string id)
         {
-            var toDelete = await service.GetByIdAsync(id);
-
-            if (toDelete == null)
+            try
             {
-                return NotFound();
+                var toDelete = await service.GetByIdAsync(id);
+
+                if (toDelete == null)
+                {
+                    return NotFound();
+                }
+
+                await service.DeleteAsync(toDelete);
+
+                return NoContent();
             }
-
-            await service.DeleteAsync(toDelete);
-
-            return NoContent();
+            catch (BadRequestException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
 
         [HttpPost]
         public virtual async Task<ActionResult<E>> CreateAsync(E entity)
         {
-            await service.AddAsync(entity);
+            try
+            {
+                await service.AddAsync(entity);
 
-            return CreatedAtRoute(new { id = entity.Id }, entity);
+                return CreatedAtRoute(new { id = entity.Id }, entity);
+            }
+            catch (BadRequestException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
     }
 }
