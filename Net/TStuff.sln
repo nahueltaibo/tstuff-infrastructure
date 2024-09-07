@@ -28,6 +28,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TStuff.Data.Mongo", "TStuff
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TStuff.Data.Mongo.Tests", "TStuff.Data.Mongo.Tests\TStuff.Data.Mongo.Tests.csproj", "{D8D60D66-88CD-4055-9F79-73B1D19D7016}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TStuff.WebApi.Tests", "TStuff.WebApi.Tests\TStuff.WebApi.Tests.csproj", "{31F7B56A-07F5-4D4B-A7D1-21E29970353A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,6 +68,10 @@ Global
 		{D8D60D66-88CD-4055-9F79-73B1D19D7016}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D8D60D66-88CD-4055-9F79-73B1D19D7016}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D8D60D66-88CD-4055-9F79-73B1D19D7016}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31F7B56A-07F5-4D4B-A7D1-21E29970353A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31F7B56A-07F5-4D4B-A7D1-21E29970353A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31F7B56A-07F5-4D4B-A7D1-21E29970353A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31F7B56A-07F5-4D4B-A7D1-21E29970353A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -76,6 +82,7 @@ Global
 		{2BC8291F-AF17-4EEF-9F2E-B0D3E885C47D} = {EA2C9E85-D965-43DD-ABC9-D6B281AE3088}
 		{F6575461-E4BF-44AC-B1EB-B09BB4F05731} = {EA2C9E85-D965-43DD-ABC9-D6B281AE3088}
 		{D8D60D66-88CD-4055-9F79-73B1D19D7016} = {B2262705-9AD5-4DF1-921F-E58C4C077A4F}
+		{31F7B56A-07F5-4D4B-A7D1-21E29970353A} = {B2262705-9AD5-4DF1-921F-E58C4C077A4F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {19685B21-6BB4-4F42-82EE-183DE8D8FCAE}

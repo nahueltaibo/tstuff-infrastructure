@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
 using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
@@ -29,9 +30,15 @@ namespace TStuff.WebApi.Controllers
 
             document.Id = toUpdate.Id;
 
-            await service.UpdateAsync(document);
-
-            return Ok(document);
+            try
+            {
+                await service.UpdateAsync(document);
+                return Ok(document);
+            }
+            catch (NotAuthorizedException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
         }
 
         [HttpDelete("{id}")]
@@ -44,17 +51,29 @@ namespace TStuff.WebApi.Controllers
                 return NotFound();
             }
 
-            await service.DeleteAsync(toDelete);
-
-            return NoContent();
+            try
+            {
+                await service.DeleteAsync(toDelete);
+                return NoContent();
+            }
+            catch (NotAuthorizedException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
         }
 
         [HttpPost]
         public virtual async Task<ActionResult<UE>> CreateAsync(UE entity)
         {
-            await service.AddAsync(entity);
-
-            return CreatedAtRoute(new { id = entity.Id }, entity);
+            try
+            {
+                await service.AddAsync(entity);
+                return CreatedAtRoute(new { id = entity.Id }, entity);
+            }
+            catch (NotAuthorizedException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
         }
     }
 }
