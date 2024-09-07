@@ -1,12 +1,11 @@
-﻿using TStuff.Model.Attributes;
-using TStuff.Model.Data;
+﻿using TStuff.Model.Data;
+using TStuff.Model.Attributes;
 
-namespace TStuff.Logic.Tests
+namespace TStuff.Logic.Tests.Model
 {
-    [StoredIn("test-entities")]
-    internal class TestEntity : Entity
+    [StoredIn("test-user-entities")]
+    public class TestUserEntity : UserEntity
     {
-
         [QuickSearchable]
         public string Name { get; internal set; }
 

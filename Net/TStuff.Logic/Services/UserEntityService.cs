@@ -16,13 +16,23 @@ namespace TStuff.Logic.Services
 
         public virtual void Add(UE entity)
         {
-            entity.UserId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetUserId();
+            if (userId == null)
+            {
+                throw new NotAuthorizedException("User not authorized to add entity");
+            }
+            entity.UserId = userId;
             this.repository.Add(entity);
         }
 
         public virtual async Task AddAsync(UE entity)
         {
-            entity.UserId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetUserId();
+            if (userId == null)
+            {
+                throw new NotAuthorizedException("User not authorized to add entity");
+            }
+            entity.UserId = userId;
             await repository.AddAsync(entity);
         }
 
@@ -30,7 +40,12 @@ namespace TStuff.Logic.Services
         {
             foreach (var entity in entities)
             {
-                entity.UserId = userIdProvider.GetUserId();
+                var userId = userIdProvider.GetUserId();
+                if (userId == null)
+                {
+                    throw new NotAuthorizedException("User not authorized to add entity");
+                }
+                entity.UserId = userId;
             }
             repository.AddRange(entities);
         }
@@ -39,7 +54,12 @@ namespace TStuff.Logic.Services
         {
             foreach (var entity in entities)
             {
-                entity.UserId = userIdProvider.GetUserId();
+                var userId = userIdProvider.GetUserId();
+                if (userId == null)
+                {
+                    throw new NotAuthorizedException("User not authorized to add entity");
+                }
+                entity.UserId = userId;
             }
             await repository.AddRangeAsync(entities);
         }

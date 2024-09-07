@@ -2,6 +2,7 @@ using Moq;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services;
 using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Tests.Model;
 
 namespace TStuff.Logic.Tests
 {

@@ -3,6 +3,7 @@ using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Mongo.Tests;
 using TStuff.Logic.Services;
+using TStuff.Logic.Tests.Model;
 using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Tests
