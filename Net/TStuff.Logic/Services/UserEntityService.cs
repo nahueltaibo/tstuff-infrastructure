@@ -98,7 +98,7 @@ namespace TStuff.Logic.Services
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
-                throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
+                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
 
             repository.Update(entity);
@@ -108,7 +108,7 @@ namespace TStuff.Logic.Services
         {
             if (userIdProvider.GetUserId() != entity.UserId)
             {
-                throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
+                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
             await repository.UpdateAsync(entity);
         }
@@ -119,7 +119,7 @@ namespace TStuff.Logic.Services
             {
                 if (userIdProvider.GetUserId() != entity.UserId)
                 {
-                    throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
+                    throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
             }
             repository.UpdateRange(entities);
@@ -131,7 +131,7 @@ namespace TStuff.Logic.Services
             {
                 if (userIdProvider.GetUserId() != entity.UserId)
                 {
-                    throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
+                    throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
             }
             await repository.UpdateRangeAsync(entities);
