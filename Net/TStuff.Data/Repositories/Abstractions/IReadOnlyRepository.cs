@@ -10,6 +10,8 @@ namespace TStuff.Data.Repositories.Abstractions
 
         Task<E?> GetByIdAsync(string id);
 
-        Task<IEnumerable<E>> GetByIdsAsync(IList<string> ids);
+        Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids);
+
+        IEnumerable<E> GetByIds(IEnumerable<string> ids);
     }
 }

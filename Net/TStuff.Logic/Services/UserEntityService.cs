@@ -38,13 +38,14 @@ namespace TStuff.Logic.Services
 
         public virtual void AddRange(IEnumerable<UE> entities)
         {
+            var userId = userIdProvider.GetUserId();
+            if (userId == null)
+            {
+                throw new NotAuthorizedException("User not authorized to add entity");
+            }
+
             foreach (var entity in entities)
             {
-                var userId = userIdProvider.GetUserId();
-                if (userId == null)
-                {
-                    throw new NotAuthorizedException("User not authorized to add entity");
-                }
                 entity.UserId = userId;
             }
             repository.AddRange(entities);
@@ -52,13 +53,14 @@ namespace TStuff.Logic.Services
 
         public virtual async Task AddRangeAsync(IEnumerable<UE> entities)
         {
+            var userId = userIdProvider.GetUserId();
+            if (userId == null)
+            {
+                throw new NotAuthorizedException("User not authorized to add entity");
+            }
+
             foreach (var entity in entities)
             {
-                var userId = userIdProvider.GetUserId();
-                if (userId == null)
-                {
-                    throw new NotAuthorizedException("User not authorized to add entity");
-                }
                 entity.UserId = userId;
             }
             await repository.AddRangeAsync(entities);
@@ -66,75 +68,120 @@ namespace TStuff.Logic.Services
 
         public virtual void Delete(UE entity)
         {
-            if (userIdProvider.GetUserId() != entity.UserId)
-            {
-                throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
-            }
+            ValidateThatHasAccess(entity);
+
             repository.Delete(entity);
         }
 
         public virtual async Task DeleteAsync(UE entity)
         {
-            if (userIdProvider.GetUserId() != entity.UserId)
-            {
-                throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
-            }
+            await ValidateThatHasAccessAsync(entity);
             await repository.DeleteAsync(entity);
         }
 
         public virtual async Task DeleteRangeAsync(IList<UE> entities)
         {
-            foreach (var entity in entities)
-            {
-                if (userIdProvider.GetUserId() != entity.UserId)
-                {
-                    throw new NotAuthorizedException($"User not authorized to delete entity with id {entity.Id}");
-                }
-            }
+            await ValidateThatHasAccessAsync(entities);
             await repository.DeleteRangeAsync(entities);
         }
 
         public virtual void Update(UE entity)
         {
-            if (userIdProvider.GetUserId() != entity.UserId)
-            {
-                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
-            }
-
+            ValidateThatHasAccess(entity);
             repository.Update(entity);
         }
 
         public virtual async Task UpdateAsync(UE entity)
         {
-            if (userIdProvider.GetUserId() != entity.UserId)
-            {
-                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
-            }
+            await ValidateThatHasAccessAsync(entity);
             await repository.UpdateAsync(entity);
         }
 
         public virtual void UpdateRange(IEnumerable<UE> entities)
         {
-            foreach (var entity in entities)
-            {
-                if (userIdProvider.GetUserId() != entity.UserId)
-                {
-                    throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
-                }
-            }
+            ValidateThatHasAccess(entities);
             repository.UpdateRange(entities);
         }
 
         public virtual async Task UpdateRangeAsync(IEnumerable<UE> entities)
         {
+            var dbEntities = await repository.GetByIdsAsync(entities.Select(e => e.Id).ToArray());
             foreach (var entity in entities)
             {
-                if (userIdProvider.GetUserId() != entity.UserId)
+                var dbEntity = dbEntities.FirstOrDefault(dbe => dbe.Id == entity.Id);
+
+                if (dbEntity == null)
+                {
+                    throw new NotFoundException($"Entity with id {entity.Id} not found");
+                }
+
+                if (userIdProvider.GetUserId() != dbEntity.UserId)
                 {
                     throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
             }
             await repository.UpdateRangeAsync(entities);
+        }
+
+        private void ValidateThatHasAccess(UE entity)
+        {
+            var dbEntity = repository.GetById(entity.Id);
+
+            if (dbEntity == null)
+            {
+                throw new NotFoundException($"Entity with id {entity.Id} not found");
+            }
+
+            if (userIdProvider.GetUserId() != dbEntity.UserId)
+            {
+                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
+            }
+        }
+        private async Task ValidateThatHasAccessAsync(UE entity)
+        {
+            var dbEntity = await repository.GetByIdAsync(entity.Id);
+            if (dbEntity == null)
+            {
+                throw new NotFoundException($"Entity with id {entity.Id} not found");
+            }
+            if (userIdProvider.GetUserId() != dbEntity.UserId)
+            {
+                throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
+            }
+        }
+        private void ValidateThatHasAccess(IEnumerable<UE> entities)
+        {
+            var dbEntities = repository.GetByIds(entities.Select(e => e.Id).ToArray());
+            foreach (var entity in entities)
+            {
+                var dbEntity = dbEntities.FirstOrDefault(dbe => dbe.Id == entity.Id);
+                if (dbEntity == null)
+                {
+                    throw new NotFoundException($"Entity with id {entity.Id} not found");
+                }
+
+                if (userIdProvider.GetUserId() != dbEntity.UserId)
+                {
+                    throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
+                }
+            }
+        }
+        private async Task ValidateThatHasAccessAsync(IEnumerable<UE> entities)
+        {
+            var dbEntities = await repository.GetByIdsAsync(entities.Select(e => e.Id).ToArray());
+            foreach (var entity in entities)
+            {
+                var dbEntity = dbEntities.FirstOrDefault(dbe => dbe.Id == entity.Id);
+                if (dbEntity == null)
+                {
+                    throw new NotFoundException($"Entity with id {entity.Id} not found");
+                }
+
+                if (userIdProvider.GetUserId() != dbEntity.UserId)
+                {
+                    throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
+                }
+            }
         }
     }
 }

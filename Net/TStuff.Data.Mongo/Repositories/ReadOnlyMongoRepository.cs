@@ -26,7 +26,14 @@ namespace TStuff.Data.Mongo.Repositories
             return await cursor.SingleOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<E>> GetByIdsAsync(IList<string> ids)
+        public IEnumerable<E> GetByIds(IEnumerable<string> ids)
+        {
+            var filter = Builders<E>.Filter.In(e => e.Id, ids);
+            var cursor = collection.Find(filter);
+            return cursor.ToList();
+        }
+
+        public async Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids)
         {
             var filter = Builders<E>.Filter.In(e => e.Id, ids);
             var cursor = await collection.FindAsync(filter);
