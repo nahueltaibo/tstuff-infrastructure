@@ -136,7 +136,12 @@ namespace TStuff.Logic.Services
             {
                 throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
+
+            entity.UserId = dbEntity.UserId;
+            entity.CreatedOn = dbEntity.CreatedOn;
+            entity.UpdatedOn = DateTime.UtcNow;
         }
+
         private async Task ValidateThatHasAccessAsync(UE entity)
         {
             var dbEntity = await repository.GetByIdAsync(entity.Id);
@@ -148,7 +153,12 @@ namespace TStuff.Logic.Services
             {
                 throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
+
+            entity.UserId = dbEntity.UserId;
+            entity.CreatedOn = dbEntity.CreatedOn;
+            entity.UpdatedOn = DateTime.UtcNow;
         }
+
         private void ValidateThatHasAccess(IEnumerable<UE> entities)
         {
             var dbEntities = repository.GetByIds(entities.Select(e => e.Id).ToArray());
@@ -164,8 +174,13 @@ namespace TStuff.Logic.Services
                 {
                     throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
+
+                entity.UserId = dbEntity.UserId;
+                entity.CreatedOn = dbEntity.CreatedOn;
+                entity.UpdatedOn = DateTime.UtcNow;
             }
         }
+
         private async Task ValidateThatHasAccessAsync(IEnumerable<UE> entities)
         {
             var dbEntities = await repository.GetByIdsAsync(entities.Select(e => e.Id).ToArray());
@@ -181,6 +196,10 @@ namespace TStuff.Logic.Services
                 {
                     throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
+
+                entity.UserId = dbEntity.UserId;
+                entity.CreatedOn = dbEntity.CreatedOn;
+                entity.UpdatedOn = DateTime.UtcNow;
             }
         }
     }
