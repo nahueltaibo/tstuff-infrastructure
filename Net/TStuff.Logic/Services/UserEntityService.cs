@@ -7,7 +7,7 @@ namespace TStuff.Logic.Services
 {
     public class UserEntityService<UE> : UserEntityReadOnlyService<UE>, IUserEntityService<UE> where UE : UserEntity
     {
-        private readonly IRepository<UE> repository;
+        protected readonly IRepository<UE> repository;
 
         public UserEntityService(IRepository<UE> repository, IUserIdProvider userIdProvider) : base(repository, userIdProvider)
         {
