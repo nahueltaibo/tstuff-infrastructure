@@ -62,5 +62,6 @@ jobs:
           with:
             project-path: './Net/TStuff.WebApi/TStuff.WebApi.csproj'
             project-name: 'TStuff.WebApi'
+            test-project-path: './Net/TStuff.WebApi.Tests/TStuff.WebApi.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
