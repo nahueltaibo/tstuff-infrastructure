@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using NUnit.Framework;
 using TStuff.Logic.Extensions;
 
 namespace TStuff.Logic.Tests.Extensions
@@ -38,7 +36,7 @@ namespace TStuff.Logic.Tests.Extensions
         public void GetDescription_ShouldReturnDescriptionAttribute()
         {
             TestEnum value = TestEnum.SecondOption;
-            string result = value.GetDescription();
+            string result = value.ToDescription();
             Assert.That(result, Is.EqualTo("Second Option"));
         }
 
@@ -46,7 +44,7 @@ namespace TStuff.Logic.Tests.Extensions
         public void GetDescription_ShouldReturnEnumNameWhenNoDescriptionAttribute()
         {
             TestEnum value = TestEnum.ThirdOption;
-            string result = value.GetDescription();
+            string result = value.ToDescription();
             Assert.That(result, Is.EqualTo("ThirdOption"));
         }
     }
