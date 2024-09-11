@@ -1,4 +1,7 @@
-﻿namespace TStuff.Logic.Extensions
+using System.ComponentModel;
+using System.Reflection;
+
+namespace TStuff.Logic.Extensions
 {
 	public static class EnumExtensions
 	{
@@ -11,6 +14,12 @@
 		{
 			return (int)(object)value;
 		}
-	}
 
+		public static string GetDescription<T>(this T value) where T : Enum
+		{
+			FieldInfo field = value.GetType().GetField(value.ToString());
+			DescriptionAttribute attribute = field.GetCustomAttribute<DescriptionAttribute>();
+			return attribute?.Description ?? value.ToString();
+		}
+	}
 }
