@@ -44,6 +44,17 @@ namespace TStuff.WebApi.Middleware
 
             switch (exception)
             {
+                case ValidationException validationEx:
+                    response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    if (validationEx.ValidationErrors != null)
+                    {
+                        errorResponse = new ErrorResponse
+                        {
+                            Message = "Validation failed",
+                            Errors = validationEx.ValidationErrors
+                        };
+                    }
+                    break;
                 case NotFoundException:
                     response.StatusCode = (int)HttpStatusCode.NotFound;
                     break;

@@ -1,6 +1,7 @@
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services.EntityOperations
@@ -23,9 +24,14 @@ namespace TStuff.Logic.Services.EntityOperations
             return repository.GetAll();
         }
 
-        public Task<E?> GetByIdAsync(string id)
+        public async Task<E> GetByIdAsync(string id)
         {
-            return repository.GetByIdAsync(id);
+            var entity = await repository.GetByIdAsync(id);
+            if (entity == null)
+            {
+                throw new NotFoundException(typeof(E).Name, id);
+            }
+            return entity;
         }
 
         public async Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null)
