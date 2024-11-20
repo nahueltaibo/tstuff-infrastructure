@@ -58,6 +58,14 @@ jobs:
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
+        - name: Process TStuff.Auth0
+          uses: ./.github/actions/build-test
+          with:
+            project-path: './Net/TStuff.Auth0/TStuff.Auth0.csproj'
+            project-name: 'TStuff.Auth0'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+
         - name: Process TStuff.WebApi
           uses: ./.github/actions/build-test
           with:
