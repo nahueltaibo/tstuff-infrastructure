@@ -75,3 +75,15 @@ The library provides extension methods for easy setup in the dependency injectio
 ### ConfigurationExtensions
 
 The `ConfigurationExtensions` class provides the `AddRepositories()` extension method for `IServiceCollection` that registers the base repository implementations:
+
+```csharp
+services.AddRepositories();
+```
+
+This registers:
+- `IReadOnlyRepository<E>` -> `ReadOnlyRepository<E>`
+- `IRepository<E>` -> `Repository<E>`
+
+Both are registered with scoped lifetime, meaning a new instance is created for each HTTP request in web applications.
+
+Note: The individual entity operation interfaces (IEntityQuery<E>, IEntityFinder<E>, etc.) must be registered separately by the specific implementation libraries (e.g., TStuff.Data.Sql, TStuff.Data.Mongo).
