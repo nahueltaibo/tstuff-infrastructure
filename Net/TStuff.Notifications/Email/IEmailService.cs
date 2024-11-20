@@ -1,5 +1,4 @@
 using TStuff.Model;
-using TStuff.Notifications.Models;
 using TStuff.Notifications.Core;
 
 namespace TStuff.Notifications.Email
