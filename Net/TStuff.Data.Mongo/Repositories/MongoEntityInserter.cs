@@ -21,6 +21,11 @@ namespace TStuff.Data.Mongo.Repositories
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
             var entitiesList = entities.ToList();
+            if (!entitiesList.Any())
+            {
+                return;
+            }
+
             SetTimestamps(entitiesList);
             await collection.InsertManyAsync(entitiesList);
         }

@@ -3,6 +3,7 @@ using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories.Base;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
 
 namespace TStuff.Data.Mongo.Repositories
 {
@@ -16,13 +17,33 @@ namespace TStuff.Data.Mongo.Repositories
         public async Task UpdateAsync(E entity)
         {
             entity.UpdatedOn = DateTime.UtcNow;
-            await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
+            var result = await collection.ReplaceOneAsync(
+                e => e.Id == entity.Id, 
+                entity,
+                new ReplaceOptions { IsUpsert = false }
+            );
+
+            if (result.MatchedCount == 0)
+            {
+                throw new NotFoundException(typeof(E).Name, entity.Id);
+            }
         }
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
-            var bulkOperations = CreateBulkOperations(entities);
-            await collection.BulkWriteAsync(bulkOperations, new BulkWriteOptions { IsOrdered = false });
+            var entitiesList = entities.ToList();
+            if (!entitiesList.Any())
+            {
+                return;
+            }
+
+            var bulkOperations = CreateBulkOperations(entitiesList);
+            var result = await collection.BulkWriteAsync(bulkOperations, new BulkWriteOptions { IsOrdered = false });
+
+            if (result.MatchedCount != entitiesList.Count)
+            {
+                throw new NotFoundException(typeof(E).Name, entitiesList.Select(e => e.Id));
+            }
         }
 
         private static List<WriteModel<E>> CreateBulkOperations(IEnumerable<E> entities)
