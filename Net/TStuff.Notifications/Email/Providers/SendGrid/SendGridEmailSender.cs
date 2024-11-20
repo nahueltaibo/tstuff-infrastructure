@@ -1,15 +1,13 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using SendGrid;
 using SendGrid.Helpers.Mail;
-using TStuff.Logic.Services.Abstractions;
-using TStuff.Model.Configuration;
-using TStuff.Model.Emails;
+using TStuff.Notifications.Configuration;
+using TStuff.Notifications.Models;
 
-namespace TStuff.Logic.Services
+namespace TStuff.Notifications.Email.Providers.SendGrid
 {
     public class SendGridEmailSender : IEmailSender
     {
-        private readonly string _apiKey;
         private readonly SendGridOptions sendGridSettings;
 
         public SendGridEmailSender(IOptions<SendGridOptions> sendGridSettings)
@@ -17,7 +15,7 @@ namespace TStuff.Logic.Services
             this.sendGridSettings = sendGridSettings.Value;
         }
 
-        public async Task SendEmailAsync(Email email)
+        public async Task SendAsync(Models.Email email)
         {
             var client = new SendGridClient(sendGridSettings.ApiKey);
 
@@ -36,7 +34,6 @@ namespace TStuff.Logic.Services
                 msg.PlainTextContent = email.Body;
             }
 
-            // There must be at least one "to" email address
             msg.AddTos(ConvertToEmailAddress(email.To));
 
             if (email.Cc != null)
@@ -61,7 +58,6 @@ namespace TStuff.Logic.Services
                 throw new InvalidOperationException($"Unable to send email. Error Response body:\n{await response.Body.ReadAsStringAsync()}");
             }
         }
-
 
         private List<EmailAddress> ConvertToEmailAddress(IList<MailBox> mailBoxes)
         {

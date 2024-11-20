@@ -1,28 +1,31 @@
-﻿using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.Options;
 using SendGrid;
 using SendGrid.Helpers.Mail;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Model;
-using TStuff.Model.Configuration;
-using TStuff.Model.Emails;
+using TStuff.Notifications.Configuration;
+using TStuff.Notifications.Models;
 
-namespace TStuff.Logic.Services
+namespace TStuff.Notifications.Email.Providers.SendGrid
 {
-    public class SendgridEmailService : IEmailService
+    public class SendGridEmailService : IEmailService
     {
         private readonly SendGridOptions sendGridSettings;
         private readonly SendGridClient sendgridClient;
         private readonly EmailOptions options;
 
-        public SendgridEmailService(IOptions<EmailOptions> options, IOptions<SendGridOptions> sendGridSettings)
+        public SendGridEmailService(IOptions<EmailOptions> options, IOptions<SendGridOptions> sendGridSettings)
         {
             this.sendGridSettings = sendGridSettings.Value;
             sendgridClient = new SendGridClient(this.sendGridSettings.ApiKey);
             this.options = options.Value;
         }
 
-        public async Task SendNoReplyEmailAsync(Email email)
+        public async Task SendAsync(Models.Email email)
+        {
+            await SendEmailAsync(email);
+        }
+
+        public async Task SendNoReplyEmailAsync(Models.Email email)
         {
             email.From = new MailBox
             {
@@ -30,15 +33,13 @@ namespace TStuff.Logic.Services
                 Email = options.NoReplyEmail
             };
 
-            await this.SendEmailAsync(email);
+            await SendEmailAsync(email);
         }
 
-        public async Task SendEmailAsync(Email email)
+        private async Task SendEmailAsync(Models.Email email)
         {
             var client = new SendGridClient(sendGridSettings.ApiKey);
-
             SendGridMessage msg = BuildSendgridEmailMessage(email);
-
             var response = await client.SendEmailAsync(msg);
 
             if (!response.IsSuccessStatusCode)
@@ -47,7 +48,7 @@ namespace TStuff.Logic.Services
             }
         }
 
-        public async Task SendTemplatedNoReplyEmailAsync<M>(Email email, string templateName, M model) where M : TemplateModel
+        public async Task SendTemplatedNoReplyEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
         {
             email.From = new MailBox
             {
@@ -55,16 +56,13 @@ namespace TStuff.Logic.Services
                 Email = options.NoReplyEmail
             };
 
-            await this.SendTemplatedEmailAsync(email, templateName, model);
+            await SendTemplatedEmailAsync(email, templateName, model);
         }
 
-        public async Task SendTemplatedEmailAsync<M>(Email email, string templateName, M model) where M : TemplateModel
+        public async Task SendTemplatedEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
         {
-            // Template emails are HTML
             email.IsHtml = true;
-
             var client = new SendGridClient(sendGridSettings.ApiKey);
-
             SendGridMessage msg = BuildSendgridEmailMessage(email);
 
             msg.TemplateId = templateName;
@@ -78,7 +76,7 @@ namespace TStuff.Logic.Services
             }
         }
 
-        private SendGridMessage BuildSendgridEmailMessage(Email email)
+        private SendGridMessage BuildSendgridEmailMessage(Models.Email email)
         {
             var msg = new SendGridMessage
             {

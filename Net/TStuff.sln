@@ -32,6 +32,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TStuff.WebApi.Tests", "TStu
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TStuff.Auth0", "TStuff.Auth0\TStuff.Auth0.csproj", "{33CDB619-91AF-464D-99CB-7B34E9269B1B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TStuff.Notifications", "TStuff.Notifications\TStuff.Notifications.csproj", "{D31878EE-9D44-43B1-BD06-D778CE5D1AAD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -78,6 +80,10 @@ Global
 		{33CDB619-91AF-464D-99CB-7B34E9269B1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{33CDB619-91AF-464D-99CB-7B34E9269B1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{33CDB619-91AF-464D-99CB-7B34E9269B1B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D31878EE-9D44-43B1-BD06-D778CE5D1AAD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D31878EE-9D44-43B1-BD06-D778CE5D1AAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D31878EE-9D44-43B1-BD06-D778CE5D1AAD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D31878EE-9D44-43B1-BD06-D778CE5D1AAD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

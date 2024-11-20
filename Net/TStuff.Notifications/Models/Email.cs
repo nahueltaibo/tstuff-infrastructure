@@ -1,4 +1,4 @@
-﻿namespace TStuff.Model.Emails
+namespace TStuff.Notifications.Models
 {
     /// <summary>
     /// Base Email Model
@@ -26,4 +26,4 @@
 
         public string Email { get; set; }
     }
-}
+} 
