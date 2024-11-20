@@ -9,36 +9,96 @@ namespace TStuff.Notifications
 {
     public static class ConfigurationExtensions
     {
+        private const string DOCUMENTATION_URL = "https://github.com/nahueltaibo/tstuff-infrastucture/tree/main/Net/TStuff.Notifications";
+
         public static IServiceCollection AddTStuffNotifications(
             this IServiceCollection services,
             IConfiguration configuration,
             NotificationProvider provider = NotificationProvider.SendGrid)
         {
-            // Register common configurations
-            services.Configure<EmailOptions>(configuration.GetSection("Email"));
+            // Validate common email configuration
+            var emailSection = configuration.GetSection("Email");
+            if (!emailSection.Exists())
+            {
+                throw new InvalidOperationException(
+                    $"Missing 'Email' configuration section. Please refer to the documentation at {DOCUMENTATION_URL} " +
+                    "for setup instructions and configuration examples.");
+            }
+
+            services.Configure<EmailOptions>(emailSection);
 
             switch (provider)
             {
                 case NotificationProvider.SendGrid:
-                    services.Configure<SendGridOptions>(configuration.GetSection("SendGrid"));
-                    services.AddScoped<IEmailService, SendGridEmailService>();
-                    services.AddScoped<IEmailSender, SendGridEmailSender>();
+                    ConfigureSendGrid(services, configuration);
                     break;
 
                 case NotificationProvider.Smtp:
-                    services.Configure<SmtpOptions>(configuration.GetSection("Smtp"));
-                    services.AddScoped<IEmailService, SmtpEmailService>();
-                    services.AddScoped<IEmailSender, SmtpEmailSender>();
+                    ConfigureSmtp(services, configuration);
                     break;
 
                 default:
-                    throw new ArgumentException($"Unsupported provider: {provider}", nameof(provider));
+                    throw new ArgumentException(
+                        $"Unsupported provider: {provider}. See supported providers at {DOCUMENTATION_URL}", 
+                        nameof(provider));
             }
 
             return services;
         }
 
-        // Fluent methods for more specific configurations
+        private static void ConfigureSendGrid(IServiceCollection services, IConfiguration configuration)
+        {
+            var sendGridSection = configuration.GetSection("SendGrid");
+            if (!sendGridSection.Exists())
+            {
+                throw new InvalidOperationException(
+                    $"Missing 'SendGrid' configuration section. Please refer to the documentation at {DOCUMENTATION_URL} " +
+                    "for SendGrid setup instructions and configuration examples.");
+            }
+
+            var options = sendGridSection.Get<SendGridOptions>();
+            if (string.IsNullOrWhiteSpace(options?.ApiKey))
+            {
+                throw new InvalidOperationException(
+                    $"SendGrid ApiKey is required but was not found in configuration. " +
+                    $"See configuration examples at {DOCUMENTATION_URL}");
+            }
+
+            services.Configure<SendGridOptions>(sendGridSection);
+            services.AddScoped<IEmailService, SendGridEmailService>();
+            services.AddScoped<IEmailSender, SendGridEmailSender>();
+        }
+
+        private static void ConfigureSmtp(IServiceCollection services, IConfiguration configuration)
+        {
+            var smtpSection = configuration.GetSection("Smtp");
+            if (!smtpSection.Exists())
+            {
+                throw new InvalidOperationException(
+                    $"Missing 'Smtp' configuration section. Please refer to the documentation at {DOCUMENTATION_URL} " +
+                    "for SMTP setup instructions and configuration examples.");
+            }
+
+            var options = smtpSection.Get<SmtpOptions>();
+            if (string.IsNullOrWhiteSpace(options?.Host))
+            {
+                throw new InvalidOperationException(
+                    $"SMTP Host is required but was not found in configuration. " +
+                    $"See configuration examples at {DOCUMENTATION_URL}");
+            }
+
+            if (options.Port <= 0)
+            {
+                throw new InvalidOperationException(
+                    $"SMTP Port must be greater than 0. " +
+                    $"See configuration examples at {DOCUMENTATION_URL}");
+            }
+
+            services.Configure<SmtpOptions>(smtpSection);
+            services.AddScoped<IEmailService, SmtpEmailService>();
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+        }
+
         public static IServiceCollection AddTStuffNotificationsWithSendGrid(
             this IServiceCollection services,
             IConfiguration configuration)

@@ -2,6 +2,7 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using TStuff.Notifications.Configuration;
+using TStuff.Notifications.Models;
 
 namespace TStuff.Notifications.Email.Providers.Smtp
 {
