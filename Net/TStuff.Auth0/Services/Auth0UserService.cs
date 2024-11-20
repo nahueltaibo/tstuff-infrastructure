@@ -1,0 +1,83 @@
+using Auth0.AuthenticationApi;
+using Auth0.AuthenticationApi.Models;
+using Auth0.ManagementApi;
+using Auth0.ManagementApi.Models;
+using Microsoft.Extensions.Options;
+using TStuff.Logic.Services.Abstractions;
+using TStuff.Model.Queries;
+using TStuff.Auth0.Configuration;
+using Auth0User = Auth0.ManagementApi.Models.User;
+using User = TStuff.Model.User;
+
+namespace TStuff.Auth0.Services
+{
+    public class Auth0UserService : IUserService
+    {
+        private readonly Auth0Options auth0Options;
+        private readonly string managementApiToken;
+
+        public Auth0UserService(IOptions<Auth0Options> auth0options)
+        {
+            auth0Options = auth0options.Value;
+            managementApiToken = GetManagementApiToken(auth0Options).Result;
+        }
+
+        public async Task<User?> GetByXRefCodeAsync(string xRefCode)
+        {
+            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+            var user = await client.Users.GetAsync(xRefCode);
+            return MapToUser(user);
+        }
+
+        public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
+        {
+            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+            var result = await client.Users.GetAllAsync(new GetUsersRequest());
+
+            var response = new QueryResponse<User>
+            {
+                Data = result.Select(MapToUser),
+                Metadata = new ResponseMetadata
+                {
+                    Page = result.Paging != null ? result.Paging.Start / result.Paging.Limit : 1,
+                    TotalItems = result.Paging != null ? result.Paging.Total : result.Count,
+                    TotalPages = result.Paging != null ? result.Paging.Total / result.Paging.Limit : 1
+                }
+            };
+
+            return response;
+        }
+
+        private User MapToUser(Auth0User user)
+        {
+            return new User
+            {
+                XRefCode = user.UserId,
+                Name = user.FullName,
+                FullName = user.FullName,
+                Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
+                Picture = user.Picture,
+                CreatedAt = user.CreatedAt,
+                LastIpAddress = user.LastIpAddress,
+                LastLogin = user.LastLogin,
+                LoginsCount = user.LoginsCount?.ToString(),
+                EmailVerified = user.EmailVerified,
+                PhoneVerified = user.PhoneVerified
+            };
+        }
+
+        private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
+        {
+            var authApiClient = new AuthenticationApiClient(auth0Options.Domain);
+            var tokenResponse = await authApiClient.GetTokenAsync(new ClientCredentialsTokenRequest
+            {
+                ClientId = auth0Options.ManagementApiClientId,
+                ClientSecret = auth0Options.ManagementApiClientSecret,
+                Audience = $"https://{auth0Options.Domain}/api/v2/",
+            });
+
+            return tokenResponse.AccessToken;
+        }
+    }
+}
