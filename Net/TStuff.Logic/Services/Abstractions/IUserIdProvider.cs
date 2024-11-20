@@ -2,6 +2,6 @@
 {
     public interface IUserIdProvider
     {
-        string? GetUserId();
+        Task<string> GetCurrentUserIdAsync();
     }
 }

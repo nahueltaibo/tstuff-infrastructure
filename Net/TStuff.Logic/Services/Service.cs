@@ -13,19 +13,9 @@ namespace TStuff.Logic.Services
             this.repository = repository;
         }
 
-        public virtual void Add(E entity)
-        {
-            repository.Add(entity);
-        }
-
         public virtual async Task AddAsync(E entity)
         {
             await repository.AddAsync(entity);
-        }
-
-        public virtual void AddRange(IEnumerable<E> entities)
-        {
-            repository.AddRange(entities);
         }
 
         public virtual async Task AddRangeAsync(IEnumerable<E> entities)
@@ -33,34 +23,19 @@ namespace TStuff.Logic.Services
             await repository.AddRangeAsync(entities);
         }
 
-        public virtual void Delete(E entity)
-        {
-            repository.Delete(entity);
-        }
-
         public virtual async Task DeleteAsync(E entity)
         {
             await repository.DeleteAsync(entity);
         }
 
-        public virtual async Task DeleteRangeAsync(IList<E> entities)
+        public virtual async Task DeleteRangeAsync(IEnumerable<E> entities)
         {
             await repository.DeleteRangeAsync(entities);
-        }
-
-        public virtual void Update(E entity)
-        {
-            repository.Update(entity);
         }
 
         public virtual async Task UpdateAsync(E entity)
         {
             await repository.UpdateAsync(entity);
-        }
-
-        public virtual void UpdateRange(IEnumerable<E> entities)
-        {
-            repository.UpdateRange(entities);
         }
 
         public virtual async Task UpdateRangeAsync(IEnumerable<E> entities)
