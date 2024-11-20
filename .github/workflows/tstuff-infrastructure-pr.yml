@@ -19,7 +19,7 @@ jobs:
         - name: Setup .NET
           uses: actions/setup-dotnet@v1
           with:
-            dotnet-version: ${{env.DOTNET_VERSION}} # Set the desired .NET version
+            dotnet-version: ${{env.DOTNET_VERSION}}
 
         - name: Add GitHub Packages Source
           run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
@@ -46,6 +46,14 @@ jobs:
             project-name: 'TStuff.Data.Mongo'
             project-path: './Net/TStuff.Data.Mongo/TStuff.Data.Mongo.csproj'
             test-project-path: './Net/TStuff.Data.Mongo.Tests/TStuff.Data.Mongo.Tests.csproj'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Process TStuff.Notifications
+          uses: ./.github/actions/build-test
+          with:
+            project-path: './Net/TStuff.Notifications/TStuff.Notifications.csproj'
+            project-name: 'TStuff.Notifications'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
