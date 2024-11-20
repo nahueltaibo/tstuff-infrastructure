@@ -1,0 +1,171 @@
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+using TStuff.Logic.Services.Abstractions;
+using TStuff.Model.Data;
+using TStuff.Model.Exceptions;
+using TStuff.Model.Queries;
+using TStuff.WebApi.Controllers;
+using TStuff.WebApi.Tests.Model;
+
+namespace TStuff.WebApi.Tests.Controllers
+{
+    [TestFixture]
+    public class ReadOnlyControllerTests
+    {
+        private Mock<IEntityReader<TestEntity>> _mockReader = null!;
+        private TestReadOnlyController _controller = null!;
+
+        [SetUp]
+        public void Setup()
+        {
+            _mockReader = new Mock<IEntityReader<TestEntity>>();
+            _controller = new TestReadOnlyController(_mockReader.Object);
+        }
+
+        [Test]
+        public async Task GetByIdAsync_ValidId_ReturnsOkResult()
+        {
+            // Arrange
+            var id = "test-id";
+            var entity = new TestEntity { Id = id };
+            _mockReader.Setup(r => r.GetByIdAsync(id))
+                .ReturnsAsync(entity);
+
+            // Act
+            var result = await _controller.GetByIdAsync(id);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<OkObjectResult>());
+            var okResult = result.Result as OkObjectResult;
+            Assert.That(okResult!.Value, Is.EqualTo(entity));
+            _mockReader.Verify(r => r.GetByIdAsync(id), Times.Once);
+        }
+
+        [Test]
+        public async Task GetByIdAsync_NonExistingId_ReturnsNotFound()
+        {
+            // Arrange
+            var id = "non-existing-id";
+            _mockReader.Setup(r => r.GetByIdAsync(id))
+                .ReturnsAsync((TestEntity?)null);
+
+            // Act
+            var result = await _controller.GetByIdAsync(id);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<NotFoundResult>());
+            _mockReader.Verify(r => r.GetByIdAsync(id), Times.Once);
+        }
+
+        [Test]
+        public async Task GetByIdAsync_EmptyId_ReturnsBadRequest()
+        {
+            // Arrange
+            var id = string.Empty;
+
+            // Act
+            var result = await _controller.GetByIdAsync(id);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<BadRequestObjectResult>());
+            var badRequestResult = result.Result as BadRequestObjectResult;
+            Assert.That(badRequestResult!.Value, Is.EqualTo("id cannot be empty"));
+            _mockReader.Verify(r => r.GetByIdAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public async Task GetByIdAsync_BadRequest_ReturnsBadRequestWithMessage()
+        {
+            // Arrange
+            var id = "invalid-id";
+            var errorMessage = "Invalid id format";
+            _mockReader.Setup(r => r.GetByIdAsync(id))
+                .ThrowsAsync(new BadRequestException(errorMessage));
+
+            // Act
+            var result = await _controller.GetByIdAsync(id);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<BadRequestObjectResult>());
+            var badRequestResult = result.Result as BadRequestObjectResult;
+            Assert.That(badRequestResult!.Value, Is.EqualTo(errorMessage));
+        }
+
+        [Test]
+        public async Task GetAllAsync_ValidRequest_ReturnsOkResult()
+        {
+            // Arrange
+            var queryParameters = new RequestParameters();
+            var queryResponse = new QueryResponse<TestEntity>
+            {
+                Data = new List<TestEntity> { new() { Id = "1" }, new() { Id = "2" } },
+                Metadata = new ResponseMetadata()
+            };
+
+            _mockReader.Setup(r => r.GetAllAsync(queryParameters))
+                .ReturnsAsync(queryResponse);
+
+            // Act
+            var result = await _controller.GetAllAsync(queryParameters);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<OkObjectResult>());
+            var okResult = result.Result as OkObjectResult;
+            var response = okResult!.Value as QueryResponse<TestEntity>;
+            Assert.That(response, Is.Not.Null);
+            Assert.That(response!.Data.Count(), Is.EqualTo(2));
+            _mockReader.Verify(r => r.GetAllAsync(queryParameters), Times.Once);
+        }
+
+        [Test]
+        public async Task GetAllAsync_NullParameters_ReturnsOkResult()
+        {
+            // Arrange
+            var queryResponse = new QueryResponse<TestEntity>
+            {
+                Data = new List<TestEntity> { new() { Id = "1" } },
+                Metadata = new ResponseMetadata()
+            };
+
+            _mockReader.Setup(r => r.GetAllAsync(null))
+                .ReturnsAsync(queryResponse);
+
+            // Act
+            var result = await _controller.GetAllAsync(null);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<OkObjectResult>());
+            var okResult = result.Result as OkObjectResult;
+            var response = okResult!.Value as QueryResponse<TestEntity>;
+            Assert.That(response, Is.Not.Null);
+            Assert.That(response!.Data.Count(), Is.EqualTo(1));
+            _mockReader.Verify(r => r.GetAllAsync(null), Times.Once);
+        }
+
+        [Test]
+        public async Task GetAllAsync_BadRequest_ReturnsBadRequestWithMessage()
+        {
+            // Arrange
+            var queryParameters = new RequestParameters();
+            var errorMessage = "Invalid query parameters";
+            _mockReader.Setup(r => r.GetAllAsync(queryParameters))
+                .ThrowsAsync(new BadRequestException(errorMessage));
+
+            // Act
+            var result = await _controller.GetAllAsync(queryParameters);
+
+            // Assert
+            Assert.That(result.Result, Is.TypeOf<BadRequestObjectResult>());
+            var badRequestResult = result.Result as BadRequestObjectResult;
+            Assert.That(badRequestResult!.Value, Is.EqualTo(errorMessage));
+        }
+
+        private class TestReadOnlyController : ReadOnlyController<TestEntity>
+        {
+            public TestReadOnlyController(IEntityReader<TestEntity> reader)
+                : base(reader)
+            {
+            }
+        }
+    }
+}
