@@ -53,6 +53,7 @@ jobs:
           with:
             project-path: './Net/TStuff.Notifications/TStuff.Notifications.csproj'
             project-name: 'TStuff.Notifications'
+            test-project-path: './Net/TStuff.Notifications.Tests/TStuff.Notifications.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
