@@ -67,3 +67,11 @@ This pattern allows for:
 - Easy unit testing through dependency injection
 - Separation of concerns between different data operations
 - The ability to create read-only repositories when write operations aren't needed
+
+## Configuration
+
+The library provides extension methods for easy setup in the dependency injection container:
+
+### ConfigurationExtensions
+
+The `ConfigurationExtensions` class provides the `AddRepositories()` extension method for `IServiceCollection` that registers the base repository implementations:
