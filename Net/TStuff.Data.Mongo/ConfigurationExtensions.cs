@@ -5,42 +5,22 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Model.Data;
 
 namespace TStuff.Data.Mongo
 {
     public static class ConfigurationExtensions
     {
-        private static object _lock = new object();
-
-        // Injects to DI all required dependencies
-        public static IServiceCollection AddTStuffMongoRepositories(this IServiceCollection services)
+        public static IServiceCollection AddMongoRepositories(this IServiceCollection services)
         {
-            ConventionRegistry.Register(
-                "CustomConvention",
-                new ConventionPack
-                {
-                    new IdMemberConvention()
-                },
-                t => true // Apply conventions to all types
-            );
+            // Register individual operation implementations
+            services.AddScoped(typeof(IEntityQuery<>), typeof(MongoEntityQuery<>));
+            services.AddScoped(typeof(IEntityFinder<>), typeof(MongoEntityFinder<>));
+            services.AddScoped(typeof(IEntityInserter<>), typeof(MongoEntityInserter<>));
+            services.AddScoped(typeof(IEntityModifier<>), typeof(MongoEntityModifier<>));
+            services.AddScoped(typeof(IEntityRemover<>), typeof(MongoEntityRemover<>));
 
-            // Configure how the ID of the entit is serialized
-            lock (_lock)
-            {
-                if (!BsonClassMap.IsClassMapRegistered(typeof(Entity)))
-                {
-                    BsonClassMap.RegisterClassMap<Entity>(cm =>
-                    {
-                        cm.AutoMap();
-                        cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
-                    });
-                }
-
-            }
-
-            services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyMongoRepository<>));
-            services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
+            // Add repositories from base package
+            services.AddRepositories();
 
             return services;
         }
