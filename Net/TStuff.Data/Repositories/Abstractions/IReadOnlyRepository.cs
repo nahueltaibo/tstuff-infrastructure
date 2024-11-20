@@ -2,16 +2,10 @@
 
 namespace TStuff.Data.Repositories.Abstractions
 {
-    public interface IReadOnlyRepository<E> where E : Entity
+    public interface IReadOnlyRepository<E> : 
+        IEntityQuery<E>,
+        IEntityFinder<E>
+        where E : Entity
     {
-        IQueryable<E> GetAll();
-
-        E? GetById(string id);
-
-        Task<E?> GetByIdAsync(string id);
-
-        Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids);
-
-        IEnumerable<E> GetByIds(IEnumerable<string> ids);
     }
 }
