@@ -70,4 +70,4 @@ public class YourClass
 2. Regular Web Application in Auth0
 3. Machine to Machine Application with `read:users` and `read:user_idp_tokens` permissions
 
-For detailed documentation and advanced features, see our [auth0.net Wiki](https://github.com/auth0/auth0.net).
+For detailed documentation and advanced features, check out the [auth0.net Wiki](https://github.com/auth0/auth0.net).
