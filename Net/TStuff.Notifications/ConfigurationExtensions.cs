@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using TStuff.Notifications.Configuration;
 using TStuff.Notifications.Email;
 using TStuff.Notifications.Email.Providers.SendGrid;
@@ -65,8 +66,13 @@ namespace TStuff.Notifications
             }
 
             services.Configure<SendGridOptions>(sendGridSection);
+            
+            // Register SendGrid client
+            services.AddScoped<ISendGridClient>(sp => 
+                new SendGridClientAdapter(sp.GetRequiredService<IOptions<SendGridOptions>>().Value.ApiKey));
+            
+            // Register email service
             services.AddScoped<IEmailService, SendGridEmailService>();
-            services.AddScoped<IEmailSender, SendGridEmailSender>();
         }
 
         private static void ConfigureSmtp(IServiceCollection services, IConfiguration configuration)
@@ -95,8 +101,12 @@ namespace TStuff.Notifications
             }
 
             services.Configure<SmtpOptions>(smtpSection);
+            
+            // Register SMTP client
+            services.AddScoped<ISmtpClient, SmtpClientAdapter>();
+            
+            // Register email service
             services.AddScoped<IEmailService, SmtpEmailService>();
-            services.AddScoped<IEmailSender, SmtpEmailSender>();
         }
 
         public static IServiceCollection AddTStuffNotificationsWithSendGrid(

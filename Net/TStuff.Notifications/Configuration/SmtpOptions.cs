@@ -8,5 +8,6 @@ namespace TStuff.Notifications.Configuration
         public string Password { get; set; }
         public bool Ssl { get; set; }
         public string AuditEmail { get; set; }
+        public bool EnableSsl { get; internal set; }
     }
 } 

@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Options;
-using SendGrid;
 using SendGrid.Helpers.Mail;
-using TStuff.Model;
 using TStuff.Notifications.Configuration;
 using TStuff.Notifications.Models;
 
@@ -9,70 +7,74 @@ namespace TStuff.Notifications.Email.Providers.SendGrid
 {
     public class SendGridEmailService : IEmailService
     {
-        private readonly SendGridOptions sendGridSettings;
-        private readonly SendGridClient sendgridClient;
-        private readonly EmailOptions options;
+        private readonly SendGridOptions _sendGridSettings;
+        private readonly ISendGridClient _sendgridClient;
+        private readonly EmailOptions _options;
 
-        public SendGridEmailService(IOptions<EmailOptions> options, IOptions<SendGridOptions> sendGridSettings)
+        public SendGridEmailService(
+            IOptions<EmailOptions> options, 
+            IOptions<SendGridOptions> sendGridSettings,
+            ISendGridClient sendgridClient)
         {
-            this.sendGridSettings = sendGridSettings.Value;
-            sendgridClient = new SendGridClient(this.sendGridSettings.ApiKey);
-            this.options = options.Value;
+            _sendGridSettings = sendGridSettings.Value;
+            _sendgridClient = sendgridClient;
+            _options = options.Value;
         }
 
         public async Task SendAsync(Models.Email email)
         {
-            await SendEmailAsync(email);
+            var msg = BuildSendgridEmailMessage(email);
+
+            // Add audit email if configured
+            if (!string.IsNullOrEmpty(_sendGridSettings.AuditEmail))
+            {
+                msg.AddBcc(new EmailAddress(_sendGridSettings.AuditEmail));
+            }
+
+            await SendEmailMessageAsync(msg);
         }
 
         public async Task SendNoReplyEmailAsync(Models.Email email)
         {
             email.From = new MailBox
             {
-                Name = options.NoReplyName,
-                Email = options.NoReplyEmail
+                Name = _options.NoReplyName,
+                Email = _options.NoReplyEmail
             };
 
-            await SendEmailAsync(email);
+            await SendAsync(email);
         }
 
-        private async Task SendEmailAsync(Models.Email email)
+        public async Task SendTemplatedEmailAsync<M>(Models.Email email, string templateName, M model)
         {
-            var client = new SendGridClient(sendGridSettings.ApiKey);
-            SendGridMessage msg = BuildSendgridEmailMessage(email);
-            var response = await client.SendEmailAsync(msg);
+            email.IsHtml = true;
+            var msg = BuildSendgridEmailMessage(email);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"Failed to send email. Status code: {response.StatusCode}. Body: {response.Body}");
-            }
+            msg.TemplateId = templateName;
+            msg.SetTemplateData(model);
+
+            await SendEmailMessageAsync(msg);
         }
 
-        public async Task SendTemplatedNoReplyEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
+        public async Task SendTemplatedNoReplyEmailAsync<M>(Models.Email email, string templateName, M model)
         {
             email.From = new MailBox
             {
-                Name = options.NoReplyName,
-                Email = options.NoReplyEmail
+                Name = _options.NoReplyName,
+                Email = _options.NoReplyEmail
             };
 
             await SendTemplatedEmailAsync(email, templateName, model);
         }
 
-        public async Task SendTemplatedEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
+        private async Task SendEmailMessageAsync(SendGridMessage msg)
         {
-            email.IsHtml = true;
-            var client = new SendGridClient(sendGridSettings.ApiKey);
-            SendGridMessage msg = BuildSendgridEmailMessage(email);
-
-            msg.TemplateId = templateName;
-            msg.SetTemplateData(model);
-
-            var response = await client.SendEmailAsync(msg);
+            var response = await _sendgridClient.SendEmailAsync(msg);
 
             if (!response.IsSuccessStatusCode)
             {
-                throw new Exception($"Failed to send email. Status code: {response.StatusCode}. Body: {await response.Body.ReadAsStringAsync()}");
+                var errorBody = response.Body != null ? await response.Body.ReadAsStringAsync() : "No error details available";
+                throw new Exception($"Failed to send email. Status code: {response.StatusCode}. Body: {errorBody}");
             }
         }
 
