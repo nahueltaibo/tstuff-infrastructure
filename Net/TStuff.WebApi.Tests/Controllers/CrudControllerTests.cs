@@ -18,6 +18,7 @@ namespace TStuff.WebApi.Tests.Controllers
         private Mock<IEntityUpdater<TestEntity>> _mockUpdater = null!;
         private Mock<IEntityDeleter<TestEntity>> _mockDeleter = null!;
         private Mock<IEntityValidator<TestEntity>> _mockValidator = null!;
+        private Mock<IEntityQuerier<TestEntity>> _mockQuerier = null!;
         private TestCrudController _controller = null!;
 
         [SetUp]
@@ -28,13 +29,15 @@ namespace TStuff.WebApi.Tests.Controllers
             _mockUpdater = new Mock<IEntityUpdater<TestEntity>>();
             _mockDeleter = new Mock<IEntityDeleter<TestEntity>>();
             _mockValidator = new Mock<IEntityValidator<TestEntity>>();
+            _mockQuerier = new Mock<IEntityQuerier<TestEntity>>();
 
             _controller = new TestCrudController(
                 _mockReader.Object,
                 _mockCreator.Object,
                 _mockUpdater.Object,
                 _mockDeleter.Object,
-                _mockValidator.Object
+                _mockValidator.Object,
+                _mockQuerier.Object
             );
         }
 
@@ -139,10 +142,11 @@ namespace TStuff.WebApi.Tests.Controllers
                 IEntityCreator<TestEntity> creator,
                 IEntityUpdater<TestEntity> updater,
                 IEntityDeleter<TestEntity> deleter,
-                IEntityValidator<TestEntity> validator)
-                : base(reader, creator, updater, deleter, validator)
+                IEntityValidator<TestEntity> validator,
+                IEntityQuerier<TestEntity> querier)
+                : base(reader, creator, updater, deleter, validator, querier)
             {
             }
         }
     }
-} 
+}

@@ -8,6 +8,7 @@ namespace TStuff.Logic.Services.Authorization
         where E : Entity
     {
         private readonly IEntityReader<E> reader;
+        private readonly IEntityQuerier<E> querier;
         private readonly IEntityCreator<E> creator;
         private readonly IEntityUpdater<E> updater;
         private readonly IEntityDeleter<E> deleter;
@@ -16,6 +17,7 @@ namespace TStuff.Logic.Services.Authorization
 
         public AuthorizationDecorator(
             IEntityReader<E> reader,
+            IEntityQuerier<E> querier,
             IEntityCreator<E> creator,
             IEntityUpdater<E> updater,
             IEntityDeleter<E> deleter,
@@ -23,6 +25,7 @@ namespace TStuff.Logic.Services.Authorization
             IUserIdProvider userIdProvider)
         {
             this.reader = reader;
+            this.querier = querier;
             this.creator = creator;
             this.updater = updater;
             this.deleter = deleter;
@@ -79,7 +82,7 @@ namespace TStuff.Logic.Services.Authorization
             var query = reader.GetAll();
             query = authorizer.RestrictToUserAccess(userId, query);
 
-            return await reader.GetAllAsync(queryParameters);
+            return await querier.QueryAsync(queryParameters);
         }
 
         public async Task<E?> GetByIdAsync(string id)

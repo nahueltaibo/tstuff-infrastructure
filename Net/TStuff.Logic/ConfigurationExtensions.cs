@@ -16,6 +16,7 @@ namespace TStuff.Logic
             services.AddScoped(typeof(IEntityCreator<>), typeof(EntityCreatorService<>));
             services.AddScoped(typeof(IEntityUpdater<>), typeof(EntityUpdaterService<>));
             services.AddScoped(typeof(IEntityDeleter<>), typeof(EntityDeleterService<>));
+            services.AddScoped(typeof(IEntityQuerier<>), typeof(EntityQuerierService<>));
 
             return services;
         }
@@ -42,14 +43,6 @@ namespace TStuff.Logic
             where TValidator : class, IEntityValidator<TEntity>
         {
             services.AddScoped<IEntityValidator<TEntity>, TValidator>();
-            return services;
-        }
-
-        public static IServiceCollection AddTStuffQueryStrategy<TEntity, TStrategy>(this IServiceCollection services)
-            where TEntity : Entity
-            where TStrategy : class, IQueryStrategy<TEntity>
-        {
-            services.AddScoped<IQueryStrategy<TEntity>, TStrategy>();
             return services;
         }
     }

@@ -9,14 +9,11 @@ namespace TStuff.Logic.Services.EntityOperations
     public class EntityReaderService<E> : IEntityReader<E> where E : Entity
     {
         private readonly IReadOnlyRepository<E> repository;
-        private readonly IQueryStrategy<E> queryStrategy;
 
         public EntityReaderService(
-            IReadOnlyRepository<E> repository,
-            IQueryStrategy<E> queryStrategy)
+            IReadOnlyRepository<E> repository)
         {
             this.repository = repository;
-            this.queryStrategy = queryStrategy;
         }
 
         public IQueryable<E> GetAll()
@@ -32,29 +29,6 @@ namespace TStuff.Logic.Services.EntityOperations
                 throw new NotFoundException(typeof(E).Name, id);
             }
             return entity;
-        }
-
-        public async Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null)
-        {
-            queryParameters ??= new RequestParameters();
-            var query = repository.GetAll();
-
-            query = queryStrategy.ApplyQuery(query, queryParameters);
-
-            var totalCount = query.Count();
-            var data = query.ToList();
-
-            return await Task.FromResult(new QueryResponse<E>
-            {
-                Data = data,
-                Metadata = new ResponseMetadata
-                {
-                    Page = queryParameters.Page ?? RequestParameters.DefaultPage,
-                    PageSize = queryParameters.PageSize ?? RequestParameters.DefaultPageSize,
-                    TotalItems = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (float)(queryParameters.PageSize ?? RequestParameters.DefaultPageSize))
-                }
-            });
         }
     }
 }

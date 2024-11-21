@@ -20,7 +20,8 @@ namespace TStuff.WebApi.Controllers
             IEntityCreator<E> creator,
             IEntityUpdater<E> updater,
             IEntityDeleter<E> deleter,
-            IEntityValidator<E> validator) : base(reader)
+            IEntityValidator<E> validator,
+            IEntityQuerier<E> querier) : base(reader, querier)
         {
             this.creator = creator;
             this.updater = updater;

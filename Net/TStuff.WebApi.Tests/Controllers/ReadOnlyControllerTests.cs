@@ -13,13 +13,15 @@ namespace TStuff.WebApi.Tests.Controllers
     public class ReadOnlyControllerTests
     {
         private Mock<IEntityReader<TestEntity>> _mockReader = null!;
+        private Mock<IEntityQuerier<TestEntity>> _mockQuerier = null!;
         private TestReadOnlyController _controller = null!;
 
         [SetUp]
         public void Setup()
         {
             _mockReader = new Mock<IEntityReader<TestEntity>>();
-            _controller = new TestReadOnlyController(_mockReader.Object);
+            _mockQuerier = new Mock<IEntityQuerier<TestEntity>>();
+            _controller = new TestReadOnlyController(_mockReader.Object, _mockQuerier.Object);
         }
 
         [Test]
@@ -102,8 +104,8 @@ namespace TStuff.WebApi.Tests.Controllers
                 Metadata = new ResponseMetadata()
             };
 
-            _mockReader.Setup(r => r.GetAllAsync(queryParameters))
-                .ReturnsAsync(queryResponse);
+            _mockQuerier.Setup(q => q.QueryAsync(queryParameters))
+            .ReturnsAsync(queryResponse);
 
             // Act
             var result = await _controller.GetAllAsync(queryParameters);
@@ -114,7 +116,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var response = okResult!.Value as QueryResponse<TestEntity>;
             Assert.That(response, Is.Not.Null);
             Assert.That(response!.Data.Count(), Is.EqualTo(2));
-            _mockReader.Verify(r => r.GetAllAsync(queryParameters), Times.Once);
+            _mockQuerier.Verify(q => q.QueryAsync(queryParameters), Times.Once);
         }
 
         [Test]
@@ -127,7 +129,7 @@ namespace TStuff.WebApi.Tests.Controllers
                 Metadata = new ResponseMetadata()
             };
 
-            _mockReader.Setup(r => r.GetAllAsync(null))
+            _mockQuerier.Setup(q => q.QueryAsync(null))
                 .ReturnsAsync(queryResponse);
 
             // Act
@@ -139,7 +141,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var response = okResult!.Value as QueryResponse<TestEntity>;
             Assert.That(response, Is.Not.Null);
             Assert.That(response!.Data.Count(), Is.EqualTo(1));
-            _mockReader.Verify(r => r.GetAllAsync(null), Times.Once);
+            _mockQuerier.Verify(q => q.QueryAsync(null), Times.Once);
         }
 
         [Test]
@@ -148,7 +150,7 @@ namespace TStuff.WebApi.Tests.Controllers
             // Arrange
             var queryParameters = new RequestParameters();
             var errorMessage = "Invalid query parameters";
-            _mockReader.Setup(r => r.GetAllAsync(queryParameters))
+            _mockQuerier.Setup(q => q.QueryAsync(queryParameters))
                 .ThrowsAsync(new BadRequestException(errorMessage));
 
             // Act
@@ -162,8 +164,8 @@ namespace TStuff.WebApi.Tests.Controllers
 
         private class TestReadOnlyController : ReadOnlyController<TestEntity>
         {
-            public TestReadOnlyController(IEntityReader<TestEntity> reader)
-                : base(reader)
+            public TestReadOnlyController(IEntityReader<TestEntity> reader, IEntityQuerier<TestEntity> querier)
+                : base(reader, querier)
             {
             }
         }

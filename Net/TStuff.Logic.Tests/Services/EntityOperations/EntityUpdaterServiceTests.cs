@@ -1,9 +1,8 @@
 using Moq;
-using NUnit.Framework;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.Services.EntityOperations;
-using TStuff.Model.Data;
+using TStuff.Logic.Tests.Model;
 using TStuff.Model.Exceptions;
 
 namespace TStuff.Logic.Tests.Services.EntityOperations;

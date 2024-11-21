@@ -2,6 +2,7 @@ using Moq;
 using NUnit.Framework;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services.EntityOperations;
+using TStuff.Logic.Tests.Model;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 
@@ -26,11 +27,11 @@ public class EntityDeleterServiceTests
         };
 
         _repositoryMock = new Mock<IRepository<TestEntity>>();
-        
+
         // Setup repository to return entity when GetByIdAsync is called
         _repositoryMock.Setup(r => r.GetByIdAsync(_testEntity.Id))
             .ReturnsAsync(_testEntity);
-        
+
         // Setup repository to return entities when GetByIdsAsync is called
         _repositoryMock.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<string>>()))
             .ReturnsAsync(_testEntities);
@@ -121,4 +122,4 @@ public class EntityDeleterServiceTests
         var ex = Assert.ThrowsAsync<NotFoundException>(() => _service.DeleteRangeAsync(nonExistingEntities));
         Assert.That(ex!.Message, Is.EqualTo("One or more TestEntitys with IDs [999, 888] not found"));
     }
-} 
+}

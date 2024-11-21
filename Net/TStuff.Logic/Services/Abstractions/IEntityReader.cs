@@ -1,5 +1,4 @@
 using TStuff.Model.Data;
-using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services.Abstractions
 {
@@ -7,6 +6,5 @@ namespace TStuff.Logic.Services.Abstractions
     {
         IQueryable<E> GetAll();
         Task<E?> GetByIdAsync(string id);
-        Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null);
     }
 } 

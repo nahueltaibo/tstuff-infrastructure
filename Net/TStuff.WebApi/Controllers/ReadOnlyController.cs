@@ -3,7 +3,6 @@ using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
-using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
 {
@@ -12,11 +11,13 @@ namespace TStuff.WebApi.Controllers
     public abstract class ReadOnlyController<E> : ControllerBase where E : Entity
     {
         protected readonly IEntityReader<E> reader;
-
+        protected readonly IEntityQuerier<E> querier;
         protected ReadOnlyController(
-            IEntityReader<E> reader)
+            IEntityReader<E> reader,
+            IEntityQuerier<E> querier)
         {
             this.reader = reader;
+            this.querier = querier;
         }
 
         [HttpGet("{id}")]
@@ -49,7 +50,7 @@ namespace TStuff.WebApi.Controllers
         {
             try
             {
-                var result = await reader.GetAllAsync(queryParameters);
+                var result = await querier.QueryAsync(queryParameters);
                 return Ok(result);
             }
             catch (BadRequestException e)
