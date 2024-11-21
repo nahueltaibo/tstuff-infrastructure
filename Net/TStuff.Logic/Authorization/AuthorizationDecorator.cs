@@ -4,7 +4,11 @@ using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services.Authorization
 {
-    public class AuthorizationDecorator<E> : IEntityReader<E>, IEntityCreator<E>, IEntityUpdater<E>, IEntityDeleter<E>
+    public class AuthorizationDecorator<E> :
+        IEntityReader<E>,
+        IEntityCreator<E>,
+        IEntityUpdater<E>,
+        IEntityDeleter<E>
         where E : Entity
     {
         private readonly IEntityReader<E> reader;
@@ -33,44 +37,33 @@ namespace TStuff.Logic.Services.Authorization
             this.userIdProvider = userIdProvider;
         }
 
-        public async Task AddAsync(E entity)
+        public async Task<E> CreateAsync(E entity, CancellationToken cancellationToken = default)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             await authorizer.EnsureCanCreateAsync(userId, entity);
-            await creator.AddAsync(entity);
+            return await creator.CreateAsync(entity, cancellationToken);
         }
 
-        public async Task AddRangeAsync(IEnumerable<E> entities)
+        public async Task CreateRangeAsync(IEnumerable<E> entities, CancellationToken cancellationToken = default)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             foreach (var entity in entities)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 await authorizer.EnsureCanCreateAsync(userId, entity);
             }
-            await creator.AddRangeAsync(entities);
+            await creator.CreateRangeAsync(entities, cancellationToken);
         }
 
-        public async Task DeleteAsync(E entity)
+        public async Task DeleteAsync(E entity, CancellationToken cancellationToken = default)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             await authorizer.EnsureCanDeleteAsync(userId, entity);
-            await deleter.DeleteAsync(entity);
-        }
-
-        public async Task DeleteRangeAsync(IEnumerable<E> entities)
-        {
-            var userId = await userIdProvider.GetCurrentUserIdAsync();
-            foreach (var entity in entities)
-            {
-                await authorizer.EnsureCanDeleteAsync(userId, entity);
-            }
-            await deleter.DeleteRangeAsync(entities);
+            await deleter.DeleteAsync(entity, cancellationToken);
         }
 
         public IQueryable<E> GetAll()
         {
-            // Note: This is a synchronous method, so we can't do async authorization here
-            // The query will be filtered by the authorizer's RestrictToUserAccess method
             var userId = userIdProvider.GetCurrentUserIdAsync().GetAwaiter().GetResult();
             var query = reader.GetAll();
             return authorizer.RestrictToUserAccess(userId, query);
@@ -96,21 +89,22 @@ namespace TStuff.Logic.Services.Authorization
             return entity;
         }
 
-        public async Task UpdateAsync(E entity)
+        public async Task<E> UpdateAsync(E entity, CancellationToken cancellationToken = default)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             await authorizer.EnsureCanUpdateAsync(userId, entity);
-            await updater.UpdateAsync(entity);
+            return await updater.UpdateAsync(entity, cancellationToken);
         }
 
-        public async Task UpdateRangeAsync(IEnumerable<E> entities)
+        public async Task UpdateRangeAsync(IEnumerable<E> entities, CancellationToken cancellationToken = default)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             foreach (var entity in entities)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 await authorizer.EnsureCanUpdateAsync(userId, entity);
             }
-            await updater.UpdateRangeAsync(entities);
+            await updater.UpdateRangeAsync(entities, cancellationToken);
         }
     }
 }

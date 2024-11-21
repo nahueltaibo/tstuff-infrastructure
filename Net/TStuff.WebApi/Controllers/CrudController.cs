@@ -59,7 +59,7 @@ namespace TStuff.WebApi.Controllers
         [HttpPost]
         public virtual async Task<ActionResult<E>> CreateAsync(E entity)
         {
-            await creator.AddAsync(entity);
+            await creator.CreateAsync(entity);
             return CreatedAtRoute(new { id = entity.Id }, entity);
         }
     }

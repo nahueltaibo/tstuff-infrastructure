@@ -30,8 +30,4 @@
     <ProjectReference Include="..\TStuff.Logic\TStuff.Logic.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Services\" />
-  </ItemGroup>
-
 </Project>

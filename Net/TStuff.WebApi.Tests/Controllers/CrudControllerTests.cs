@@ -6,6 +6,7 @@ using TStuff.Model.Exceptions;
 using TStuff.WebApi.Controllers;
 using TStuff.WebApi.Tests.Model;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 [assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")]
 namespace TStuff.WebApi.Tests.Controllers
@@ -46,7 +47,8 @@ namespace TStuff.WebApi.Tests.Controllers
         {
             // Arrange
             var entity = new TestEntity { Id = "test-id" };
-            _mockCreator.Setup(c => c.AddAsync(entity)).Returns(Task.CompletedTask);
+            _mockCreator.Setup(c => c.CreateAsync(entity, default))
+                .ReturnsAsync(entity);
 
             // Act
             var result = await _controller.CreateAsync(entity);
@@ -56,7 +58,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var createdResult = result.Result as CreatedAtRouteResult;
             Assert.That(createdResult!.Value, Is.EqualTo(entity));
             Assert.That(createdResult.RouteValues!["id"], Is.EqualTo(entity.Id));
-            _mockCreator.Verify(c => c.AddAsync(entity), Times.Once);
+            _mockCreator.Verify(c => c.CreateAsync(entity, default), Times.Once);
         }
 
         [Test]
@@ -69,8 +71,8 @@ namespace TStuff.WebApi.Tests.Controllers
 
             _mockReader.Setup(r => r.GetByIdAsync(id))
                 .ReturnsAsync(existingEntity);
-            _mockUpdater.Setup(u => u.UpdateAsync(updatedEntity))
-                .Returns(Task.CompletedTask);
+            _mockUpdater.Setup(u => u.UpdateAsync(updatedEntity, default))
+                .ReturnsAsync(updatedEntity);
 
             // Act
             var result = await _controller.UpdateAsync(id, updatedEntity);
@@ -79,7 +81,7 @@ namespace TStuff.WebApi.Tests.Controllers
             Assert.That(result.Result, Is.TypeOf<OkObjectResult>());
             var okResult = result.Result as OkObjectResult;
             Assert.That(okResult!.Value, Is.EqualTo(updatedEntity));
-            _mockUpdater.Verify(u => u.UpdateAsync(updatedEntity), Times.Once);
+            _mockUpdater.Verify(u => u.UpdateAsync(updatedEntity, default), Times.Once);
         }
 
         [Test]
@@ -108,7 +110,7 @@ namespace TStuff.WebApi.Tests.Controllers
 
             _mockReader.Setup(r => r.GetByIdAsync(id))
                 .ReturnsAsync(existingEntity);
-            _mockDeleter.Setup(d => d.DeleteAsync(existingEntity))
+            _mockDeleter.Setup(d => d.DeleteAsync(existingEntity, It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
@@ -116,7 +118,7 @@ namespace TStuff.WebApi.Tests.Controllers
 
             // Assert
             Assert.That(result, Is.TypeOf<NoContentResult>());
-            _mockDeleter.Verify(d => d.DeleteAsync(existingEntity), Times.Once);
+            _mockDeleter.Verify(d => d.DeleteAsync(existingEntity, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]

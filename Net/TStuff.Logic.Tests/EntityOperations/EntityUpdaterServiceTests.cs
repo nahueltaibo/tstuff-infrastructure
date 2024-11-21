@@ -1,15 +1,16 @@
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Logic.EntityOperations;
 using TStuff.Logic.Services.Abstractions;
-using TStuff.Logic.Services.EntityOperations;
 using TStuff.Logic.Tests.Model;
 using TStuff.Model.Exceptions;
 
-namespace TStuff.Logic.Tests.Services.EntityOperations;
+namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityUpdaterServiceTests
 {
-    private Mock<IRepository<TestEntity>> _repositoryMock;
+    private Mock<IEntityModifier<TestEntity>> _modifierMock;
+    private Mock<IEntityFinder<TestEntity>> _finderMock;
     private Mock<IEntityValidator<TestEntity>> _validatorMock;
     private EntityUpdaterService<TestEntity> _service;
     private TestEntity _testEntity;
@@ -26,38 +27,51 @@ public class EntityUpdaterServiceTests
             new() { Id = "3", Name = "Test 3" }
         };
 
-        _repositoryMock = new Mock<IRepository<TestEntity>>();
+        _modifierMock = new Mock<IEntityModifier<TestEntity>>();
+        _finderMock = new Mock<IEntityFinder<TestEntity>>();
         _validatorMock = new Mock<IEntityValidator<TestEntity>>();
-        
-        _repositoryMock.Setup(r => r.GetByIdAsync(_testEntity.Id))
-            .ReturnsAsync(_testEntity);
-        
-        _repositoryMock.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<string>>()))
-            .ReturnsAsync(_testEntities);
 
-        _service = new EntityUpdaterService<TestEntity>(_repositoryMock.Object, _validatorMock.Object);
+        _finderMock.Setup(f => f.GetByIdAsync(_testEntity.Id))
+            .ReturnsAsync(_testEntity);
+
+        _validatorMock.Setup(v => v.ValidateAsync(It.IsAny<TestEntity>()))
+            .Returns(Task.CompletedTask);
+        _validatorMock.Setup(v => v.ValidateRangeAsync(It.IsAny<IEnumerable<TestEntity>>()))
+            .Returns(Task.CompletedTask);
+
+        // Setup finder to return existing entities for the test collection
+        foreach (var entity in _testEntities)
+        {
+            _finderMock.Setup(f => f.GetByIdAsync(entity.Id))
+                .ReturnsAsync(entity);
+        }
+
+        _service = new EntityUpdaterService<TestEntity>(_modifierMock.Object, _finderMock.Object, _validatorMock.Object);
     }
 
     [Test]
-    public async Task UpdateAsync_ValidEntity_ValidatesAndUpdatesInRepository()
+    public async Task UpdateAsync_ValidEntity_ValidatesAndUpdates()
     {
         // Act
         await _service.UpdateAsync(_testEntity);
 
         // Assert
         _validatorMock.Verify(v => v.ValidateAsync(_testEntity), Times.Once);
-        _repositoryMock.Verify(r => r.UpdateAsync(_testEntity), Times.Once);
+        _modifierMock.Verify(m => m.UpdateAsync(_testEntity), Times.Once);
     }
 
     [Test]
-    public async Task UpdateRangeAsync_ValidEntities_ValidatesAndUpdatesInRepository()
+    public async Task UpdateRangeAsync_ValidEntities_ValidatesAndUpdates()
     {
         // Act
         await _service.UpdateRangeAsync(_testEntities);
 
         // Assert
         _validatorMock.Verify(v => v.ValidateRangeAsync(_testEntities), Times.Once);
-        _repositoryMock.Verify(r => r.UpdateRangeAsync(_testEntities), Times.Once);
+        foreach (var entity in _testEntities)
+        {
+            _modifierMock.Verify(m => m.UpdateAsync(entity), Times.Once);
+        }
     }
 
     [Test]
@@ -70,7 +84,7 @@ public class EntityUpdaterServiceTests
 
         // Act & Assert
         Assert.ThrowsAsync<ValidationException>(() => _service.UpdateAsync(_testEntity));
-        _repositoryMock.Verify(r => r.UpdateAsync(_testEntity), Times.Never);
+        _modifierMock.Verify(m => m.UpdateAsync(_testEntity), Times.Never);
     }
 
     [Test]
@@ -83,7 +97,7 @@ public class EntityUpdaterServiceTests
 
         // Act & Assert
         Assert.ThrowsAsync<ValidationException>(() => _service.UpdateRangeAsync(_testEntities));
-        _repositoryMock.Verify(r => r.UpdateRangeAsync(_testEntities), Times.Never);
+        _modifierMock.Verify(m => m.UpdateAsync(It.IsAny<TestEntity>()), Times.Never);
     }
 
     [Test]
@@ -110,7 +124,8 @@ public class EntityUpdaterServiceTests
     {
         // Arrange
         var nonExistingEntity = new TestEntity { Id = "999" };
-        _repositoryMock.Setup(r => r.GetByIdAsync("999")).ReturnsAsync((TestEntity?)null);
+        _finderMock.Setup(f => f.GetByIdAsync("999"))
+            .ReturnsAsync((TestEntity?)null);
 
         // Act & Assert
         var ex = Assert.ThrowsAsync<NotFoundException>(() => _service.UpdateAsync(nonExistingEntity));
@@ -126,27 +141,35 @@ public class EntityUpdaterServiceTests
     }
 
     [Test]
-    public void UpdateRangeAsync_EmptyCollection_ThrowsBadRequestException()
+    public void UpdateRangeAsync_EntityWithEmptyId_ThrowsBadRequestException()
     {
+        // Arrange
+        var entities = new List<TestEntity>
+        {
+            new() { Id = "1" },
+            new() { Id = string.Empty }
+        };
+
         // Act & Assert
-        var ex = Assert.ThrowsAsync<BadRequestException>(() => _service.UpdateRangeAsync(new List<TestEntity>()));
-        Assert.That(ex!.Message, Is.EqualTo("TestEntity collection cannot be empty"));
+        var ex = Assert.ThrowsAsync<BadRequestException>(() => _service.UpdateRangeAsync(entities));
+        Assert.That(ex!.Message, Is.EqualTo("TestEntity ID cannot be empty"));
     }
 
     [Test]
-    public void UpdateRangeAsync_NonExistingEntities_ThrowsNotFoundException()
+    public void UpdateRangeAsync_NonExistingEntity_ThrowsNotFoundException()
     {
         // Arrange
-        var nonExistingEntities = new List<TestEntity>
+        var entities = new List<TestEntity>
         {
-            new() { Id = "999" },
-            new() { Id = "888" }
+            new() { Id = "1" },
+            new() { Id = "999" }
         };
-        _repositoryMock.Setup(r => r.GetByIdsAsync(It.IsAny<IEnumerable<string>>()))
-            .ReturnsAsync(new List<TestEntity>());
+
+        _finderMock.Setup(f => f.GetByIdAsync("999"))
+            .ReturnsAsync((TestEntity?)null);
 
         // Act & Assert
-        var ex = Assert.ThrowsAsync<NotFoundException>(() => _service.UpdateRangeAsync(nonExistingEntities));
-        Assert.That(ex!.Message, Is.EqualTo("One or more TestEntitys with IDs [999, 888] not found"));
+        var ex = Assert.ThrowsAsync<NotFoundException>(() => _service.UpdateRangeAsync(entities));
+        Assert.That(ex!.Message, Is.EqualTo("TestEntity with ID 999 not found"));
     }
-} 
+}

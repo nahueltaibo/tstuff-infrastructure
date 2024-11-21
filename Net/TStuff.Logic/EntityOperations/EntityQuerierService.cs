@@ -6,24 +6,25 @@ using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Logic.Services.EntityOperations
+namespace TStuff.Logic.EntityOperations
 {
-    public class EntityQuerierService<E> : IEntityQuerier<E> where E : Entity
+    public class EntityQuerierService<TEntity> : IEntityQuerier<TEntity> where TEntity : Entity
     {
-        private readonly IReadOnlyRepository<E> repository;
+        private readonly IEntityQuery<TEntity> _query;
 
-        public EntityQuerierService(IReadOnlyRepository<E> repository)
+        public EntityQuerierService(
+            IEntityQuery<TEntity> query)
         {
-            this.repository = repository;
+            _query = query;
         }
 
-        public virtual async Task<QueryResponse<E>> QueryAsync(RequestParameters? parameters = null)
+        public virtual async Task<QueryResponse<TEntity>> QueryAsync(RequestParameters? parameters = null)
         {
             // Set default query parameters if not provided
             parameters ??= new RequestParameters();
 
             // Get IQueryable of entities
-            var query = repository.GetAll();
+            var query = _query.GetAll();
 
             // Apply search term if provided
             if (!string.IsNullOrEmpty(parameters.SearchTerm))
@@ -57,7 +58,7 @@ namespace TStuff.Logic.Services.EntityOperations
             var data = query.ToList();
 
             // Construct and return QueryResponse
-            return new QueryResponse<E>
+            return await Task.FromResult(new QueryResponse<TEntity>
             {
                 Data = data,
                 Metadata = new ResponseMetadata
@@ -67,43 +68,54 @@ namespace TStuff.Logic.Services.EntityOperations
                     TotalItems = totalCount,
                     TotalPages = (int)Math.Ceiling(totalCount / (float)pageSize)
                 }
-            };
+            });
         }
 
-        protected virtual IList<Filter> DeserializeFilters(string filterString)
+        protected IList<Filter> DeserializeFilters(string? filterString)
         {
-            try
+            var filter = new List<Filter>();
+            if (filterString != null)
             {
-                var options = new JsonSerializerOptions
+                try
                 {
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                    Converters = { new FilterValueConverter() }
-                };
-                return JsonSerializer.Deserialize<List<Filter>>(filterString, options) ?? new List<Filter>();
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        Converters = { new FilterValueConverter() }
+                    };
+                    filter.AddRange(JsonSerializer.Deserialize<List<Filter>>(filterString, options));
+                }
+                catch (Exception)
+                {
+                    // Invalid filter, just ignore it
+                }
             }
-            catch (Exception)
-            {
-                return new List<Filter>();
-            }
+            return filter;
         }
 
-        protected virtual IEnumerable<Sort> DeserializeSort(string sortString)
+        protected IEnumerable<Sort> DeserializeSort(string? sortString)
         {
-            try
+            var sort = new List<Sort>();
+            if (sortString != null)
             {
-                var options = new JsonSerializerOptions
+                try
                 {
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                    Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-                };
-                return JsonSerializer.Deserialize<List<Sort>>(sortString, options) ?? new List<Sort>();
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } // Optional: convert enum strings to camelCase
+                    };
+                    sort.AddRange(JsonSerializer.Deserialize<List<Sort>>(sortString, options));
+                }
+                catch (Exception)
+                {
+                    // Invalid filter, just ignore it
+                }
             }
-            catch (Exception)
-            {
-                return new List<Sort>();
-            }
+            return sort;
         }
     }
+
 
     public class FilterValueConverter : JsonConverter<object?>
     {
@@ -127,7 +139,7 @@ namespace TStuff.Logic.Services.EntityOperations
                 return doubleValue;
             if (reader.TryGetDecimal(out decimal decimalValue))
                 return decimalValue;
-            
+
             throw new JsonException("Unsupported number format");
         }
 
@@ -136,4 +148,4 @@ namespace TStuff.Logic.Services.EntityOperations
             throw new NotImplementedException();
         }
     }
-} 
+}

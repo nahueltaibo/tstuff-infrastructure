@@ -1,17 +1,15 @@
 using Moq;
-using NUnit.Framework;
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.EntityOperations;
+using TStuff.Logic.EntityOperations;
 using TStuff.Logic.Tests.Model;
-using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
-using Moq.Language.Flow;
 
-namespace TStuff.Logic.Tests.Services.EntityOperations;
+namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityReaderServiceTests
 {
-    private Mock<IReadOnlyRepository<TestEntity>> _repositoryMock;
+    private Mock<IEntityQuery<TestEntity>> _queryMock;
+    private Mock<IEntityFinder<TestEntity>> _finderMock;
     private EntityReaderService<TestEntity> _service;
     private IQueryable<TestEntity> _testData;
 
@@ -25,10 +23,12 @@ public class EntityReaderServiceTests
             new() { Id = "3", Name = "Test 3" }
         }.AsQueryable();
 
-        _repositoryMock = new Mock<IReadOnlyRepository<TestEntity>>();
-        _repositoryMock.Setup(r => r.GetAll()).Returns(_testData);
+        _queryMock = new Mock<IEntityQuery<TestEntity>>();
+        _finderMock = new Mock<IEntityFinder<TestEntity>>();
+        
+        _queryMock.Setup(r => r.GetAll()).Returns(_testData);
 
-        _service = new EntityReaderService<TestEntity>(_repositoryMock.Object);
+        _service = new EntityReaderService<TestEntity>(_queryMock.Object, _finderMock.Object);
     }
 
     [Test]
@@ -39,7 +39,7 @@ public class EntityReaderServiceTests
 
         // Assert
         Assert.That(result, Is.EqualTo(_testData));
-        _repositoryMock.Verify(r => r.GetAll(), Times.Once);
+        _queryMock.Verify(r => r.GetAll(), Times.Once);
     }
 
     [Test]
@@ -47,29 +47,31 @@ public class EntityReaderServiceTests
     {
         // Arrange
         var expectedEntity = _testData.First();
-        _repositoryMock
+        _finderMock
             .Setup(r => r.GetByIdAsync("1"))
-            .Returns(Task.FromResult<TestEntity?>(expectedEntity));
+            .ReturnsAsync(expectedEntity);
 
         // Act
         var result = await _service.GetByIdAsync("1");
 
         // Assert
         Assert.That(result, Is.EqualTo(expectedEntity));
-        _repositoryMock.Verify(r => r.GetByIdAsync("1"), Times.Once);
+        _finderMock.Verify(r => r.GetByIdAsync("1"), Times.Once);
     }
 
     [Test]
-    public void GetByIdAsync_NonExistingId_ThrowsNotFoundException()
+    public async Task GetByIdAsync_NonExistingId_ReturnsNull()
     {
         // Arrange
-        _repositoryMock
+        _finderMock
             .Setup(r => r.GetByIdAsync("999"))
-            .Returns(Task.FromResult<TestEntity?>(null));
+            .ReturnsAsync((TestEntity?)null);
 
-        // Act & Assert
-        var ex = Assert.ThrowsAsync<NotFoundException>(() => _service.GetByIdAsync("999"));
-        Assert.That(ex!.Message, Is.EqualTo("TestEntity with ID 999 not found"));
-        _repositoryMock.Verify(r => r.GetByIdAsync("999"), Times.Once);
+        // Act
+        var result = await _service.GetByIdAsync("999");
+
+        // Assert
+        Assert.That(result, Is.Null);
+        _finderMock.Verify(r => r.GetByIdAsync("999"), Times.Once);
     }
 }

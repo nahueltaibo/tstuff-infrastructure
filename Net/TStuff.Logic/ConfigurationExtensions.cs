@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Scrutor;
+using TStuff.Logic.EntityOperations;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.Services.Authorization;
-using TStuff.Logic.Services.EntityOperations;
 using TStuff.Model.Data;
 
 namespace TStuff.Logic
@@ -23,6 +23,7 @@ namespace TStuff.Logic
 
         public static IServiceCollection AddTStuffAuthorization(this IServiceCollection services)
         {
+            // Decorate base services with authorization
             services.Decorate(typeof(IEntityReader<>), typeof(AuthorizationDecorator<>));
             services.Decorate(typeof(IEntityCreator<>), typeof(AuthorizationDecorator<>));
             services.Decorate(typeof(IEntityUpdater<>), typeof(AuthorizationDecorator<>));

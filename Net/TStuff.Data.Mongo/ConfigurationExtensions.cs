@@ -48,9 +48,6 @@ namespace TStuff.Data.Mongo
             services.AddScoped(typeof(IEntityModifier<>), typeof(MongoEntityModifier<>));
             services.AddScoped(typeof(IEntityRemover<>), typeof(MongoEntityRemover<>));
 
-            // Add repositories from base package
-            services.AddRepositories();
-
             return services;
         }
     }
