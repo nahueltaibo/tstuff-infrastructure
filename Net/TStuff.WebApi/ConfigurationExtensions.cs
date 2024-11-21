@@ -6,6 +6,8 @@ using TStuff.WebApi.Middleware;
 using TStuff.WebApi.ProblemDetails;
 using Hellang.Middleware.ProblemDetails;
 using TStuff.Model.Exceptions;
+using TStuff.Logic.Services.Abstractions;
+using TStuff.WebApi.Services;
 
 namespace TStuff.WebApi
 {
@@ -47,6 +49,9 @@ namespace TStuff.WebApi
 
             // Register the custom problem details factory
             services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory, CustomProblemDetailsFactory>();
+
+            services.AddHttpContextAccessor();
+            services.AddScoped<IUserIdProvider, HttpContextUserIdProvider>();
 
             return services;
         }
