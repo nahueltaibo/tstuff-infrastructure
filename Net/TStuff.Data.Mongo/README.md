@@ -4,30 +4,49 @@ MongoDB implementation of the TStuff.Data repository abstractions. This library 
 
 ## Setup
 
+### Required NuGet Packages
+
+```xml
+<ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="7.0.0" />
+    <PackageReference Include="MongoDB.Driver" Version="2.19.0" />
+</ItemGroup>
+```
+
 ### Configuration
 
-#### Program.cs Setup
+There are two ways to configure MongoDB:
 
-Add MongoDB repositories to your application's service collection in Program.cs:
+#### 1. Using Options Builder
 
 ```csharp
 using TStuff.Data.Mongo;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Get MongoDB settings from configuration
-var mongoSettings = builder.Configuration.GetSection("MongoDB").Get<MongoSettings>();
-
-// Add MongoDB repositories
-builder.Services.AddMongoRepositories(options => {
-    options.ConnectionString = mongoSettings.ConnectionString;
-    options.DatabaseName = mongoSettings.DatabaseName;
+// Configure MongoDB with options builder
+builder.Services.AddMongoRepositories(options => 
+{
+    options.ConnectionString = "mongodb://localhost:27017";
+    options.DatabaseName = "YourDatabaseName";
 });
 ```
 
-#### appsettings.json Configuration
+#### 2. Using Configuration (appsettings.json)
 
-Add MongoDB connection settings to your appsettings.json:
+```csharp
+using TStuff.Data.Mongo;
+using TStuff.Data.Mongo.Configuration;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Configure MongoDB from configuration
+var mongoOptions = builder.Configuration.GetRequiredSection("MongoDB").Get<MongoOptions>();
+// Add MongoDB repositories
+builder.Services.AddMongoRepositories(mongoOptions);
+```
+
+With corresponding appsettings.json:
 
 ```json
 {
@@ -42,6 +61,7 @@ This will register:
 - MongoDB-specific implementations of all entity operation interfaces
 - The MongoDB client and database instances
 - Base repository implementations from TStuff.Data
+- MongoDB conventions for ID handling
 
 ## Components
 
@@ -68,21 +88,25 @@ Additional implementations include:
 // In your service/controller
 public class UserService
 {
-    private readonly IRepository<User> repository;
+    private readonly IEntityFinder<User> finder;
+    private readonly IEntityInserter<User> inserter;
 
-    public UserService(IRepository<User> repository)
+    public UserService(
+        IEntityFinder<User> finder,
+        IEntityInserter<User> inserter)
     {
-        this.repository = repository;
+        this.finder = finder;
+        this.inserter = inserter;
     }
 
     public async Task<User?> GetUserAsync(string id)
     {
-        return await repository.GetByIdAsync(id);
+        return await finder.GetByIdAsync(id);
     }
 
     public async Task CreateUserAsync(User user)
     {
-        await repository.AddAsync(user);
+        await inserter.InsertAsync(user);
     }
 }
 ```
@@ -92,9 +116,11 @@ public class UserService
 Entities must:
 1. Inherit from `TStuff.Model.Data.Entity`
 2. Use string IDs (MongoDB ObjectId will be handled internally)
+3. Be decorated with `StoredInAttribute` to specify the collection name
 
 Example entity:
 ```csharp
+[StoredIn("users")]
 public class User : Entity
 {
     public string Name { get; set; }
@@ -104,11 +130,18 @@ public class User : Entity
 
 ## Features
 
-- Automatic MongoDB BSON mapping
+- Automatic MongoDB BSON mapping with proper ID conventions
 - Built-in support for MongoDB transactions
-- Proper handling of MongoDB ObjectId
+- Proper handling of MongoDB ObjectId through custom conventions
 - Async operations throughout
-- Support for MongoDB's rich query capabilities through IQueryable
+- Support for MongoDB's rich query capabilities
+- Automatic collection name resolution through attributes
 ```
 
-This README provides a comprehensive guide to using the MongoDB implementation, including setup instructions, available components, usage examples, and important requirements for entities. It helps developers understand how to properly integrate and use MongoDB with the TStuff infrastructure.
+The main changes in the README:
+1. Added required NuGet packages section
+2. Updated the configuration approach to match the current implementation
+3. Added note about the required `StoredInAttribute`
+4. Updated the service example to use individual operation interfaces
+5. Removed comments from JSON examples
+6. Added more details about the automatic configuration features
