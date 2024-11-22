@@ -29,6 +29,6 @@
     {
         public string? Property { get; set; }
 
-        public string? Order { get; set; }
+        public string? Direction { get; set; }
     }
 }

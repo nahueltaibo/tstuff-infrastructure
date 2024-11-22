@@ -61,7 +61,7 @@ namespace TStuff.Logic.EntityOperations
             return await Task.FromResult(new QueryResponse<TEntity>
             {
                 Data = data,
-                Metadata = new ResponseMetadata
+                Metadata = new QueryResponseMetadata
                 {
                     Page = page,
                     PageSize = pageSize,

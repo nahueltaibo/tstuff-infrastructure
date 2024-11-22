@@ -122,9 +122,9 @@ namespace TStuff.Logic.Extensions
             bool isFirstSort = true;
             foreach (var sort in sorts)
             {
-                if (sort.Order == null || sort.Order.ToLower() != "asc" && sort.Order.ToLower() != "desc")
+                if (sort.Direction == null || sort.Direction.ToLower() != "asc" && sort.Direction.ToLower() != "desc")
                 {
-                    throw new NotSupportedException($"Invalid sort order '{sort.Order}'.");
+                    throw new NotSupportedException($"Invalid sort order '{sort.Direction}'.");
                 }
                 var property = typeof(E).GetProperty(sort.Property, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
 
@@ -133,7 +133,7 @@ namespace TStuff.Logic.Extensions
                     throw new NotSupportedException($"Invalid sort property '{sort.Property}'.");
                 }
 
-                query = ApplySortOrder(query, property, sort.Order, isFirstSort);
+                query = ApplySortOrder(query, property, sort.Direction, isFirstSort);
                 isFirstSort = false;
             }
 

@@ -101,7 +101,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var queryResponse = new QueryResponse<TestEntity>
             {
                 Data = new List<TestEntity> { new() { Id = "1" }, new() { Id = "2" } },
-                Metadata = new ResponseMetadata()
+                Metadata = new QueryResponseMetadata()
             };
 
             _mockQuerier.Setup(q => q.QueryAsync(queryParameters))
@@ -126,7 +126,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var queryResponse = new QueryResponse<TestEntity>
             {
                 Data = new List<TestEntity> { new() { Id = "1" } },
-                Metadata = new ResponseMetadata()
+                Metadata = new QueryResponseMetadata()
             };
 
             _mockQuerier.Setup(q => q.QueryAsync(null))

@@ -1,6 +1,6 @@
 ﻿namespace TStuff.Model.Queries
 {
-    public class ResponseMetadata
+    public class QueryResponseMetadata
     {
         public int Page { get; set; }
 

@@ -74,7 +74,7 @@ public class EntityQuerierServiceTests
         // Arrange
         var parameters = new QueryParameters { SearchTerm = "Test 1" };
         var filteredData = _testData.Where(e => e.Name.Contains(parameters.SearchTerm)).AsQueryable();
-        
+
         _queryMock.Setup(r => r.GetAll())
             .Returns(filteredData);
 
@@ -97,16 +97,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "eq",
                 Value = "Test 1"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -132,16 +132,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "ne",
                 Value = "Test 1"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -167,16 +167,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "contains",
                 Value = "Test"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -202,16 +202,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "in",
                 Value = new[] { "Test 1", "Test 2" }
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -237,22 +237,22 @@ public class EntityQuerierServiceTests
         // Arrange
         var filters = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "contains",
                 Value = "Test"
             },
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Id",
                 Operation = "eq",
                 Value = "1"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filters, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filters, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -279,8 +279,8 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "contains",
                 Value = "Test"
@@ -288,24 +288,24 @@ public class EntityQuerierServiceTests
         };
         var sort = new List<Sort>
         {
-            new Sort 
-            { 
+            new Sort
+            {
                 Property = "Name",
-                Order = "desc"
+                Direction= "desc"
             }
         };
-        
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
-        var sortJson = JsonSerializer.Serialize(sort, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var sortJson = JsonSerializer.Serialize(sort, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
-        
-        var parameters = new QueryParameters 
-        { 
+
+        var parameters = new QueryParameters
+        {
             Filter = filterJson,
             Sort = sortJson
         };
@@ -336,16 +336,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "Name",
                 Operation = "invalidOperation",
                 Value = "Test 1"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -356,7 +356,7 @@ public class EntityQuerierServiceTests
             new() { Id = "2", Name = "Test 2" },
             new() { Id = "3", Name = "Test 3" }
         }.AsQueryable();
-        
+
         _queryMock.Setup(r => r.GetAll()).Returns(unfilteredData);
 
         // Act
@@ -379,16 +379,16 @@ public class EntityQuerierServiceTests
         // Arrange
         var filter = new List<Filter>
         {
-            new Filter 
-            { 
+            new Filter
+            {
                 Property = "InvalidProperty",
                 Operation = "eq",
                 Value = "Test 1"
             }
         };
-        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var filterJson = JsonSerializer.Serialize(filter, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Filter = filterJson };
 
@@ -399,7 +399,7 @@ public class EntityQuerierServiceTests
             new() { Id = "2", Name = "Test 2" },
             new() { Id = "3", Name = "Test 3" }
         }.AsQueryable();
-        
+
         _queryMock.Setup(r => r.GetAll()).Returns(unfilteredData);
 
         // Act
@@ -422,11 +422,11 @@ public class EntityQuerierServiceTests
         // Arrange
         var sort = new List<Sort>
         {
-            new Sort { Property = nameof(TestEntity.Name), Order = "desc" }
+            new Sort { Property = nameof(TestEntity.Name), Direction = "desc" }
         };
-        var sortJson = JsonSerializer.Serialize(sort, new JsonSerializerOptions 
-        { 
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+        var sortJson = JsonSerializer.Serialize(sort, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
         var parameters = new QueryParameters { Sort = sortJson };
 

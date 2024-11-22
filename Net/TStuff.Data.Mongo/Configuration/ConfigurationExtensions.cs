@@ -7,7 +7,8 @@ using MongoDB.Bson.Serialization.Serializers;
 using TStuff.Data.Mongo.Configuration;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
-using System;
+using Microsoft.Extensions.Logging;
+using TStuff.Data.Mongo.Migrations;
 
 namespace TStuff.Data.Mongo
 {
@@ -47,6 +48,24 @@ namespace TStuff.Data.Mongo
             services.AddScoped(typeof(ICreateRepository<>), typeof(MongoCreateRepository<>));
             services.AddScoped(typeof(IUpdateRepository<>), typeof(MongoUpdateRepository<>));
             services.AddScoped(typeof(IDeleteRepository<>), typeof(MongoDeleteRepository<>));
+
+            return services;
+        }
+
+        public static IServiceCollection AddMongoDbMigrations(
+            this IServiceCollection services,
+            string connectionString,
+            string databaseName)
+        {
+            services.AddScoped<MigrationRunner>(sp =>
+            {
+                var client = new MongoClient(connectionString);
+                var database = client.GetDatabase(databaseName);
+                var logger = sp.GetRequiredService<ILogger<MigrationRunner>>();
+                var migrations = sp.GetServices<IMigration>();
+
+                return new MigrationRunner(database, logger, migrations);
+            });
 
             return services;
         }
