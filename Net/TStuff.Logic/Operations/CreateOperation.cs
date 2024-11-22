@@ -8,13 +8,13 @@ namespace TStuff.Logic.EntityOperations
     public class CreateOperation<TEntity> : ICreateOperation<TEntity>
         where TEntity : Entity
     {
-        private readonly ICreateRepository<TEntity> _inserter;
-        private readonly IValidateOperation<TEntity>? _validator;
+        protected readonly ICreateRepository<TEntity> createRepository;
+        protected readonly IValidateOperation<TEntity>? validator;
 
         public CreateOperation(ICreateRepository<TEntity> inserter, IValidateOperation<TEntity>? validator = null)
         {
-            _inserter = inserter;
-            _validator = validator;
+            createRepository = inserter;
+            this.validator = validator;
         }
 
         public async Task<TEntity> CreateAsync(TEntity entity, CancellationToken cancellationToken = default)
@@ -24,12 +24,12 @@ namespace TStuff.Logic.EntityOperations
                 throw new BadRequestException($"{typeof(TEntity).Name} cannot be null");
             }
 
-            if (_validator != null)
+            if (validator != null)
             {
-                await _validator.ValidateAsync(entity);
+                await validator.ValidateAsync(entity);
             }
 
-            await _inserter.AddAsync(entity);
+            await createRepository.AddAsync(entity);
 
             return entity;
         }
@@ -42,15 +42,15 @@ namespace TStuff.Logic.EntityOperations
             }
 
             // Validate all entities first
-            if (_validator != null)
+            if (validator != null)
             {
-                await _validator.ValidateRangeAsync(entities);
+                await validator.ValidateRangeAsync(entities);
             }
 
             // Insert all entities
             foreach (var entity in entities)
             {
-                await _inserter.AddAsync(entity);
+                await createRepository.AddAsync(entity);
             }
         }
     }

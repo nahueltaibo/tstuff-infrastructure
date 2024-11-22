@@ -9,17 +9,17 @@ namespace TStuff.Logic
 {
     public static class ConfigurationExtensions
     {
-        public static IServiceCollection AddTStuffLogic(this IServiceCollection services)
-        {
-            // Register base services
-            services.AddScoped(typeof(IReadOperation<>), typeof(ReadOperation<>));
-            services.AddScoped(typeof(ICreateOperation<>), typeof(CreateOperation<>));
-            services.AddScoped(typeof(IUpdateOperation<>), typeof(UpdateOperation<>));
-            services.AddScoped(typeof(IDeleteOperation<>), typeof(DeleteOperation<>));
-            services.AddScoped(typeof(IQueryOperation<>), typeof(QueryOperation<>));
+        //public static IServiceCollection AddTStuffLogic(this IServiceCollection services)
+        //{
+        //    // Register base services
+        //    services.AddScoped(typeof(IReadOperation<>), typeof(ReadOperation<>));
+        //    services.AddScoped(typeof(ICreateOperation<>), typeof(CreateOperation<>));
+        //    services.AddScoped(typeof(IUpdateOperation<>), typeof(UpdateOperation<>));
+        //    services.AddScoped(typeof(IDeleteOperation<>), typeof(DeleteOperation<>));
+        //    services.AddScoped(typeof(IQueryOperation<>), typeof(QueryOperation<>));
 
-            return services;
-        }
+        //    return services;
+        //}
 
         public static IServiceCollection AddTStuffAuthorization(
             this IServiceCollection services,
@@ -41,12 +41,12 @@ namespace TStuff.Logic
             return services;
         }
 
-        public static IServiceCollection AddTStuffLogicWithAuthorization(this IServiceCollection services)
-        {
-            return services
-                .AddTStuffLogic()
-                .AddTStuffAuthorization();
-        }
+        //public static IServiceCollection AddTStuffLogicWithAuthorization(this IServiceCollection services)
+        //{
+        //    return services
+        //        .AddTStuffLogic()
+        //        .AddTStuffAuthorization();
+        //}
 
         public static IServiceCollection AddTStuffEntityValidator<TEntity, TValidator>(this IServiceCollection services)
             where TEntity : Entity

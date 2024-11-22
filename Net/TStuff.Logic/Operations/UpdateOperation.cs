@@ -9,12 +9,12 @@ namespace TStuff.Logic.EntityOperations
         where TEntity : Entity
     {
         private readonly IUpdateRepository<TEntity> _modifier;
-        private readonly IGetRepository<TEntity> _finder;
+        private readonly IReadRepository<TEntity> _finder;
         private readonly IValidateOperation<TEntity>? _validator;
 
         public UpdateOperation(
             IUpdateRepository<TEntity> modifier,
-            IGetRepository<TEntity> finder,
+            IReadRepository<TEntity> finder,
             IValidateOperation<TEntity>? validator = null)
         {
             _modifier = modifier;
@@ -34,7 +34,7 @@ namespace TStuff.Logic.EntityOperations
                 throw new BadRequestException($"{typeof(TEntity).Name} ID cannot be empty");
             }
 
-            var existingEntity = await _finder.GetByIdAsync(entity.Id);
+            var existingEntity = await _finder.ReadByIdAsync(entity.Id);
             if (existingEntity == null)
             {
                 throw new NotFoundException(typeof(TEntity).Name, entity.Id);
@@ -72,7 +72,7 @@ namespace TStuff.Logic.EntityOperations
             foreach (var entity in entitiesList)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var existingEntity = await _finder.GetByIdAsync(entity.Id);
+                var existingEntity = await _finder.ReadByIdAsync(entity.Id);
                 if (existingEntity == null)
                 {
                     throw new NotFoundException(typeof(TEntity).Name, entity.Id);

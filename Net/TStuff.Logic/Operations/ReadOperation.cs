@@ -7,12 +7,12 @@ namespace TStuff.Logic.EntityOperations
     public class ReadOperation<TEntity> : IReadOperation<TEntity> 
         where TEntity : Entity
     {
-        private readonly IQueryRepository<TEntity> _query;
-        private readonly IGetRepository<TEntity> _finder;
+        protected readonly IQueryRepository<TEntity> _query;
+        protected readonly IReadRepository<TEntity> _finder;
 
         public ReadOperation(
             IQueryRepository<TEntity> query,
-            IGetRepository<TEntity> finder)
+            IReadRepository<TEntity> finder)
         {
             _query = query;
             _finder = finder;
@@ -25,7 +25,7 @@ namespace TStuff.Logic.EntityOperations
 
         public virtual Task<TEntity?> GetByIdAsync(string id)
         {
-            return _finder.GetByIdAsync(id);
+            return _finder.ReadByIdAsync(id);
         }
     }
 } 

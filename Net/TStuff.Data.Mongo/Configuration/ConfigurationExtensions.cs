@@ -44,7 +44,7 @@ namespace TStuff.Data.Mongo
 
             // Register individual operation implementations
             services.AddScoped(typeof(IQueryRepository<>), typeof(MongoQueryRepository<>));
-            services.AddScoped(typeof(IGetRepository<>), typeof(MongoGetRepository<>));
+            services.AddScoped(typeof(IReadRepository<>), typeof(MongoGetRepository<>));
             services.AddScoped(typeof(ICreateRepository<>), typeof(MongoCreateRepository<>));
             services.AddScoped(typeof(IUpdateRepository<>), typeof(MongoUpdateRepository<>));
             services.AddScoped(typeof(IDeleteRepository<>), typeof(MongoDeleteRepository<>));

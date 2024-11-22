@@ -9,11 +9,11 @@ namespace TStuff.Logic.EntityOperations
         where TEntity : Entity
     {
         private readonly IDeleteRepository<TEntity> _remover;
-        private readonly IGetRepository<TEntity> _finder;
+        private readonly IReadRepository<TEntity> _finder;
 
         public DeleteOperation(
             IDeleteRepository<TEntity> remover,
-            IGetRepository<TEntity> finder)
+            IReadRepository<TEntity> finder)
         {
             _remover = remover;
             _finder = finder;
@@ -31,7 +31,7 @@ namespace TStuff.Logic.EntityOperations
                 throw new BadRequestException($"{typeof(TEntity).Name} ID cannot be empty");
             }
 
-            var existingEntity = await _finder.GetByIdAsync(entity.Id);
+            var existingEntity = await _finder.ReadByIdAsync(entity.Id);
             if (existingEntity == null)
             {
                 throw new NotFoundException(typeof(TEntity).Name, entity.Id);
@@ -65,7 +65,7 @@ namespace TStuff.Logic.EntityOperations
                     throw new BadRequestException($"{typeof(TEntity).Name} ID cannot be empty");
                 }
 
-                var existingEntity = await _finder.GetByIdAsync(entity.Id);
+                var existingEntity = await _finder.ReadByIdAsync(entity.Id);
                 if (existingEntity == null)
                 {
                     throw new NotFoundException(typeof(TEntity).Name, entity.Id);

@@ -10,12 +10,12 @@ namespace TStuff.Logic.EntityOperations
 {
     public class QueryOperation<TEntity> : IQueryOperation<TEntity> where TEntity : Entity
     {
-        private readonly IQueryRepository<TEntity> _query;
+        protected readonly IQueryRepository<TEntity> queryRepository;
 
         public QueryOperation(
             IQueryRepository<TEntity> query)
         {
-            _query = query;
+            queryRepository = query;
         }
 
         public virtual async Task<QueryResponse<TEntity>> QueryAsync(QueryParameters? parameters = null)
@@ -24,7 +24,7 @@ namespace TStuff.Logic.EntityOperations
             parameters ??= new QueryParameters();
 
             // Get IQueryable of entities
-            var query = _query.GetAll();
+            var query = queryRepository.GetAll();
 
             // Apply search term if provided
             if (!string.IsNullOrEmpty(parameters.SearchTerm))
