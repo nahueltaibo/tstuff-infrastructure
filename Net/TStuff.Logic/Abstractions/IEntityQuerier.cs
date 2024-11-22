@@ -5,6 +5,6 @@ namespace TStuff.Logic.Services.Abstractions
 {
     public interface IEntityQuerier<TEntity> where TEntity : Entity
     {
-        Task<QueryResponse<TEntity>> QueryAsync(RequestParameters? parameters = null);
+        Task<QueryResponse<TEntity>> QueryAsync(QueryParameters? parameters = null);
     }
 } 

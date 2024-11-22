@@ -18,10 +18,10 @@ namespace TStuff.Logic.EntityOperations
             _query = query;
         }
 
-        public virtual async Task<QueryResponse<TEntity>> QueryAsync(RequestParameters? parameters = null)
+        public virtual async Task<QueryResponse<TEntity>> QueryAsync(QueryParameters? parameters = null)
         {
             // Set default query parameters if not provided
-            parameters ??= new RequestParameters();
+            parameters ??= new QueryParameters();
 
             // Get IQueryable of entities
             var query = _query.GetAll();
@@ -50,8 +50,8 @@ namespace TStuff.Logic.EntityOperations
             var totalCount = query.Count();
 
             // Apply pagination
-            var pageSize = parameters.PageSize ?? RequestParameters.DefaultPageSize;
-            var page = parameters.Page ?? RequestParameters.DefaultPage;
+            var pageSize = parameters.PageSize ?? QueryParameters.DefaultPageSize;
+            var page = parameters.Page ?? QueryParameters.DefaultPage;
             query = query.Skip((page - 1) * pageSize).Take(pageSize);
 
             // Execute query to retrieve paginated data
