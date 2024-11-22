@@ -1,7 +1,7 @@
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions
 {
     public interface IEntityAuthorizer<E> where E : Entity
     {

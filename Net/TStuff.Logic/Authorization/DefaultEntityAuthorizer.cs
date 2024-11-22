@@ -1,4 +1,4 @@
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 

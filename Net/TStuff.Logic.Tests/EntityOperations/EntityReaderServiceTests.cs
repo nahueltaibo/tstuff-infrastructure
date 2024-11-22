@@ -8,9 +8,9 @@ namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityReaderServiceTests
 {
-    private Mock<IEntityQuery<TestEntity>> _queryMock;
-    private Mock<IEntityFinder<TestEntity>> _finderMock;
-    private EntityReaderService<TestEntity> _service;
+    private Mock<IQueryRepository<TestEntity>> _queryMock;
+    private Mock<IGetRepository<TestEntity>> _finderMock;
+    private ReadOperation<TestEntity> _service;
     private IQueryable<TestEntity> _testData;
 
     [SetUp]
@@ -23,12 +23,12 @@ public class EntityReaderServiceTests
             new() { Id = "3", Name = "Test 3" }
         }.AsQueryable();
 
-        _queryMock = new Mock<IEntityQuery<TestEntity>>();
-        _finderMock = new Mock<IEntityFinder<TestEntity>>();
+        _queryMock = new Mock<IQueryRepository<TestEntity>>();
+        _finderMock = new Mock<IGetRepository<TestEntity>>();
         
         _queryMock.Setup(r => r.GetAll()).Returns(_testData);
 
-        _service = new EntityReaderService<TestEntity>(_queryMock.Object, _finderMock.Object);
+        _service = new ReadOperation<TestEntity>(_queryMock.Object, _finderMock.Object);
     }
 
     [Test]

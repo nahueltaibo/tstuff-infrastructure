@@ -9,7 +9,7 @@ namespace TStuff.Data.Mongo.Tests
     public class MongoEntityRemoverTests : MongoDbIntegrationTests
     {
         private IMongoDatabase _database;
-        private IEntityRemover<TestEntity> _remover;
+        private IDeleteRepository<TestEntity> _remover;
         private IMongoCollection<TestEntity> _collection;
 
         [SetUp]
@@ -17,7 +17,7 @@ namespace TStuff.Data.Mongo.Tests
         {
             var client = new MongoClient(ConnectionString);
             _database = client.GetDatabase(DatabaseName);
-            _remover = new MongoEntityRemover<TestEntity>(_database);
+            _remover = new MongoDeleteRepository<TestEntity>(_database);
             _collection = _database.GetCollection<TestEntity>("test-entities");
         }
 

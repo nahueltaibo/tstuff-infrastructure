@@ -42,11 +42,11 @@ namespace TStuff.Data.Mongo
             ConventionRegistry.Register("IdConventions", pack, t => true);
 
             // Register individual operation implementations
-            services.AddScoped(typeof(IEntityQuery<>), typeof(MongoEntityQuery<>));
-            services.AddScoped(typeof(IEntityFinder<>), typeof(MongoEntityFinder<>));
-            services.AddScoped(typeof(IEntityInserter<>), typeof(MongoEntityInserter<>));
-            services.AddScoped(typeof(IEntityModifier<>), typeof(MongoEntityModifier<>));
-            services.AddScoped(typeof(IEntityRemover<>), typeof(MongoEntityRemover<>));
+            services.AddScoped(typeof(IQueryRepository<>), typeof(MongoQueryRepository<>));
+            services.AddScoped(typeof(IGetRepository<>), typeof(MongoGetRepository<>));
+            services.AddScoped(typeof(ICreateRepository<>), typeof(MongoCreateRepository<>));
+            services.AddScoped(typeof(IUpdateRepository<>), typeof(MongoUpdateRepository<>));
+            services.AddScoped(typeof(IDeleteRepository<>), typeof(MongoDeleteRepository<>));
 
             return services;
         }

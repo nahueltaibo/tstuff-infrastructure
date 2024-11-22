@@ -10,7 +10,7 @@ namespace TStuff.Data.Mongo.Tests
     public class MongoEntityModifierTests : MongoDbIntegrationTests
     {
         private IMongoDatabase _database;
-        private IEntityModifier<TestEntity> _modifier;
+        private IUpdateRepository<TestEntity> _modifier;
         private IMongoCollection<TestEntity> _collection;
         private static readonly TimeSpan AllowedTimeDifference = TimeSpan.FromMilliseconds(1);
 
@@ -19,7 +19,7 @@ namespace TStuff.Data.Mongo.Tests
         {
             var client = new MongoClient(ConnectionString);
             _database = client.GetDatabase(DatabaseName);
-            _modifier = new MongoEntityModifier<TestEntity>(_database);
+            _modifier = new MongoUpdateRepository<TestEntity>(_database);
             _collection = _database.GetCollection<TestEntity>("test-entities");
         }
 

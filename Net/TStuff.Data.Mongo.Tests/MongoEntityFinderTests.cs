@@ -9,7 +9,7 @@ namespace TStuff.Data.Mongo.Tests
     public class MongoEntityFinderTests : MongoDbIntegrationTests
     {
         private IMongoDatabase _database;
-        private IEntityFinder<TestEntity> _finder;
+        private IGetRepository<TestEntity> _finder;
 
         [SetUp]
         public void Setup()
@@ -21,7 +21,7 @@ namespace TStuff.Data.Mongo.Tests
             _database = client.GetDatabase(DatabaseName);
 
             // Create an instance of your finder using the database reference
-            _finder = new MongoEntityFinder<TestEntity>(_database);
+            _finder = new MongoGetRepository<TestEntity>(_database);
         }
 
         [TearDown]

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using TStuff.Logic.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Logic.EntityOperations;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.Services.Authorization;
 using TStuff.Model.Data;
 
@@ -11,11 +12,11 @@ namespace TStuff.Logic
         public static IServiceCollection AddTStuffLogic(this IServiceCollection services)
         {
             // Register base services
-            services.AddScoped(typeof(IEntityReader<>), typeof(EntityReaderService<>));
-            services.AddScoped(typeof(IEntityCreator<>), typeof(EntityCreatorService<>));
-            services.AddScoped(typeof(IEntityUpdater<>), typeof(EntityUpdaterService<>));
-            services.AddScoped(typeof(IEntityDeleter<>), typeof(EntityDeleterService<>));
-            services.AddScoped(typeof(IEntityQuerier<>), typeof(EntityQuerierService<>));
+            services.AddScoped(typeof(IReadOperation<>), typeof(ReadOperation<>));
+            services.AddScoped(typeof(ICreateOperation<>), typeof(CreateOperation<>));
+            services.AddScoped(typeof(IUpdateOperation<>), typeof(UpdateOperation<>));
+            services.AddScoped(typeof(IDeleteOperation<>), typeof(DeleteOperation<>));
+            services.AddScoped(typeof(IQueryOperation<>), typeof(QueryOperation<>));
 
             return services;
         }
@@ -31,10 +32,10 @@ namespace TStuff.Logic
             {
                 // Decorate only specified types
                 var entityType = typeof(AuthorizationDecorator<>).MakeGenericType(type);
-                services.Decorate(typeof(IEntityReader<>).MakeGenericType(type), entityType);
-                services.Decorate(typeof(IEntityCreator<>).MakeGenericType(type), entityType);
-                services.Decorate(typeof(IEntityUpdater<>).MakeGenericType(type), entityType);
-                services.Decorate(typeof(IEntityDeleter<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IReadOperation<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(ICreateOperation<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IUpdateOperation<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IDeleteOperation<>).MakeGenericType(type), entityType);
             }
 
             return services;
@@ -49,9 +50,9 @@ namespace TStuff.Logic
 
         public static IServiceCollection AddTStuffEntityValidator<TEntity, TValidator>(this IServiceCollection services)
             where TEntity : Entity
-            where TValidator : class, IEntityValidator<TEntity>
+            where TValidator : class, IValidateOperation<TEntity>
         {
-            services.AddScoped<IEntityValidator<TEntity>, TValidator>();
+            services.AddScoped<IValidateOperation<TEntity>, TValidator>();
             return services;
         }
     }

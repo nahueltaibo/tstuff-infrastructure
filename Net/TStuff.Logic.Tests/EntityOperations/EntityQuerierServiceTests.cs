@@ -9,8 +9,8 @@ namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityQuerierServiceTests
 {
-    private Mock<IEntityQuery<TestEntity>> _queryMock;
-    private EntityQuerierService<TestEntity> _service;
+    private Mock<IQueryRepository<TestEntity>> _queryMock;
+    private QueryOperation<TestEntity> _service;
     private IQueryable<TestEntity> _testData;
 
     [SetUp]
@@ -23,10 +23,10 @@ public class EntityQuerierServiceTests
             new() { Id = "3", Name = "Test 3" }
         }.AsQueryable();
 
-        _queryMock = new Mock<IEntityQuery<TestEntity>>();
+        _queryMock = new Mock<IQueryRepository<TestEntity>>();
         _queryMock.Setup(r => r.GetAll()).Returns(_testData);
 
-        _service = new EntityQuerierService<TestEntity>(_queryMock.Object);
+        _service = new QueryOperation<TestEntity>(_queryMock.Object);
     }
 
     [Test]

@@ -5,10 +5,10 @@ using TStuff.Model.Data;
 
 namespace TStuff.Data.Mongo.Repositories
 {
-    public class MongoEntityInserter<E> : BaseMongoRepository<E>, IEntityInserter<E>
+    public class MongoCreateRepository<E> : BaseMongoRepository<E>, ICreateRepository<E>
         where E : Entity
     {
-        public MongoEntityInserter(IMongoDatabase database) : base(database)
+        public MongoCreateRepository(IMongoDatabase database) : base(database)
         {
         }
 

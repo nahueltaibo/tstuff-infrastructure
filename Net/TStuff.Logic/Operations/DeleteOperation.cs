@@ -1,19 +1,19 @@
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class EntityDeleterService<TEntity> : IEntityDeleter<TEntity> 
+    public class DeleteOperation<TEntity> : IDeleteOperation<TEntity> 
         where TEntity : Entity
     {
-        private readonly IEntityRemover<TEntity> _remover;
-        private readonly IEntityFinder<TEntity> _finder;
+        private readonly IDeleteRepository<TEntity> _remover;
+        private readonly IGetRepository<TEntity> _finder;
 
-        public EntityDeleterService(
-            IEntityRemover<TEntity> remover,
-            IEntityFinder<TEntity> finder)
+        public DeleteOperation(
+            IDeleteRepository<TEntity> remover,
+            IGetRepository<TEntity> finder)
         {
             _remover = remover;
             _finder = finder;

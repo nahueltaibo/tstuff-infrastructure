@@ -9,7 +9,7 @@ namespace TStuff.Data.Mongo.Tests
     public class MongoEntityQueryTests : MongoDbIntegrationTests
     {
         private IMongoDatabase _database;
-        private IEntityQuery<TestEntity> _query;
+        private IQueryRepository<TestEntity> _query;
         private IMongoCollection<TestEntity> _collection;
 
         [SetUp]
@@ -17,7 +17,7 @@ namespace TStuff.Data.Mongo.Tests
         {
             var client = new MongoClient(ConnectionString);
             _database = client.GetDatabase(DatabaseName);
-            _query = new MongoEntityQuery<TestEntity>(_database);
+            _query = new MongoQueryRepository<TestEntity>(_database);
             _collection = _database.GetCollection<TestEntity>("test-entities");
         }
 

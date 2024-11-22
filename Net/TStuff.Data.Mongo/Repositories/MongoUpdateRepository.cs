@@ -7,10 +7,10 @@ using TStuff.Model.Exceptions;
 
 namespace TStuff.Data.Mongo.Repositories
 {
-    public class MongoEntityModifier<E> : BaseMongoRepository<E>, IEntityModifier<E>
+    public class MongoUpdateRepository<E> : BaseMongoRepository<E>, IUpdateRepository<E>
         where E : Entity
     {
-        public MongoEntityModifier(IMongoDatabase database) : base(database)
+        public MongoUpdateRepository(IMongoDatabase database) : base(database)
         {
         }
 

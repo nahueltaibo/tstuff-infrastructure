@@ -9,14 +9,14 @@ namespace TStuff.Data.Mongo.Tests
     public class MongoEntityInserterTests : MongoDbIntegrationTests
     {
         private IMongoDatabase _database;
-        private IEntityInserter<TestEntity> _inserter;
+        private ICreateRepository<TestEntity> _inserter;
 
         [SetUp]
         public void Setup()
         {
             var client = new MongoClient(ConnectionString);
             _database = client.GetDatabase(DatabaseName);
-            _inserter = new MongoEntityInserter<TestEntity>(_database);
+            _inserter = new MongoCreateRepository<TestEntity>(_database);
         }
 
         [TearDown]

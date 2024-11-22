@@ -1,21 +1,21 @@
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class EntityUpdaterService<TEntity> : IEntityUpdater<TEntity>
+    public class UpdateOperation<TEntity> : IUpdateOperation<TEntity>
         where TEntity : Entity
     {
-        private readonly IEntityModifier<TEntity> _modifier;
-        private readonly IEntityFinder<TEntity> _finder;
-        private readonly IEntityValidator<TEntity>? _validator;
+        private readonly IUpdateRepository<TEntity> _modifier;
+        private readonly IGetRepository<TEntity> _finder;
+        private readonly IValidateOperation<TEntity>? _validator;
 
-        public EntityUpdaterService(
-            IEntityModifier<TEntity> modifier,
-            IEntityFinder<TEntity> finder,
-            IEntityValidator<TEntity>? validator = null)
+        public UpdateOperation(
+            IUpdateRepository<TEntity> modifier,
+            IGetRepository<TEntity> finder,
+            IValidateOperation<TEntity>? validator = null)
         {
             _modifier = modifier;
             _finder = finder;

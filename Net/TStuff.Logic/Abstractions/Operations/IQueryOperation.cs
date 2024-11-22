@@ -1,10 +1,10 @@
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions.Operations
 {
-    public interface IEntityQuerier<TEntity> where TEntity : Entity
+    public interface IQueryOperation<TEntity> where TEntity : Entity
     {
         Task<QueryResponse<TEntity>> QueryAsync(QueryParameters? parameters = null);
     }
-} 
+}

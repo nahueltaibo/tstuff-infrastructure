@@ -1,18 +1,18 @@
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class EntityReaderService<TEntity> : IEntityReader<TEntity> 
+    public class ReadOperation<TEntity> : IReadOperation<TEntity> 
         where TEntity : Entity
     {
-        private readonly IEntityQuery<TEntity> _query;
-        private readonly IEntityFinder<TEntity> _finder;
+        private readonly IQueryRepository<TEntity> _query;
+        private readonly IGetRepository<TEntity> _finder;
 
-        public EntityReaderService(
-            IEntityQuery<TEntity> query,
-            IEntityFinder<TEntity> finder)
+        public ReadOperation(
+            IQueryRepository<TEntity> query,
+            IGetRepository<TEntity> finder)
         {
             _query = query;
             _finder = finder;

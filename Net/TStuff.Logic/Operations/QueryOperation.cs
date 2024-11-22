@@ -1,19 +1,19 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Logic.Extensions;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class EntityQuerierService<TEntity> : IEntityQuerier<TEntity> where TEntity : Entity
+    public class QueryOperation<TEntity> : IQueryOperation<TEntity> where TEntity : Entity
     {
-        private readonly IEntityQuery<TEntity> _query;
+        private readonly IQueryRepository<TEntity> _query;
 
-        public EntityQuerierService(
-            IEntityQuery<TEntity> query)
+        public QueryOperation(
+            IQueryRepository<TEntity> query)
         {
             _query = query;
         }

@@ -5,10 +5,10 @@ using TStuff.Model.Data;
 
 namespace TStuff.Data.Mongo.Repositories
 {
-    public class MongoEntityRemover<E> : BaseMongoRepository<E>, IEntityRemover<E> 
+    public class MongoDeleteRepository<E> : BaseMongoRepository<E>, IDeleteRepository<E> 
         where E : Entity
     {
-        public MongoEntityRemover(IMongoDatabase database) : base(database)
+        public MongoDeleteRepository(IMongoDatabase database) : base(database)
         {
         }
 

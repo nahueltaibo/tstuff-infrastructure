@@ -1,7 +1,7 @@
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Logic.EntityOperations;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.Tests.Model;
 using TStuff.Model.Exceptions;
 
@@ -9,10 +9,10 @@ namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityUpdaterServiceTests
 {
-    private Mock<IEntityModifier<TestEntity>> _modifierMock;
-    private Mock<IEntityFinder<TestEntity>> _finderMock;
-    private Mock<IEntityValidator<TestEntity>> _validatorMock;
-    private EntityUpdaterService<TestEntity> _service;
+    private Mock<IUpdateRepository<TestEntity>> _modifierMock;
+    private Mock<IGetRepository<TestEntity>> _finderMock;
+    private Mock<IValidateOperation<TestEntity>> _validatorMock;
+    private UpdateOperation<TestEntity> _service;
     private TestEntity _testEntity;
     private List<TestEntity> _testEntities;
 
@@ -27,9 +27,9 @@ public class EntityUpdaterServiceTests
             new() { Id = "3", Name = "Test 3" }
         };
 
-        _modifierMock = new Mock<IEntityModifier<TestEntity>>();
-        _finderMock = new Mock<IEntityFinder<TestEntity>>();
-        _validatorMock = new Mock<IEntityValidator<TestEntity>>();
+        _modifierMock = new Mock<IUpdateRepository<TestEntity>>();
+        _finderMock = new Mock<IGetRepository<TestEntity>>();
+        _validatorMock = new Mock<IValidateOperation<TestEntity>>();
 
         _finderMock.Setup(f => f.GetByIdAsync(_testEntity.Id))
             .ReturnsAsync(_testEntity);
@@ -46,7 +46,7 @@ public class EntityUpdaterServiceTests
                 .ReturnsAsync(entity);
         }
 
-        _service = new EntityUpdaterService<TestEntity>(_modifierMock.Object, _finderMock.Object, _validatorMock.Object);
+        _service = new UpdateOperation<TestEntity>(_modifierMock.Object, _finderMock.Object, _validatorMock.Object);
     }
 
     [Test]

@@ -1,7 +1,7 @@
 ﻿using TStuff.Model;
 using TStuff.Model.Queries;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions.Services
 {
     public interface IUserService
     {

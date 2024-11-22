@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.WebApi.Controllers;
 using TStuff.WebApi.Tests.Model;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using TStuff.Logic.Abstractions.Operations;
 
 [assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")]
 namespace TStuff.WebApi.Tests.Controllers
@@ -14,23 +14,23 @@ namespace TStuff.WebApi.Tests.Controllers
     [TestFixture]
     public class CrudControllerTests
     {
-        private Mock<IEntityReader<TestEntity>> _mockReader = null!;
-        private Mock<IEntityCreator<TestEntity>> _mockCreator = null!;
-        private Mock<IEntityUpdater<TestEntity>> _mockUpdater = null!;
-        private Mock<IEntityDeleter<TestEntity>> _mockDeleter = null!;
-        private Mock<IEntityValidator<TestEntity>> _mockValidator = null!;
-        private Mock<IEntityQuerier<TestEntity>> _mockQuerier = null!;
+        private Mock<IReadOperation<TestEntity>> _mockReader = null!;
+        private Mock<ICreateOperation<TestEntity>> _mockCreator = null!;
+        private Mock<IUpdateOperation<TestEntity>> _mockUpdater = null!;
+        private Mock<IDeleteOperation<TestEntity>> _mockDeleter = null!;
+        private Mock<IValidateOperation<TestEntity>> _mockValidator = null!;
+        private Mock<IQueryOperation<TestEntity>> _mockQuerier = null!;
         private TestCrudController _controller = null!;
 
         [SetUp]
         public void Setup()
         {
-            _mockReader = new Mock<IEntityReader<TestEntity>>();
-            _mockCreator = new Mock<IEntityCreator<TestEntity>>();
-            _mockUpdater = new Mock<IEntityUpdater<TestEntity>>();
-            _mockDeleter = new Mock<IEntityDeleter<TestEntity>>();
-            _mockValidator = new Mock<IEntityValidator<TestEntity>>();
-            _mockQuerier = new Mock<IEntityQuerier<TestEntity>>();
+            _mockReader = new Mock<IReadOperation<TestEntity>>();
+            _mockCreator = new Mock<ICreateOperation<TestEntity>>();
+            _mockUpdater = new Mock<IUpdateOperation<TestEntity>>();
+            _mockDeleter = new Mock<IDeleteOperation<TestEntity>>();
+            _mockValidator = new Mock<IValidateOperation<TestEntity>>();
+            _mockQuerier = new Mock<IQueryOperation<TestEntity>>();
 
             _controller = new TestCrudController(
                 _mockReader.Object,
@@ -140,12 +140,12 @@ namespace TStuff.WebApi.Tests.Controllers
         private class TestCrudController : CrudController<TestEntity>
         {
             public TestCrudController(
-                IEntityReader<TestEntity> reader,
-                IEntityCreator<TestEntity> creator,
-                IEntityUpdater<TestEntity> updater,
-                IEntityDeleter<TestEntity> deleter,
-                IEntityValidator<TestEntity> validator,
-                IEntityQuerier<TestEntity> querier)
+                IReadOperation<TestEntity> reader,
+                ICreateOperation<TestEntity> creator,
+                IUpdateOperation<TestEntity> updater,
+                IDeleteOperation<TestEntity> deleter,
+                IValidateOperation<TestEntity> validator,
+                IQueryOperation<TestEntity> querier)
                 : base(reader, creator, updater, deleter, validator, querier)
             {
             }

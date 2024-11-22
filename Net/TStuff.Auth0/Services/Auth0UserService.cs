@@ -3,11 +3,11 @@ using Auth0.AuthenticationApi.Models;
 using Auth0.ManagementApi;
 using Auth0.ManagementApi.Models;
 using Microsoft.Extensions.Options;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Queries;
 using TStuff.Auth0.Configuration;
 using Auth0User = Auth0.ManagementApi.Models.User;
 using User = TStuff.Model.User;
+using TStuff.Logic.Abstractions.Services;
 
 namespace TStuff.Auth0.Services
 {

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
@@ -10,11 +10,11 @@ namespace TStuff.WebApi.Controllers
     [Route("[controller]")]
     public abstract class ReadOnlyController<E> : ControllerBase where E : Entity
     {
-        protected readonly IEntityReader<E> reader;
-        protected readonly IEntityQuerier<E> querier;
+        protected readonly IReadOperation<E> reader;
+        protected readonly IQueryOperation<E> querier;
         protected ReadOnlyController(
-            IEntityReader<E> reader,
-            IEntityQuerier<E> querier)
+            IReadOperation<E> reader,
+            IQueryOperation<E> querier)
         {
             this.reader = reader;
             this.querier = querier;

@@ -1,17 +1,17 @@
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class EntityCreatorService<TEntity> : IEntityCreator<TEntity>
+    public class CreateOperation<TEntity> : ICreateOperation<TEntity>
         where TEntity : Entity
     {
-        private readonly IEntityInserter<TEntity> _inserter;
-        private readonly IEntityValidator<TEntity>? _validator;
+        private readonly ICreateRepository<TEntity> _inserter;
+        private readonly IValidateOperation<TEntity>? _validator;
 
-        public EntityCreatorService(IEntityInserter<TEntity> inserter, IEntityValidator<TEntity>? validator = null)
+        public CreateOperation(ICreateRepository<TEntity> inserter, IValidateOperation<TEntity>? validator = null)
         {
             _inserter = inserter;
             _validator = validator;

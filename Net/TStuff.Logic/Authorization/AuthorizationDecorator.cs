@@ -1,3 +1,5 @@
+using TStuff.Logic.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
@@ -5,27 +7,27 @@ using TStuff.Model.Queries;
 namespace TStuff.Logic.Services.Authorization
 {
     public class AuthorizationDecorator<E> :
-        IEntityReader<E>,
-        IEntityCreator<E>,
-        IEntityUpdater<E>,
-        IEntityDeleter<E>,
-        IEntityQuerier<E>
+        IReadOperation<E>,
+        ICreateOperation<E>,
+        IUpdateOperation<E>,
+        IDeleteOperation<E>,
+        IQueryOperation<E>
         where E : Entity
     {
-        private readonly IEntityReader<E> reader;
-        private readonly IEntityQuerier<E> querier;
-        private readonly IEntityCreator<E> creator;
-        private readonly IEntityUpdater<E> updater;
-        private readonly IEntityDeleter<E> deleter;
+        private readonly IReadOperation<E> reader;
+        private readonly IQueryOperation<E> querier;
+        private readonly ICreateOperation<E> creator;
+        private readonly IUpdateOperation<E> updater;
+        private readonly IDeleteOperation<E> deleter;
         private readonly IEntityAuthorizer<E> authorizer;
         private readonly IUserIdProvider userIdProvider;
 
         public AuthorizationDecorator(
-            IEntityReader<E> reader,
-            IEntityQuerier<E> querier,
-            IEntityCreator<E> creator,
-            IEntityUpdater<E> updater,
-            IEntityDeleter<E> deleter,
+            IReadOperation<E> reader,
+            IQueryOperation<E> querier,
+            ICreateOperation<E> creator,
+            IUpdateOperation<E> updater,
+            IDeleteOperation<E> deleter,
             IEntityAuthorizer<E> authorizer,
             IUserIdProvider userIdProvider)
         {

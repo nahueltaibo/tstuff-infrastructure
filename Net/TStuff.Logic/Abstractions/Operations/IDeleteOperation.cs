@@ -1,10 +1,10 @@
 using TStuff.Model.Data;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions.Operations
 {
-    public interface IEntityDeleter<TEntity> where TEntity : class
+    public interface IDeleteOperation<TEntity> where TEntity : class
     {
         Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task DeleteRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
     }
-} 
+}

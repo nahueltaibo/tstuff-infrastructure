@@ -1,10 +1,10 @@
 using TStuff.Model.Data;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions.Operations
 {
-    public interface IEntityValidator<E> where E : Entity
+    public interface IValidateOperation<E> where E : Entity
     {
         Task ValidateAsync(E entity);
         Task ValidateRangeAsync(IEnumerable<E> entities);
     }
-} 
+}

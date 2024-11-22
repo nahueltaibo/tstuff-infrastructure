@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.WebApi.Abstractions;
@@ -10,18 +10,18 @@ namespace TStuff.WebApi.Controllers
     [Route("[controller]")]
     public abstract class CrudController<E> : ReadOnlyController<E>, ICrudController<E> where E : Entity
     {
-        private readonly IEntityCreator<E> creator;
-        private readonly IEntityUpdater<E> updater;
-        private readonly IEntityDeleter<E> deleter;
-        private readonly IEntityValidator<E> validator;
+        private readonly ICreateOperation<E> creator;
+        private readonly IUpdateOperation<E> updater;
+        private readonly IDeleteOperation<E> deleter;
+        private readonly IValidateOperation<E> validator;
 
         protected CrudController(
-            IEntityReader<E> reader,
-            IEntityCreator<E> creator,
-            IEntityUpdater<E> updater,
-            IEntityDeleter<E> deleter,
-            IEntityValidator<E> validator,
-            IEntityQuerier<E> querier) : base(reader, querier)
+            IReadOperation<E> reader,
+            ICreateOperation<E> creator,
+            IUpdateOperation<E> updater,
+            IDeleteOperation<E> deleter,
+            IValidateOperation<E> validator,
+            IQueryOperation<E> querier) : base(reader, querier)
         {
             this.creator = creator;
             this.updater = updater;

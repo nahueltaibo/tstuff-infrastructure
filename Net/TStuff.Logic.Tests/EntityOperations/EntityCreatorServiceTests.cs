@@ -1,18 +1,18 @@
 using Moq;
 using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.EntityOperations;
 using TStuff.Logic.Tests.Model;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Data;
+using TStuff.Logic.Abstractions.Operations;
 
 namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityCreatorServiceTests
 {
-    private Mock<IEntityInserter<TestEntity>> _inserterMock;
-    private Mock<IEntityValidator<TestEntity>> _validatorMock;
-    private EntityCreatorService<TestEntity> _service;
+    private Mock<ICreateRepository<TestEntity>> _inserterMock;
+    private Mock<IValidateOperation<TestEntity>> _validatorMock;
+    private CreateOperation<TestEntity> _service;
     private TestEntity _testEntity;
     private List<TestEntity> _testEntities;
 
@@ -27,15 +27,15 @@ public class EntityCreatorServiceTests
             new TestEntity { Id = "3", Name = "Test 3" }
         };
 
-        _inserterMock = new Mock<IEntityInserter<TestEntity>>();
-        _validatorMock = new Mock<IEntityValidator<TestEntity>>();
+        _inserterMock = new Mock<ICreateRepository<TestEntity>>();
+        _validatorMock = new Mock<IValidateOperation<TestEntity>>();
 
         _validatorMock.Setup(v => v.ValidateAsync(It.IsAny<TestEntity>()))
             .Returns(Task.CompletedTask);
         _validatorMock.Setup(v => v.ValidateRangeAsync(It.IsAny<IEnumerable<TestEntity>>()))
             .Returns(Task.CompletedTask);
 
-        _service = new EntityCreatorService<TestEntity>(_inserterMock.Object, _validatorMock.Object);
+        _service = new CreateOperation<TestEntity>(_inserterMock.Object, _validatorMock.Object);
     }
 
     [Test]

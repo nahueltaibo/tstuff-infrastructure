@@ -8,9 +8,9 @@ namespace TStuff.Logic.Tests.EntityOperations;
 
 public class EntityDeleterServiceTests
 {
-    private Mock<IEntityRemover<TestEntity>> _removerMock;
-    private Mock<IEntityFinder<TestEntity>> _finderMock;
-    private EntityDeleterService<TestEntity> _service;
+    private Mock<IDeleteRepository<TestEntity>> _removerMock;
+    private Mock<IGetRepository<TestEntity>> _finderMock;
+    private DeleteOperation<TestEntity> _service;
     private TestEntity _testEntity;
 
     [SetUp]
@@ -18,14 +18,14 @@ public class EntityDeleterServiceTests
     {
         _testEntity = new TestEntity { Id = "1", Name = "Test 1" };
 
-        _removerMock = new Mock<IEntityRemover<TestEntity>>();
-        _finderMock = new Mock<IEntityFinder<TestEntity>>();
+        _removerMock = new Mock<IDeleteRepository<TestEntity>>();
+        _finderMock = new Mock<IGetRepository<TestEntity>>();
 
         // Setup finder to return entity when GetByIdAsync is called
         _finderMock.Setup(f => f.GetByIdAsync(_testEntity.Id))
             .ReturnsAsync(_testEntity);
 
-        _service = new EntityDeleterService<TestEntity>(_removerMock.Object, _finderMock.Object);
+        _service = new DeleteOperation<TestEntity>(_removerMock.Object, _finderMock.Object);
     }
 
     [Test]

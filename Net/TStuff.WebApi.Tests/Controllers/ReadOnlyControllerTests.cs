@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
@@ -12,15 +12,15 @@ namespace TStuff.WebApi.Tests.Controllers
     [TestFixture]
     public class ReadOnlyControllerTests
     {
-        private Mock<IEntityReader<TestEntity>> _mockReader = null!;
-        private Mock<IEntityQuerier<TestEntity>> _mockQuerier = null!;
+        private Mock<IReadOperation<TestEntity>> _mockReader = null!;
+        private Mock<IQueryOperation<TestEntity>> _mockQuerier = null!;
         private TestReadOnlyController _controller = null!;
 
         [SetUp]
         public void Setup()
         {
-            _mockReader = new Mock<IEntityReader<TestEntity>>();
-            _mockQuerier = new Mock<IEntityQuerier<TestEntity>>();
+            _mockReader = new Mock<IReadOperation<TestEntity>>();
+            _mockQuerier = new Mock<IQueryOperation<TestEntity>>();
             _controller = new TestReadOnlyController(_mockReader.Object, _mockQuerier.Object);
         }
 
@@ -164,7 +164,7 @@ namespace TStuff.WebApi.Tests.Controllers
 
         private class TestReadOnlyController : ReadOnlyController<TestEntity>
         {
-            public TestReadOnlyController(IEntityReader<TestEntity> reader, IEntityQuerier<TestEntity> querier)
+            public TestReadOnlyController(IReadOperation<TestEntity> reader, IQueryOperation<TestEntity> querier)
                 : base(reader, querier)
             {
             }

@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Abstractions.Operations;
 using TStuff.Model.Data;
 using ValidationException = TStuff.Model.Exceptions.ValidationException;
 
 namespace TStuff.Logic.Services.Validation
 {
-    public class EntityValidator<E> : IEntityValidator<E> where E : Entity
+    public class ValideOperation<E> : IValidateOperation<E> where E : Entity
     {
         public virtual async Task ValidateAsync(E entity)
         {
@@ -55,4 +55,4 @@ namespace TStuff.Logic.Services.Validation
             }
         }
     }
-} 
+}

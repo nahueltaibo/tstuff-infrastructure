@@ -1,10 +1,10 @@
 using TStuff.Model.Data;
 
-namespace TStuff.Logic.Services.Abstractions
+namespace TStuff.Logic.Abstractions.Operations
 {
-    public interface IEntityReader<TEntity> where TEntity : Entity
+    public interface IReadOperation<TEntity> where TEntity : Entity
     {
         IQueryable<TEntity> GetAll();
         Task<TEntity?> GetByIdAsync(string id);
     }
-} 
+}
