@@ -1,15 +1,14 @@
 using TStuff.Model.Data;
+using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services.Abstractions
 {
     public interface IEntityAuthorizer<E> where E : Entity
     {
+        Task EnsureCanCreateAsync(string userId, E entity);
         Task EnsureCanReadAsync(string userId, E entity);
         Task EnsureCanUpdateAsync(string userId, E entity);
         Task EnsureCanDeleteAsync(string userId, E entity);
-        Task EnsureCanCreateAsync(string userId, E entity);
-
-        // For filtering collections
-        IQueryable<E> RestrictToUserAccess(string userId, IQueryable<E> query);
+        QueryParameters RestrictToUserAccess(string userId, QueryParameters parameters);
     }
 }

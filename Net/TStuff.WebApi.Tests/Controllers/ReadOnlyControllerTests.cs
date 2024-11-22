@@ -97,7 +97,7 @@ namespace TStuff.WebApi.Tests.Controllers
         public async Task GetAllAsync_ValidRequest_ReturnsOkResult()
         {
             // Arrange
-            var queryParameters = new RequestParameters();
+            var queryParameters = new QueryParameters();
             var queryResponse = new QueryResponse<TestEntity>
             {
                 Data = new List<TestEntity> { new() { Id = "1" }, new() { Id = "2" } },
@@ -148,7 +148,7 @@ namespace TStuff.WebApi.Tests.Controllers
         public async Task GetAllAsync_BadRequest_ReturnsBadRequestWithMessage()
         {
             // Arrange
-            var queryParameters = new RequestParameters();
+            var queryParameters = new QueryParameters();
             var errorMessage = "Invalid query parameters";
             _mockQuerier.Setup(q => q.QueryAsync(queryParameters))
                 .ThrowsAsync(new BadRequestException(errorMessage));

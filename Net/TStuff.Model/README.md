@@ -17,7 +17,7 @@ Core library containing domain models and shared types used across the TStuff in
 
 ### Queries
 
-- `RequestParameters`: Contains common query parameters (pagination, sorting, filtering)
+- `QueryParameters`: Contains common query parameters (pagination, sorting, filtering)
 - `QueryResponse<T>`: Wrapper for paginated query results
 - `ResponseMetadata`: Contains pagination metadata
 

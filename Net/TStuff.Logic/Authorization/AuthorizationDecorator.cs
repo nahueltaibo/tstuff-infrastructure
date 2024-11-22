@@ -8,7 +8,8 @@ namespace TStuff.Logic.Services.Authorization
         IEntityReader<E>,
         IEntityCreator<E>,
         IEntityUpdater<E>,
-        IEntityDeleter<E>
+        IEntityDeleter<E>,
+        IEntityQuerier<E>
         where E : Entity
     {
         private readonly IEntityReader<E> reader;
@@ -70,17 +71,12 @@ namespace TStuff.Logic.Services.Authorization
         public IQueryable<E> GetAll()
         {
             var userId = userIdProvider.GetCurrentUserIdAsync().GetAwaiter().GetResult();
-            var query = reader.GetAll();
-            return authorizer.RestrictToUserAccess(userId, query);
+            return reader.GetAll();
         }
 
-        public async Task<QueryResponse<E>> GetAllAsync(QueryParameters? queryParameters = null)
+        public async Task<QueryResponse<E>> GetAllAsync(QueryParameters? parameters = null)
         {
-            var userId = await userIdProvider.GetCurrentUserIdAsync();
-            var query = reader.GetAll();
-            query = authorizer.RestrictToUserAccess(userId, query);
-
-            return await querier.QueryAsync(queryParameters);
+            return await QueryAsync(parameters);
         }
 
         public async Task<E?> GetByIdAsync(string id)
@@ -92,6 +88,15 @@ namespace TStuff.Logic.Services.Authorization
             await authorizer.EnsureCanReadAsync(userId, entity);
 
             return entity;
+        }
+
+        public async Task<QueryResponse<E>> QueryAsync(QueryParameters? parameters = null)
+        {
+            var userId = await userIdProvider.GetCurrentUserIdAsync();
+            
+            var restrictedParameters = authorizer.RestrictToUserAccess(userId, parameters ?? new QueryParameters());
+
+            return await querier.QueryAsync(restrictedParameters);
         }
 
         public async Task<E> UpdateAsync(E entity, CancellationToken cancellationToken = default)

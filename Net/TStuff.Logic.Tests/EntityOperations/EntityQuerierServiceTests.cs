@@ -40,8 +40,8 @@ public class EntityQuerierServiceTests
         {
             Assert.That(result.Data, Is.EqualTo(_testData.ToList()));
             Assert.That(result.Metadata.TotalItems, Is.EqualTo(3));
-            Assert.That(result.Metadata.Page, Is.EqualTo(RequestParameters.DefaultPage));
-            Assert.That(result.Metadata.PageSize, Is.EqualTo(RequestParameters.DefaultPageSize));
+            Assert.That(result.Metadata.Page, Is.EqualTo(QueryParameters.DefaultPage));
+            Assert.That(result.Metadata.PageSize, Is.EqualTo(QueryParameters.DefaultPageSize));
             Assert.That(result.Metadata.TotalPages, Is.EqualTo(1));
         });
 
@@ -52,7 +52,7 @@ public class EntityQuerierServiceTests
     public async Task QueryAsync_WithCustomPageSize_ReturnsPaginatedResults()
     {
         // Arrange
-        var parameters = new RequestParameters { PageSize = 2, Page = 1 };
+        var parameters = new QueryParameters { PageSize = 2, Page = 1 };
 
         // Act
         var result = await _service.QueryAsync(parameters);
@@ -72,7 +72,7 @@ public class EntityQuerierServiceTests
     public async Task QueryAsync_WithSearchTerm_ReturnsFilteredResults()
     {
         // Arrange
-        var parameters = new RequestParameters { SearchTerm = "Test 1" };
+        var parameters = new QueryParameters { SearchTerm = "Test 1" };
         var filteredData = _testData.Where(e => e.Name.Contains(parameters.SearchTerm)).AsQueryable();
         
         _queryMock.Setup(r => r.GetAll())
@@ -108,7 +108,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup filtered data
         var filteredData = _testData.Where(e => e.Name == "Test 1").AsQueryable();
@@ -143,7 +143,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup filtered data
         var filteredData = _testData.Where(e => e.Name != "Test 1").AsQueryable();
@@ -178,7 +178,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup filtered data
         var filteredData = _testData.Where(e => e.Name.Contains("Test")).AsQueryable();
@@ -213,7 +213,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup filtered data
         var filteredData = _testData.Where(e => new[] { "Test 1", "Test 2" }.Contains(e.Name)).AsQueryable();
@@ -254,7 +254,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup filtered data
         var filteredData = _testData.Where(e => e.Name.Contains("Test") && e.Id == "1").AsQueryable();
@@ -304,7 +304,7 @@ public class EntityQuerierServiceTests
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
         
-        var parameters = new RequestParameters 
+        var parameters = new QueryParameters 
         { 
             Filter = filterJson,
             Sort = sortJson
@@ -347,7 +347,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup to return original unfiltered data
         var unfilteredData = new List<TestEntity>
@@ -390,7 +390,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Filter = filterJson };
+        var parameters = new QueryParameters { Filter = filterJson };
 
         // Setup to return original unfiltered data
         var unfilteredData = new List<TestEntity>
@@ -428,7 +428,7 @@ public class EntityQuerierServiceTests
         { 
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
         });
-        var parameters = new RequestParameters { Sort = sortJson };
+        var parameters = new QueryParameters { Sort = sortJson };
 
         var expectedData = _testData.OrderByDescending(e => e.Name);
         _queryMock.Setup(r => r.GetAll()).Returns(_testData);  // Return unordered data
@@ -450,7 +450,7 @@ public class EntityQuerierServiceTests
     public async Task QueryAsync_WithInvalidFilter_IgnoresFilter()
     {
         // Arrange
-        var parameters = new RequestParameters { Filter = "invalid json" };
+        var parameters = new QueryParameters { Filter = "invalid json" };
 
         // Act
         var result = await _service.QueryAsync(parameters);
@@ -464,7 +464,7 @@ public class EntityQuerierServiceTests
     public async Task QueryAsync_WithInvalidSort_IgnoresSort()
     {
         // Arrange
-        var parameters = new RequestParameters { Sort = "invalid json" };
+        var parameters = new QueryParameters { Sort = "invalid json" };
 
         // Act
         var result = await _service.QueryAsync(parameters);

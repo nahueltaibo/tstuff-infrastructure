@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Scrutor;
 using TStuff.Logic.EntityOperations;
 using TStuff.Logic.Services.Abstractions;
 using TStuff.Logic.Services.Authorization;
@@ -21,13 +20,22 @@ namespace TStuff.Logic
             return services;
         }
 
-        public static IServiceCollection AddTStuffAuthorization(this IServiceCollection services)
+        public static IServiceCollection AddTStuffAuthorization(
+            this IServiceCollection services,
+            params Type[] typesToAuthorize)
         {
-            // Decorate base services with authorization
-            services.Decorate(typeof(IEntityReader<>), typeof(AuthorizationDecorator<>));
-            services.Decorate(typeof(IEntityCreator<>), typeof(AuthorizationDecorator<>));
-            services.Decorate(typeof(IEntityUpdater<>), typeof(AuthorizationDecorator<>));
-            services.Decorate(typeof(IEntityDeleter<>), typeof(AuthorizationDecorator<>));
+            // Register default authorizer for all entity types
+            services.AddScoped(typeof(IEntityAuthorizer<>), typeof(DefaultEntityAuthorizer<>));
+
+            foreach (var type in typesToAuthorize)
+            {
+                // Decorate only specified types
+                var entityType = typeof(AuthorizationDecorator<>).MakeGenericType(type);
+                services.Decorate(typeof(IEntityReader<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IEntityCreator<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IEntityUpdater<>).MakeGenericType(type), entityType);
+                services.Decorate(typeof(IEntityDeleter<>).MakeGenericType(type), entityType);
+            }
 
             return services;
         }
