@@ -9,11 +9,9 @@ namespace TStuff.Logic.EntityOperations
         where TEntity : Entity
     {
         private readonly IEntityInserter<TEntity> _inserter;
-        private readonly IEntityValidator<TEntity> _validator;
+        private readonly IEntityValidator<TEntity>? _validator;
 
-        public EntityCreatorService(
-            IEntityInserter<TEntity> inserter,
-            IEntityValidator<TEntity> validator)
+        public EntityCreatorService(IEntityInserter<TEntity> inserter, IEntityValidator<TEntity>? validator = null)
         {
             _inserter = inserter;
             _validator = validator;
@@ -26,7 +24,11 @@ namespace TStuff.Logic.EntityOperations
                 throw new BadRequestException($"{typeof(TEntity).Name} cannot be null");
             }
 
-            await _validator.ValidateAsync(entity);
+            if (_validator != null)
+            {
+                await _validator.ValidateAsync(entity);
+            }
+
             await _inserter.AddAsync(entity);
 
             return entity;
@@ -40,7 +42,10 @@ namespace TStuff.Logic.EntityOperations
             }
 
             // Validate all entities first
-            await _validator.ValidateRangeAsync(entities);
+            if (_validator != null)
+            {
+                await _validator.ValidateRangeAsync(entities);
+            }
 
             // Insert all entities
             foreach (var entity in entities)

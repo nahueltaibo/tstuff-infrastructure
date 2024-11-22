@@ -10,12 +10,12 @@ namespace TStuff.Logic.EntityOperations
     {
         private readonly IEntityModifier<TEntity> _modifier;
         private readonly IEntityFinder<TEntity> _finder;
-        private readonly IEntityValidator<TEntity> _validator;
+        private readonly IEntityValidator<TEntity>? _validator;
 
         public EntityUpdaterService(
             IEntityModifier<TEntity> modifier,
             IEntityFinder<TEntity> finder,
-            IEntityValidator<TEntity> validator)
+            IEntityValidator<TEntity>? validator = null)
         {
             _modifier = modifier;
             _finder = finder;
@@ -40,7 +40,11 @@ namespace TStuff.Logic.EntityOperations
                 throw new NotFoundException(typeof(TEntity).Name, entity.Id);
             }
 
-            await _validator.ValidateAsync(entity);
+            if (_validator != null)
+            {
+                await _validator.ValidateAsync(entity);
+            }
+
             await _modifier.UpdateAsync(entity);
 
             return entity;
@@ -75,8 +79,11 @@ namespace TStuff.Logic.EntityOperations
                 }
             }
 
-            // Validate all entities
-            await _validator.ValidateRangeAsync(entitiesList);
+            // Only validate if validator is provided
+            if (_validator != null)
+            {
+                await _validator.ValidateRangeAsync(entitiesList);
+            }
 
             // Update all entities
             foreach (var entity in entitiesList)

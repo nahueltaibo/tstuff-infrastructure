@@ -62,6 +62,11 @@ namespace TStuff.Logic.Services.Authorization
             await deleter.DeleteAsync(entity, cancellationToken);
         }
 
+        public Task DeleteRangeAsync(IEnumerable<E> entities, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
         public IQueryable<E> GetAll()
         {
             var userId = userIdProvider.GetCurrentUserIdAsync().GetAwaiter().GetResult();
@@ -69,7 +74,7 @@ namespace TStuff.Logic.Services.Authorization
             return authorizer.RestrictToUserAccess(userId, query);
         }
 
-        public async Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null)
+        public async Task<QueryResponse<E>> GetAllAsync(QueryParameters? queryParameters = null)
         {
             var userId = await userIdProvider.GetCurrentUserIdAsync();
             var query = reader.GetAll();
