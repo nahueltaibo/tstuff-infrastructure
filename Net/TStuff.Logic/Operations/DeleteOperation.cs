@@ -5,7 +5,7 @@ using TStuff.Model.Exceptions;
 
 namespace TStuff.Logic.EntityOperations
 {
-    public class DeleteOperation<TEntity> : IDeleteOperation<TEntity> 
+    public class DeleteOperation<TEntity> : IDeleteOperation<TEntity>
         where TEntity : Entity
     {
         private readonly IDeleteRepository<TEntity> _remover;
@@ -78,4 +78,4 @@ namespace TStuff.Logic.EntityOperations
             }
         }
     }
-} 
+}
