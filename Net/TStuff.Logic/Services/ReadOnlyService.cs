@@ -1,6 +1,6 @@
 ﻿using TStuff.Data.Repositories.Abstractions;
-using TStuff.Logic.Extensions;
 using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Services.EntityOperations;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
@@ -8,26 +8,20 @@ namespace TStuff.Logic.Services
 {
     public class ReadOnlyService<E> : BaseReadOnlyService<E>, IReadOnlyService<E> where E : Entity
     {
-        protected readonly IReadOnlyRepository<E> repository;
+        private readonly IEntityReader<E> readerService;
+        private readonly IEntityQuerier<E> querierService;
 
-        public ReadOnlyService(IReadOnlyRepository<E> repository)
+        public ReadOnlyService(
+            IEntityReader<E> readerService,
+            IEntityQuerier<E> querierService)
         {
-            this.repository = repository;
-        }
-
-        public virtual E? GetById(string id)
-        {
-            return repository.GetById(id);
-        }
-
-        public virtual Task<E?> GetByIdAsync(string id)
-        {
-            return repository.GetByIdAsync(id);
+            this.readerService = readerService;
+            this.querierService = querierService;
         }
 
         public virtual IQueryable<E> GetAll()
         {
-            return repository.GetAll();
+            return readerService.GetAll();
         }
 
         public virtual async Task<QueryResponse<E>> GetAllAsync(QueryParameters? requestParameters = null)

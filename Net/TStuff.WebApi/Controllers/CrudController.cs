@@ -8,74 +8,59 @@ namespace TStuff.WebApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class CrudController<E> : ReadOnlyController<E>, ICrudController<E> where E : Entity
+    public abstract class CrudController<E> : ReadOnlyController<E>, ICrudController<E> where E : Entity
     {
-        protected new readonly IService<E> service;
+        private readonly IEntityCreator<E> creator;
+        private readonly IEntityUpdater<E> updater;
+        private readonly IEntityDeleter<E> deleter;
+        private readonly IEntityValidator<E> validator;
 
-        public CrudController(IService<E> service) : base(service)
+        protected CrudController(
+            IEntityReader<E> reader,
+            IEntityCreator<E> creator,
+            IEntityUpdater<E> updater,
+            IEntityDeleter<E> deleter,
+            IEntityValidator<E> validator,
+            IEntityQuerier<E> querier) : base(reader, querier)
         {
-            this.service = service;
+            this.creator = creator;
+            this.updater = updater;
+            this.deleter = deleter;
+            this.validator = validator;
         }
 
         [HttpPut("{id}")]
         public virtual async Task<ActionResult<E>> UpdateAsync(string id, E document)
         {
-            try
+            var toUpdate = await reader.GetByIdAsync(id);
+            if (toUpdate == null)
             {
-                var toUpdate = await service.GetByIdAsync(id);
-
-                if (toUpdate == null)
-                {
-                    return NotFound();
-                }
-
-                document.Id = toUpdate.Id;
-
-                await service.UpdateAsync(document);
-
-                return Ok(document);
+                throw new NotFoundException($"Entity with id {id} not found");
             }
-            catch (BadRequestException e)
-            {
-                return BadRequest(e.Message);
-            }
+
+            document.Id = toUpdate.Id;
+            await updater.UpdateAsync(document);
+            return Ok(document);
         }
 
         [HttpDelete("{id}")]
         public virtual async Task<ActionResult> DeleteAsync(string id)
         {
-            try
+            var toDelete = await reader.GetByIdAsync(id);
+            if (toDelete == null)
             {
-                var toDelete = await service.GetByIdAsync(id);
-
-                if (toDelete == null)
-                {
-                    return NotFound();
-                }
-
-                await service.DeleteAsync(toDelete);
-
-                return NoContent();
+                throw new NotFoundException($"Entity with id {id} not found");
             }
-            catch (BadRequestException e)
-            {
-                return BadRequest(e.Message);
-            }
+
+            await deleter.DeleteAsync(toDelete);
+            return NoContent();
         }
 
         [HttpPost]
         public virtual async Task<ActionResult<E>> CreateAsync(E entity)
         {
-            try
-            {
-                await service.AddAsync(entity);
-
-                return CreatedAtRoute(new { id = entity.Id }, entity);
-            }
-            catch (BadRequestException e)
-            {
-                return BadRequest(e.Message);
-            }
+            await creator.AddAsync(entity);
+            return CreatedAtRoute(new { id = entity.Id }, entity);
         }
     }
 }

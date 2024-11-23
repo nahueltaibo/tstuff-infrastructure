@@ -1,71 +1,58 @@
 ﻿using TStuff.Data.Repositories.Abstractions;
 using TStuff.Logic.Services.Abstractions;
+using TStuff.Logic.Services.EntityOperations;
 using TStuff.Model.Data;
+using TStuff.Model.Queries;
 
 namespace TStuff.Logic.Services
 {
     public class Service<E> : ReadOnlyService<E>, IService<E> where E : Entity
     {
-        protected new readonly IRepository<E> repository;
+        private readonly IEntityCreator<E> creatorService;
+        private readonly IEntityDeleter<E> deleterService;
+        private readonly IEntityUpdater<E> updaterService;
 
-        public Service(IRepository<E> repository) : base(repository)
+        public Service(
+            IEntityReader<E> readerService,
+            IEntityQuerier<E> querierService,
+            IEntityCreator<E> creatorService,
+            IEntityDeleter<E> deleterService,
+            IEntityUpdater<E> updaterService)
+            : base(readerService, querierService)
         {
-            this.repository = repository;
+            this.creatorService = creatorService;
+            this.deleterService = deleterService;
+            this.updaterService = updaterService;
         }
 
-        public virtual void Add(E entity)
+        public virtual Task AddAsync(E entity)
         {
-            repository.Add(entity);
+            return creatorService.AddAsync(entity);
         }
 
-        public virtual async Task AddAsync(E entity)
+        public virtual Task AddRangeAsync(IEnumerable<E> entities)
         {
-            await repository.AddAsync(entity);
+            return creatorService.AddRangeAsync(entities);
         }
 
-        public virtual void AddRange(IEnumerable<E> entities)
+        public virtual Task DeleteAsync(E entity)
         {
-            repository.AddRange(entities);
+            return deleterService.DeleteAsync(entity);
         }
 
-        public virtual async Task AddRangeAsync(IEnumerable<E> entities)
+        public virtual Task DeleteRangeAsync(IEnumerable<E> entities)
         {
-            await repository.AddRangeAsync(entities);
+            return deleterService.DeleteRangeAsync(entities);
         }
 
-        public virtual void Delete(E entity)
+        public virtual Task UpdateAsync(E entity)
         {
-            repository.Delete(entity);
+            return updaterService.UpdateAsync(entity);
         }
 
-        public virtual async Task DeleteAsync(E entity)
+        public virtual Task UpdateRangeAsync(IEnumerable<E> entities)
         {
-            await repository.DeleteAsync(entity);
-        }
-
-        public virtual async Task DeleteRangeAsync(IList<E> entities)
-        {
-            await repository.DeleteRangeAsync(entities);
-        }
-
-        public virtual void Update(E entity)
-        {
-            repository.Update(entity);
-        }
-
-        public virtual async Task UpdateAsync(E entity)
-        {
-            await repository.UpdateAsync(entity);
-        }
-
-        public virtual void UpdateRange(IEnumerable<E> entities)
-        {
-            repository.UpdateRange(entities);
-        }
-
-        public virtual async Task UpdateRangeAsync(IEnumerable<E> entities)
-        {
-            await repository.UpdateRangeAsync(entities);
+            return updaterService.UpdateRangeAsync(entities);
         }
     }
 }

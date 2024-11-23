@@ -1,19 +1,23 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Services;
+using TStuff.Logic.Services.Abstractions;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;
-using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers
 {
-    public class ReadOnlyController<E> : ControllerBase, IReadOnlyController<E> where E : Entity
+    [ApiController]
+    [Route("[controller]")]
+    public abstract class ReadOnlyController<E> : ControllerBase where E : Entity
     {
-        protected readonly IReadOnlyService<E> service;
-
-        public ReadOnlyController(IReadOnlyService<E> service)
+        protected readonly IEntityReader<E> reader;
+        protected readonly IEntityQuerier<E> querier;
+        protected ReadOnlyController(
+            IEntityReader<E> reader,
+            IEntityQuerier<E> querier)
         {
-            this.service = service;
+            this.reader = reader;
+            this.querier = querier;
         }
 
         [HttpGet("{id}")]
@@ -26,7 +30,7 @@ namespace TStuff.WebApi.Controllers
                     return BadRequest("id cannot be empty");
                 }
 
-                var result = await this.service.GetByIdAsync(id);
+                var result = await reader.GetByIdAsync(id);
 
                 if (result == null)
                 {

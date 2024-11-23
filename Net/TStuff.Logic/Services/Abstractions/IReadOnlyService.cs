@@ -1,9 +1,10 @@
 ﻿using TStuff.Model.Data;
-using TStuff.Model.Queries;
 
-namespace TStuff.Logic.Services
+namespace TStuff.Logic.Services.Abstractions
 {
-    public interface IReadOnlyService<E> where E : Entity
+    public interface IReadOnlyService<E> :
+        IEntityReader<E>
+        where E : Entity
     {
         IQueryable<E> GetAll();
 

@@ -1,30 +1,13 @@
-﻿using System.Linq.Expressions;
-using TStuff.Model.Data;
+﻿using TStuff.Model.Data;
 
 namespace TStuff.Data.Repositories.Abstractions
 {
-    public interface IRepository<E> : IReadOnlyRepository<E> where E : Entity
+    public interface IRepository<E> : 
+        IReadOnlyRepository<E>,
+        IEntityInserter<E>,
+        IEntityModifier<E>,
+        IEntityRemover<E>
+        where E : Entity
     {
-        void Add(E entity);
-
-        Task AddAsync(E entity);
-
-        void AddRange(IEnumerable<E> entities);
-
-        Task AddRangeAsync(IEnumerable<E> entities);
-
-        void Update(E entity);
-
-        Task UpdateAsync(E entity);
-
-        void UpdateRange(IEnumerable<E> entities);
-
-        Task UpdateRangeAsync(IEnumerable<E> entities);
-
-        void Delete(E entity);
-
-        Task DeleteAsync(E entity);
-
-        Task DeleteRangeAsync(IEnumerable<E> entities);
     }
 }
