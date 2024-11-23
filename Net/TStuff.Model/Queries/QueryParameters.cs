@@ -31,4 +31,9 @@
 
         public string? Direction { get; set; }
     }
+
+    public class FilterOperation
+    {
+        public const string Equal = "eq";
+    }
 }

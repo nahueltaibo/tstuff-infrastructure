@@ -80,7 +80,7 @@ namespace TStuff.Logic.EntityOperations
                 {
                     var options = new JsonSerializerOptions
                     {
-                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        PropertyNameCaseInsensitive = true,
                         Converters = { new FilterValueConverter() }
                     };
                     filter.AddRange(JsonSerializer.Deserialize<List<Filter>>(filterString, options));
@@ -102,8 +102,8 @@ namespace TStuff.Logic.EntityOperations
                 {
                     var options = new JsonSerializerOptions
                     {
-                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } // Optional: convert enum strings to camelCase
+                        PropertyNameCaseInsensitive = true,
+                        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
                     };
                     sort.AddRange(JsonSerializer.Deserialize<List<Sort>>(sortString, options));
                 }
