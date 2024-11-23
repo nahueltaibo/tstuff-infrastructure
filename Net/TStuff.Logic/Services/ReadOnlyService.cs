@@ -30,10 +30,10 @@ namespace TStuff.Logic.Services
             return repository.GetAll();
         }
 
-        public virtual async Task<QueryResponse<E>> GetAllAsync(RequestParameters? requestParameters = null)
+        public virtual async Task<QueryResponse<E>> GetAllAsync(QueryParameters? requestParameters = null)
         {
             // Set default query parameters if not provided
-            requestParameters ??= new RequestParameters();
+            requestParameters ??= new QueryParameters();
 
             // Get IQueryable of entities
             var query = repository
@@ -46,7 +46,7 @@ namespace TStuff.Logic.Services
             // Get total count before pagination
             var totalCount = query.Count();
 
-            query = query.ApplyPaging(requestParameters.Page ?? RequestParameters.DefaultPage, requestParameters.PageSize ?? RequestParameters.DefaultPageSize);
+            query = query.ApplyPaging(requestParameters.Page ?? QueryParameters.DefaultPage, requestParameters.PageSize ?? QueryParameters.DefaultPageSize);
 
             // Execute query to retrieve paginated data
             var data = query.ToList();
@@ -55,12 +55,12 @@ namespace TStuff.Logic.Services
             var response = new QueryResponse<E>
             {
                 Data = data,
-                Metadata = new ResponseMetadata
+                Metadata = new QueryResponseMetadata
                 {
-                    Page = requestParameters.Page ?? RequestParameters.DefaultPage,
-                    PageSize = requestParameters.PageSize ?? RequestParameters.DefaultPageSize,
+                    Page = requestParameters.Page ?? QueryParameters.DefaultPage,
+                    PageSize = requestParameters.PageSize ?? QueryParameters.DefaultPageSize,
                     TotalItems = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? RequestParameters.DefaultPageSize))
+                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? QueryParameters.DefaultPageSize))
                 }
             };
 

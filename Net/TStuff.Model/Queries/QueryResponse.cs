@@ -6,6 +6,6 @@ namespace TStuff.Model.Queries
     {
         public IEnumerable<T> Data { get; set; } = new List<T>();
 
-        public ResponseMetadata Metadata { get; set; }
+        public QueryResponseMetadata Metadata { get; set; }
     }
 }

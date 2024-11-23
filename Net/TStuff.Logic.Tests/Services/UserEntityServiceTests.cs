@@ -37,7 +37,7 @@ namespace TStuff.Logic.Tests
             _userEntityService.Add(entity);
 
             // Assert
-            Assert.That(userId, Is.EqualTo(entity.UserId));
+            Assert.That(userId, Is.EqualTo(entity.OwnerId));
             _mockRepository.Verify(r => r.Add(entity), Times.Once);
         }
 
@@ -62,7 +62,7 @@ namespace TStuff.Logic.Tests
 
             await _userEntityService.AddAsync(entity);
 
-            Assert.That(userId, Is.EqualTo(entity.UserId));
+            Assert.That(userId, Is.EqualTo(entity.OwnerId));
             _mockRepository.Verify(r => r.AddAsync(entity), Times.Once);
         }
 
@@ -89,7 +89,7 @@ namespace TStuff.Logic.Tests
 
             _userEntityService.AddRange(entities);
 
-            Assert.That(entities, Has.All.Matches<TestUserEntity>(e => e.UserId == userId));
+            Assert.That(entities, Has.All.Matches<TestUserEntity>(e => e.OwnerId == userId));
             _mockRepository.Verify(r => r.AddRange(entities), Times.Once);
         }
 
@@ -120,7 +120,7 @@ namespace TStuff.Logic.Tests
 
             await _userEntityService.AddRangeAsync(entities);
 
-            Assert.That(entities, Has.All.Matches<TestUserEntity>(e => e.UserId == userId));
+            Assert.That(entities, Has.All.Matches<TestUserEntity>(e => e.OwnerId == userId));
             _mockRepository.Verify(r => r.AddRangeAsync(entities), Times.Once);
         }
 
@@ -142,11 +142,11 @@ namespace TStuff.Logic.Tests
         public void Update_AuthorizedUser_UpdatesEntity()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetById(entity.Id))
-                .Returns(new TestUserEntity { Id = "1", UserId = userId });
+                .Returns(new TestUserEntity { Id = "1", OwnerId = userId });
 
             _userEntityService.Update(entity);
 
@@ -157,11 +157,11 @@ namespace TStuff.Logic.Tests
         public void Update_UnauthorizedUser_ThrowsNotAuthorizedException()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = "otherUser", Name = "Updated Entity" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = "otherUser", Name = "Updated Entity" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetById(entity.Id))
-                .Returns(new TestUserEntity { Id = "1", UserId = "otherUser" });
+                .Returns(new TestUserEntity { Id = "1", OwnerId = "otherUser" });
 
             Assert.Throws<NotAuthorizedException>(() => _userEntityService.Update(entity));
             _mockRepository.Verify(r => r.Update(It.IsAny<TestUserEntity>()), Times.Never);
@@ -171,11 +171,11 @@ namespace TStuff.Logic.Tests
         public async Task UpdateAsync_AuthorizedUser_UpdatesEntity()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdAsync(entity.Id))
-                .ReturnsAsync(new TestUserEntity { Id = "1", UserId = userId });
+                .ReturnsAsync(new TestUserEntity { Id = "1", OwnerId = userId });
 
             await _userEntityService.UpdateAsync(entity);
 
@@ -186,11 +186,11 @@ namespace TStuff.Logic.Tests
         public void UpdateAsync_UnauthorizedUser_ThrowsNotAuthorizedException()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = "otherUser", Name = "Updated Entity" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = "otherUser", Name = "Updated Entity" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdAsync(entity.Id))
-                .ReturnsAsync(new TestUserEntity { Id = "1", UserId = "otherUser" });
+                .ReturnsAsync(new TestUserEntity { Id = "1", OwnerId = "otherUser" });
 
             Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.UpdateAsync(entity));
             _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<TestUserEntity>()), Times.Never);
@@ -202,16 +202,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity 1" },
-                new TestUserEntity { Id = "2", UserId = userId, Name = "Updated Entity 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity 1" },
+                new TestUserEntity { Id = "2", OwnerId = userId, Name = "Updated Entity 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIds(It.IsAny<string[]>()))
                 .Returns(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = userId }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = userId }
                 });
 
             _userEntityService.UpdateRange(entities);
@@ -225,16 +225,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity 1" },
-                new TestUserEntity { Id = "2", UserId = "otherUser", Name = "Updated Entity 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity 1" },
+                new TestUserEntity { Id = "2", OwnerId = "otherUser", Name = "Updated Entity 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIds(It.IsAny<string[]>()))
                 .Returns(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = "otherUser" }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = "otherUser" }
                 });
 
             Assert.Throws<NotAuthorizedException>(() => _userEntityService.UpdateRange(entities));
@@ -247,16 +247,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity 1" },
-                new TestUserEntity { Id = "2", UserId = userId, Name = "Updated Entity 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity 1" },
+                new TestUserEntity { Id = "2", OwnerId = userId, Name = "Updated Entity 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdsAsync(It.IsAny<string[]>()))
                 .ReturnsAsync(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = userId }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = userId }
                 });
 
             await _userEntityService.UpdateRangeAsync(entities);
@@ -270,16 +270,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Updated Entity 1" },
-                new TestUserEntity { Id = "2", UserId = "otherUser", Name = "Updated Entity 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Updated Entity 1" },
+                new TestUserEntity { Id = "2", OwnerId = "otherUser", Name = "Updated Entity 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdsAsync(It.IsAny<string[]>()))
                 .ReturnsAsync(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = "otherUser" }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = "otherUser" }
                 });
 
             Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.UpdateRangeAsync(entities));
@@ -290,11 +290,11 @@ namespace TStuff.Logic.Tests
         public void Delete_AuthorizedUser_DeletesEntity()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = userId, Name = "Entity to Delete" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = userId, Name = "Entity to Delete" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetById(entity.Id))
-                .Returns(new TestUserEntity { Id = "1", UserId = userId });
+                .Returns(new TestUserEntity { Id = "1", OwnerId = userId });
 
             _userEntityService.Delete(entity);
 
@@ -305,11 +305,11 @@ namespace TStuff.Logic.Tests
         public void Delete_UnauthorizedUser_ThrowsNotAuthorizedException()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = "otherUser", Name = "Entity to Delete" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = "otherUser", Name = "Entity to Delete" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetById(entity.Id))
-                .Returns(new TestUserEntity { Id = "1", UserId = "otherUser" });
+                .Returns(new TestUserEntity { Id = "1", OwnerId = "otherUser" });
 
             Assert.Throws<NotAuthorizedException>(() => _userEntityService.Delete(entity));
             _mockRepository.Verify(r => r.Delete(It.IsAny<TestUserEntity>()), Times.Never);
@@ -319,11 +319,11 @@ namespace TStuff.Logic.Tests
         public async Task DeleteAsync_AuthorizedUser_DeletesEntity()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = userId, Name = "Entity to Delete" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = userId, Name = "Entity to Delete" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdAsync(entity.Id))
-                .ReturnsAsync(new TestUserEntity { Id = "1", UserId = userId });
+                .ReturnsAsync(new TestUserEntity { Id = "1", OwnerId = userId });
 
             await _userEntityService.DeleteAsync(entity);
 
@@ -334,11 +334,11 @@ namespace TStuff.Logic.Tests
         public void DeleteAsync_UnauthorizedUser_ThrowsNotAuthorizedException()
         {
             var userId = "user123";
-            var entity = new TestUserEntity { Id = "1", UserId = "otherUser", Name = "Entity to Delete" };
+            var entity = new TestUserEntity { Id = "1", OwnerId = "otherUser", Name = "Entity to Delete" };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdAsync(entity.Id))
-                .ReturnsAsync(new TestUserEntity { Id = "1", UserId = "otherUser" });
+                .ReturnsAsync(new TestUserEntity { Id = "1", OwnerId = "otherUser" });
 
             Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.DeleteAsync(entity));
             _mockRepository.Verify(r => r.DeleteAsync(It.IsAny<TestUserEntity>()), Times.Never);
@@ -350,16 +350,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Entity to Delete 1" },
-                new TestUserEntity { Id = "2", UserId = userId, Name = "Entity to Delete 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Entity to Delete 1" },
+                new TestUserEntity { Id = "2", OwnerId = userId, Name = "Entity to Delete 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdsAsync(It.IsAny<string[]>()))
                 .ReturnsAsync(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = userId }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = userId }
                 });
 
             await _userEntityService.DeleteRangeAsync(entities);
@@ -373,16 +373,16 @@ namespace TStuff.Logic.Tests
             var userId = "user123";
             var entities = new List<TestUserEntity>
             {
-                new TestUserEntity { Id = "1", UserId = userId, Name = "Entity to Delete 1" },
-                new TestUserEntity { Id = "2", UserId = "otherUser", Name = "Entity to Delete 2" }
+                new TestUserEntity { Id = "1", OwnerId = userId, Name = "Entity to Delete 1" },
+                new TestUserEntity { Id = "2", OwnerId = "otherUser", Name = "Entity to Delete 2" }
             };
             _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
 
             _mockRepository.Setup(r => r.GetByIdsAsync(It.IsAny<string[]>()))
                 .ReturnsAsync(new List<TestUserEntity>
                 {
-                    new TestUserEntity { Id = "1", UserId = userId },
-                    new TestUserEntity { Id = "2", UserId = "otherUser" }
+                    new TestUserEntity { Id = "1", OwnerId = userId },
+                    new TestUserEntity { Id = "2", OwnerId = "otherUser" }
                 });
 
             Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.DeleteRangeAsync(entities));

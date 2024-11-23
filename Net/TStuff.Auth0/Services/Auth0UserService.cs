@@ -37,7 +37,7 @@ namespace TStuff.Auth0.Services
             var response = new QueryResponse<User>
             {
                 Data = result.Select(MapToUser),
-                Metadata = new ResponseMetadata
+                Metadata = new QueryResponseMetadata
                 {
                     Page = result.Paging != null ? result.Paging.Start / result.Paging.Limit : 1,
                     TotalItems = result.Paging != null ? result.Paging.Total : result.Count,

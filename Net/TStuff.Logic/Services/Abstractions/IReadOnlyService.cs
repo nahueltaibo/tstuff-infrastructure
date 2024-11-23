@@ -11,6 +11,6 @@ namespace TStuff.Logic.Services
 
         Task<E?> GetByIdAsync(string id);
 
-        Task<QueryResponse<E>> GetAllAsync(RequestParameters? queryParameters = null);
+        Task<QueryResponse<E>> GetAllAsync(QueryParameters? queryParameters = null);
     }
 }

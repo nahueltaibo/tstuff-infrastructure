@@ -83,7 +83,7 @@ namespace TStuff.Logic.Services
         protected void SetLoggedInUser(UE entity)
         {
             string userId = EnsureUserLoggedIn();
-            entity.UserId = userId;
+            entity.OwnerId = userId;
         }
 
         protected void SetLoggedInUser(IEnumerable<UE> entities)
@@ -92,7 +92,7 @@ namespace TStuff.Logic.Services
 
             foreach (var entity in entities)
             {
-                entity.UserId = userId;
+                entity.OwnerId = userId;
             }
         }
 
@@ -120,12 +120,12 @@ namespace TStuff.Logic.Services
             {
                 throw new NotFoundException($"Entity with id {entity.Id} not found");
             }
-            if (userIdProvider.GetUserId() != dbEntity.UserId)
+            if (userIdProvider.GetUserId() != dbEntity.OwnerId)
             {
                 throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
 
-            entity.UserId = dbEntity.UserId;
+            entity.OwnerId = dbEntity.OwnerId;
             entity.CreatedOn = dbEntity.CreatedOn;
             entity.UpdatedOn = DateTime.UtcNow;
         }
@@ -141,12 +141,12 @@ namespace TStuff.Logic.Services
                     throw new NotFoundException($"Entity with id {entity.Id} not found");
                 }
 
-                if (userIdProvider.GetUserId() != dbEntity.UserId)
+                if (userIdProvider.GetUserId() != dbEntity.OwnerId)
                 {
                     throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
 
-                entity.UserId = dbEntity.UserId;
+                entity.OwnerId = dbEntity.OwnerId;
                 entity.CreatedOn = dbEntity.CreatedOn;
                 entity.UpdatedOn = DateTime.UtcNow;
             }
@@ -163,12 +163,12 @@ namespace TStuff.Logic.Services
                     throw new NotFoundException($"Entity with id {entity.Id} not found");
                 }
 
-                if (userIdProvider.GetUserId() != dbEntity.UserId)
+                if (userIdProvider.GetUserId() != dbEntity.OwnerId)
                 {
                     throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
                 }
 
-                entity.UserId = dbEntity.UserId;
+                entity.OwnerId = dbEntity.OwnerId;
                 entity.CreatedOn = dbEntity.CreatedOn;
                 entity.UpdatedOn = DateTime.UtcNow;
             }
@@ -188,12 +188,12 @@ namespace TStuff.Logic.Services
 
         protected void EnsureEntityBelongsToUser(UE entity, UE dbEntity)
         {
-            if (userIdProvider.GetUserId() != dbEntity.UserId)
+            if (userIdProvider.GetUserId() != dbEntity.OwnerId)
             {
                 throw new NotAuthorizedException($"User not authorized to update entity with id {entity.Id}");
             }
 
-            entity.UserId = dbEntity.UserId;
+            entity.OwnerId = dbEntity.OwnerId;
             entity.CreatedOn = dbEntity.CreatedOn;
             entity.UpdatedOn = DateTime.UtcNow;
         }

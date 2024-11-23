@@ -21,13 +21,13 @@ namespace TStuff.Logic.Services
         {
             return repository
                 .GetAll()
-                .Where(ue => ue.UserId == userIdProvider.GetUserId());
+                .Where(ue => ue.OwnerId == userIdProvider.GetUserId());
         }
 
-        public virtual async Task<QueryResponse<UE>> GetAllAsync(RequestParameters? requestParameters = null)
+        public virtual async Task<QueryResponse<UE>> GetAllAsync(QueryParameters? requestParameters = null)
         {
             // Set default query parameters if not provided
-            requestParameters ??= new RequestParameters();
+            requestParameters ??= new QueryParameters();
 
             // Get IQueryable of entities
             var query = repository
@@ -37,14 +37,14 @@ namespace TStuff.Logic.Services
             query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
 
             // As this is the UserEntityReadOnlyService, we always want to filter by the current user
-            query = query.Where(ue => ue.UserId == userIdProvider.GetUserId());
+            query = query.Where(ue => ue.OwnerId == userIdProvider.GetUserId());
 
             query = query.ApplySorting(DeserializeSort(requestParameters.Sort));
 
             // Get total count before pagination
             var totalCount = query.Count();
 
-            query = query.ApplyPaging(requestParameters.Page ?? RequestParameters.DefaultPage, requestParameters.PageSize ?? RequestParameters.DefaultPageSize);
+            query = query.ApplyPaging(requestParameters.Page ?? QueryParameters.DefaultPage, requestParameters.PageSize ?? QueryParameters.DefaultPageSize);
 
             // Execute query to retrieve paginated data
             var data = query.ToList();
@@ -53,12 +53,12 @@ namespace TStuff.Logic.Services
             var response = new QueryResponse<UE>
             {
                 Data = data,
-                Metadata = new ResponseMetadata
+                Metadata = new QueryResponseMetadata
                 {
-                    Page = requestParameters.Page ?? RequestParameters.DefaultPage,
-                    PageSize = requestParameters.PageSize ?? RequestParameters.DefaultPageSize,
+                    Page = requestParameters.Page ?? QueryParameters.DefaultPage,
+                    PageSize = requestParameters.PageSize ?? QueryParameters.DefaultPageSize,
                     TotalItems = totalCount,
-                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? RequestParameters.DefaultPageSize))
+                    TotalPages = (int)Math.Ceiling(totalCount / (float)(requestParameters.PageSize ?? QueryParameters.DefaultPageSize))
                 }
             };
 
@@ -69,7 +69,7 @@ namespace TStuff.Logic.Services
         {
             var result = repository.GetById(id);
 
-            if (result == null || result.UserId != userIdProvider.GetUserId())
+            if (result == null || result.OwnerId != userIdProvider.GetUserId())
             {
                 return null;
             }
@@ -79,7 +79,7 @@ namespace TStuff.Logic.Services
         public virtual async Task<UE?> GetByIdAsync(string id)
         {
             var result = await repository.GetByIdAsync(id);
-            if (result == null || result.UserId != userIdProvider.GetUserId())
+            if (result == null || result.OwnerId != userIdProvider.GetUserId())
             {
                 return null;
             }

@@ -2,6 +2,6 @@
 {
     public class UserEntity : Entity
     {
-        public string? UserId { get; set; }
+        public string? OwnerId { get; set; }
     }
 }

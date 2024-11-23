@@ -64,7 +64,7 @@ namespace TStuff.Logic.Tests
             var repository = new ReadOnlyMongoRepository<TestEntity>(_database);
             var service = new ReadOnlyService<TestEntity>(repository);
 
-            var requestParameters = new RequestParameters
+            var requestParameters = new QueryParameters
             {
                 SearchTerm = "Test"
             };
@@ -92,7 +92,7 @@ namespace TStuff.Logic.Tests
             var service = new ReadOnlyService<TestEntity>(repository);
 
             // Act
-            var requestParameters = new RequestParameters
+            var requestParameters = new QueryParameters
             {
                 SearchTerm = "NotQuickSearchable"
             };
