@@ -52,6 +52,7 @@ namespace TStuff.Auth0.Services
         {
             return new User
             {
+                Id = user.UserId,
                 XRefCode = user.UserId,
                 Name = user.FullName,
                 FullName = user.FullName,
