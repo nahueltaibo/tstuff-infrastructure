@@ -33,7 +33,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.UpdateAsync(id, entity);
 
             // Assert
-            Assert.IsInstanceOf<OkObjectResult>(result.Result);
+            Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
             var okResult = result.Result as OkObjectResult;
             Assert.That(okResult.Value, Is.EqualTo(entity));
         }
@@ -50,7 +50,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.UpdateAsync(id, entity);
 
             // Assert
-            Assert.IsInstanceOf<NotFoundResult>(result.Result);
+            Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.UpdateAsync(id, entity);
 
             // Assert
-            Assert.IsInstanceOf<UnauthorizedObjectResult>(result.Result);
+            Assert.That(result.Result, Is.InstanceOf<UnauthorizedObjectResult>());
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.DeleteAsync(id);
 
             // Assert
-            Assert.IsInstanceOf<NoContentResult>(result);
+            Assert.That(result, Is.InstanceOf<NoContentResult>());
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.DeleteAsync(id);
 
             // Assert
-            Assert.IsInstanceOf<NotFoundResult>(result);
+            Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.DeleteAsync(id);
 
             // Assert
-            Assert.IsInstanceOf<UnauthorizedObjectResult>(result);
+            Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
         }
 
         [Test]
@@ -128,7 +128,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.CreateAsync(entity);
 
             // Assert
-            Assert.IsInstanceOf<CreatedAtRouteResult>(result.Result);
+            Assert.That(result.Result, Is.InstanceOf<CreatedAtRouteResult>());
             var createdAtRouteResult = result.Result as CreatedAtRouteResult;
             Assert.That(createdAtRouteResult.Value, Is.EqualTo(entity));
         }
@@ -145,7 +145,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.CreateAsync(entity);
 
             // Assert
-            Assert.IsInstanceOf<UnauthorizedObjectResult>(result.Result);
+            Assert.That(result.Result, Is.InstanceOf<UnauthorizedObjectResult>());
         }
     }
 
