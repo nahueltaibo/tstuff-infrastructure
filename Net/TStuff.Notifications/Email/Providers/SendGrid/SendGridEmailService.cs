@@ -48,33 +48,33 @@ namespace TStuff.Notifications.Email.Providers.SendGrid
             }
         }
 
-        public async Task SendTemplatedNoReplyEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
-        {
-            email.From = new MailBox
-            {
-                Name = options.NoReplyName,
-                Email = options.NoReplyEmail
-            };
+        //public async Task SendTemplatedNoReplyEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
+        //{
+        //    email.From = new MailBox
+        //    {
+        //        Name = options.NoReplyName,
+        //        Email = options.NoReplyEmail
+        //    };
 
-            await SendTemplatedEmailAsync(email, templateName, model);
-        }
+        //    await SendTemplatedEmailAsync(email, templateName, model);
+        //}
 
-        public async Task SendTemplatedEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
-        {
-            email.IsHtml = true;
-            var client = new SendGridClient(sendGridSettings.ApiKey);
-            SendGridMessage msg = BuildSendgridEmailMessage(email);
+        //public async Task SendTemplatedEmailAsync<M>(Models.Email email, string templateName, M model) where M : TemplateModel
+        //{
+        //    email.IsHtml = true;
+        //    var client = new SendGridClient(sendGridSettings.ApiKey);
+        //    SendGridMessage msg = BuildSendgridEmailMessage(email);
 
-            msg.TemplateId = templateName;
-            msg.SetTemplateData(model);
+        //    msg.TemplateId = templateName;
+        //    msg.SetTemplateData(model);
 
-            var response = await client.SendEmailAsync(msg);
+        //    var response = await client.SendEmailAsync(msg);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception($"Failed to send email. Status code: {response.StatusCode}. Body: {await response.Body.ReadAsStringAsync()}");
-            }
-        }
+        //    if (!response.IsSuccessStatusCode)
+        //    {
+        //        throw new Exception($"Failed to send email. Status code: {response.StatusCode}. Body: {await response.Body.ReadAsStringAsync()}");
+        //    }
+        //}
 
         private SendGridMessage BuildSendgridEmailMessage(Models.Email email)
         {

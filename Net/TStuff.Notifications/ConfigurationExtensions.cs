@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using TStuff.Notifications.Configuration;
 using TStuff.Notifications.Email;
 using TStuff.Notifications.Email.Providers.SendGrid;
-using TStuff.Notifications.Email.Providers.Smtp;
 
 namespace TStuff.Notifications
 {
@@ -94,9 +93,9 @@ namespace TStuff.Notifications
                     $"See configuration examples at {DOCUMENTATION_URL}");
             }
 
-            services.Configure<SmtpOptions>(smtpSection);
-            services.AddScoped<IEmailService, SmtpEmailService>();
-            services.AddScoped<IEmailSender, SmtpEmailSender>();
+            //services.Configure<SmtpOptions>(smtpSection);
+            //services.AddScoped<IEmailService, SmtpEmailService>();
+            //services.AddScoped<IEmailSender, SmtpEmailSender>();
         }
 
         public static IServiceCollection AddTStuffNotificationsWithSendGrid(

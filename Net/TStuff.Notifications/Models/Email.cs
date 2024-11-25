@@ -1,8 +1,5 @@
 namespace TStuff.Notifications.Models
 {
-    /// <summary>
-    /// Base Email Model
-    /// </summary>
     public class Email
     {
         public MailBox From { get; set; }
