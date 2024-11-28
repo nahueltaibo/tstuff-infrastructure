@@ -9,19 +9,26 @@ namespace TStuff.Logic.Services
     public class UserEntityReadOnlyService<UE> : BaseReadOnlyService<UE>, IUserEntityReadOnlyService<UE> where UE : UserEntity
     {
         private readonly IReadOnlyRepository<UE> repository;
+        protected readonly IAuthorizer<UE>? authorizer;
         protected readonly IUserIdProvider userIdProvider;
 
-        public UserEntityReadOnlyService(IReadOnlyRepository<UE> repository, IUserIdProvider userIdProvider)
+        public UserEntityReadOnlyService(IReadOnlyRepository<UE> repository, IUserIdProvider userIdProvider, IAuthorizer<UE>? authorizer = null)
         {
             this.repository = repository;
+            this.authorizer = authorizer;
             this.userIdProvider = userIdProvider;
         }
 
         public virtual IQueryable<UE> GetAll()
         {
-            return repository
-                .GetAll()
-                .Where(ue => ue.OwnerId == userIdProvider.GetUserId());
+            var query = repository.GetAll();
+
+            if (authorizer != null)
+            {
+                return authorizer.ApplyAuthorizationFilter(query);
+            }
+
+            return query;
         }
 
         public virtual async Task<QueryResponse<UE>> GetAllAsync(QueryParameters? requestParameters = null)
@@ -30,14 +37,11 @@ namespace TStuff.Logic.Services
             requestParameters ??= new QueryParameters();
 
             // Get IQueryable of entities
-            var query = repository
-                .GetAll();
+            var query = this.GetAll();
 
             query = query.ApplySearchTerm(requestParameters.SearchTerm);
-            query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
 
-            // As this is the UserEntityReadOnlyService, we always want to filter by the current user
-            query = query.Where(ue => ue.OwnerId == userIdProvider.GetUserId());
+            query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
 
             query = query.ApplySorting(DeserializeSort(requestParameters.Sort));
 
@@ -65,24 +69,15 @@ namespace TStuff.Logic.Services
             return await Task.FromResult(response);
         }
 
-        public virtual UE? GetById(string id)
-        {
-            var result = repository.GetById(id);
-
-            if (result == null || result.OwnerId != userIdProvider.GetUserId())
-            {
-                return null;
-            }
-            return result;
-        }
-
         public virtual async Task<UE?> GetByIdAsync(string id)
         {
             var result = await repository.GetByIdAsync(id);
-            if (result == null || result.OwnerId != userIdProvider.GetUserId())
+
+            if (result != null && authorizer != null)
             {
-                return null;
+                authorizer.EnsureUserCanRead(result);
             }
+
             return result;
         }
     }
