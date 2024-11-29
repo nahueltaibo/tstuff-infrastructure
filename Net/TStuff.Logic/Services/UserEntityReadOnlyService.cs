@@ -19,13 +19,13 @@ namespace TStuff.Logic.Services
             this.userIdProvider = userIdProvider;
         }
 
-        public virtual IQueryable<UE> GetAll()
+        public virtual async Task<IQueryable<UE>> GetAllAsync()
         {
             var query = repository.GetAll();
 
             if (authorizer != null)
             {
-                return authorizer.ApplyAuthorizationFilter(query);
+                return await authorizer.ApplyAuthorizationFilter(query);
             }
 
             return query;
@@ -37,7 +37,7 @@ namespace TStuff.Logic.Services
             requestParameters ??= new QueryParameters();
 
             // Get IQueryable of entities
-            var query = this.GetAll();
+            var query = await this.GetAllAsync();
 
             query = query.ApplySearchTerm(requestParameters.SearchTerm);
 
@@ -75,7 +75,7 @@ namespace TStuff.Logic.Services
 
             if (result != null && authorizer != null)
             {
-                authorizer.EnsureUserCanRead(result);
+                authorizer.EnsureUserCanReadAsync(result);
             }
 
             return result;

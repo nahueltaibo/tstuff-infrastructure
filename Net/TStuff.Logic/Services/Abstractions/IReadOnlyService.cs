@@ -5,7 +5,7 @@ namespace TStuff.Logic.Services
 {
     public interface IReadOnlyService<E> where E : Entity
     {
-        IQueryable<E> GetAll();
+        Task<IQueryable<E>> GetAllAsync();
 
         Task<E?> GetByIdAsync(string id);
 

@@ -4,18 +4,22 @@ namespace TStuff.Logic.Services.Abstractions
 {
     public interface IAuthorizer<UE> where UE : UserEntity
     {
-        IQueryable<UE> ApplyAuthorizationFilter(IQueryable<UE> query);
+        Task<IQueryable<UE>> ApplyAuthorizationFilter(IQueryable<UE> query);
 
-        void EnsureUserCanRead(UE result);
-        void EnsureUserCanRead(IEnumerable<UE> entities);
+        Task EnsureUserCanReadAsync(UE result);
 
-        void EnsureUserCanCreate(UE entity);
-        void EnsureUserCanCreate(IEnumerable<UE> entities);
+        Task EnsureUserCanReadAsync(IEnumerable<UE> entities);
 
-        void EnsureUserCanUpdate(UE entity);
-        void EnsureUserCanUpdate(IEnumerable<UE> entities);
+        Task EnsureUserCanCreateAsync(UE entity);
 
-        void EnsureUserCanDelete(UE entity);
-        void EnsureUserCanDelete(IEnumerable<UE> entities);
+        Task EnsureUserCanCreateAsync(IEnumerable<UE> entities);
+
+        Task EnsureUserCanUpdateAsync(UE entity);
+
+        Task EnsureUserCanUpdateAsync(IEnumerable<UE> entities);
+
+        Task EnsureUserCanDeleteAsync(UE entity);
+
+        Task EnsureUserCanDeleteAsync(IEnumerable<UE> entities);
     }
 }
