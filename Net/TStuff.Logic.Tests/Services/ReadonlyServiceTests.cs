@@ -46,7 +46,7 @@ namespace TStuff.Logic.Tests
             var filteredEntities = await service.GetAllAsync();
 
             // Assert
-            Assert.That(filteredEntities.Data.Count, Is.EqualTo(3));
+            Assert.That(filteredEntities.Count, Is.EqualTo(3));
         }
 
         [Test]

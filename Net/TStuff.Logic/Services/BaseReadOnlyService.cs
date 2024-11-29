@@ -1,8 +1,5 @@
-﻿using System.Linq.Expressions;
-using System.Reflection;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
-using TStuff.Model.Attributes;
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
@@ -98,10 +95,8 @@ namespace TStuff.Logic.Services
             }
         }
 
-
         public override void Write(Utf8JsonWriter writer, object? value, JsonSerializerOptions options)
         {
-            // Implement write logic if needed
             throw new NotImplementedException();
         }
     }

@@ -15,19 +15,14 @@ namespace TStuff.Logic.Services
             this.repository = repository;
         }
 
-        public virtual E? GetById(string id)
-        {
-            return repository.GetById(id);
-        }
-
         public virtual Task<E?> GetByIdAsync(string id)
         {
             return repository.GetByIdAsync(id);
         }
 
-        public virtual IQueryable<E> GetAll()
+        public virtual async Task<IQueryable<E>> GetAllAsync()
         {
-            return repository.GetAll();
+            return await Task.FromResult(repository.GetAll());
         }
 
         public virtual async Task<QueryResponse<E>> GetAllAsync(QueryParameters? requestParameters = null)
