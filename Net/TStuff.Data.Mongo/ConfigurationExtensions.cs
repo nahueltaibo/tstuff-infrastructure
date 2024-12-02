@@ -48,51 +48,71 @@ namespace TStuff.Data.Mongo
             // Add migration services
             services.AddScoped<MongoMigrationRunner>();
 
-            // Validate migration versions
-            ValidateMigrationVersions();
+            // Register all migration types
+            RegisterMigrations(services);
+
+            // Validate migration versions using the service provider
+            services.AddSingleton<IMigrationVersionValidator, MigrationVersionValidator>();
 
             return services;
         }
 
-        // Helper method to run migrations
-        public static async Task RunMongoMigrationsAsync(this IHost host)
-        {
-            using var scope = host.Services.CreateScope();
-            var migrationRunner = scope.ServiceProvider.GetRequiredService<MongoMigrationRunner>();
-            await migrationRunner.RunMigrationsAsync();
-        }
-
-        // Add this new private method
-        private static void ValidateMigrationVersions()
+        private static void RegisterMigrations(IServiceCollection services)
         {
             var migrationType = typeof(IMigration);
             var migrationTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .SelectMany(a => a.GetTypes())
-                .Where(t => migrationType.IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)
-                .ToList();
+                .Where(t => migrationType.IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-            var versions = migrationTypes
-                .Select(t =>
-                {
-                    var migration = Activator.CreateInstance(t) as IMigration;
-                    return new { Type = t, Version = migration?.Version ?? 0 };
-                })
-                .ToList();
-
-            var duplicates = versions
-                .GroupBy(v => v.Version)
-                .Where(g => g.Count() > 1)
-                .ToList();
-
-            if (duplicates.Any())
+            foreach (var type in migrationTypes)
             {
-                var duplicateVersions = duplicates
-                    .Select(g => $"Version {g.Key} is used by: {string.Join(", ", g.Select(v => v.Type.Name))}")
+                services.AddTransient(migrationType, type);
+            }
+        }
+
+        // Create a new interface for migration validation
+        public interface IMigrationVersionValidator
+        {
+            void ValidateMigrationVersions(IServiceProvider serviceProvider);
+        }
+
+        // Create a new class for migration validation
+        public class MigrationVersionValidator : IMigrationVersionValidator
+        {
+            public void ValidateMigrationVersions(IServiceProvider serviceProvider)
+            {
+                var migrations = serviceProvider.GetServices<IMigration>().ToList();
+
+                var versions = migrations
+                    .Select(m => new { Type = m.GetType(), Version = m.Version })
                     .ToList();
 
-                throw new InvalidOperationException(
-                    $"Duplicate migration versions found:\n{string.Join("\n", duplicateVersions)}");
+                var duplicates = versions
+                    .GroupBy(v => v.Version)
+                    .Where(g => g.Count() > 1)
+                    .ToList();
+
+                if (duplicates.Any())
+                {
+                    var duplicateVersions = duplicates
+                        .Select(g => $"Version {g.Key} is used by: {string.Join(", ", g.Select(v => v.Type.Name))}")
+                        .ToList();
+
+                    throw new InvalidOperationException(
+                        $"Duplicate migration versions found:\n{string.Join("\n", duplicateVersions)}");
+                }
             }
+        }
+
+        // Update the RunMongoMigrationsAsync method
+        public static async Task RunMongoMigrationsAsync(this IHost host)
+        {
+            using var scope = host.Services.CreateScope();
+            var validator = scope.ServiceProvider.GetRequiredService<IMigrationVersionValidator>();
+            validator.ValidateMigrationVersions(scope.ServiceProvider);
+            
+            var migrationRunner = scope.ServiceProvider.GetRequiredService<MongoMigrationRunner>();
+            await migrationRunner.RunMigrationsAsync();
         }
     }
 
