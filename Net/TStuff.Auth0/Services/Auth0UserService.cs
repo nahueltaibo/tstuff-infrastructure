@@ -24,14 +24,14 @@ namespace TStuff.Auth0.Services
 
         public async Task<User?> GetByXRefCodeAsync(string xRefCode)
         {
-            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+            var client = new ManagementApiClient(managementApiToken, auth0Options.TenantDomain);
             var user = await client.Users.GetAsync(xRefCode);
             return MapToUser(user);
         }
 
         public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
         {
-            var client = new ManagementApiClient(managementApiToken, auth0Options.Domain);
+            var client = new ManagementApiClient(managementApiToken, auth0Options.TenantDomain);
             var result = await client.Users.GetAllAsync(new GetUsersRequest());
 
             var response = new QueryResponse<User>
@@ -70,12 +70,12 @@ namespace TStuff.Auth0.Services
 
         private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
         {
-            var authApiClient = new AuthenticationApiClient(auth0Options.Domain);
+            var authApiClient = new AuthenticationApiClient(auth0Options.TenantDomain);
             var tokenResponse = await authApiClient.GetTokenAsync(new ClientCredentialsTokenRequest
             {
                 ClientId = auth0Options.ManagementApiClientId,
                 ClientSecret = auth0Options.ManagementApiClientSecret,
-                Audience = $"https://{auth0Options.Domain}/api/v2/",
+                Audience = $"https://{auth0Options.TenantDomain}/api/v2/",
             });
 
             return tokenResponse.AccessToken;
