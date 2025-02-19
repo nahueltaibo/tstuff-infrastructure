@@ -1,8 +1,7 @@
 name: PR - Build & Test
 
 env:
-  DOTNET_VERSION: '9.x'   
-  VERSION: '1.1.${{ github.run_number }}'
+  DOTNET_VERSION: '9.x'
 
 on:
   pull_request:
