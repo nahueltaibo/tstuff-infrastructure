@@ -26,7 +26,7 @@ runs:
     - name: Test
       if: inputs.test-project-path != ''
       shell: bash
-      run: dotnet test ${{ inputs.test-project-path }} --configuration Release --no-build
+      run: dotnet test ${{ inputs.test-project-path }} --configuration Release
 
     - name: Pack
       shell: bash
