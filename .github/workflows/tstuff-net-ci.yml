@@ -10,7 +10,7 @@ on:
       - main
 
 jobs:
-    process-tstuff-infrastructure:
+    process-tstuff-net:
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
