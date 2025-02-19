@@ -37,7 +37,7 @@ namespace TStuff.WebApi.Controllers
             }
             catch (NotAuthorizedException ex)
             {
-                return Unauthorized(ex.Message);
+                return Unauthorized();
             }
         }
 
@@ -58,7 +58,7 @@ namespace TStuff.WebApi.Controllers
             }
             catch (NotAuthorizedException ex)
             {
-                return Unauthorized(ex.Message);
+                return Unauthorized();
             }
         }
 
@@ -72,7 +72,7 @@ namespace TStuff.WebApi.Controllers
             }
             catch (NotAuthorizedException ex)
             {
-                return Unauthorized(ex.Message);
+                return Unauthorized();
             }
         }
     }

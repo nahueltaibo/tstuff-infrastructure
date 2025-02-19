@@ -67,7 +67,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.UpdateAsync(id, entity);
 
             // Assert
-            Assert.That(result.Result, Is.InstanceOf<UnauthorizedObjectResult>());
+            Assert.That(result.Result, Is.InstanceOf<UnauthorizedResult>());
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.DeleteAsync(id);
 
             // Assert
-            Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
+            Assert.That(result, Is.InstanceOf<UnauthorizedResult>());
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace TStuff.WebApi.Tests.Controllers
             var result = await _controller.CreateAsync(entity);
 
             // Assert
-            Assert.That(result.Result, Is.InstanceOf<UnauthorizedObjectResult>());
+            Assert.That(result.Result, Is.InstanceOf<UnauthorizedResult>());
         }
     }
 
