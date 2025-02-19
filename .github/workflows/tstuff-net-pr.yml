@@ -9,8 +9,8 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
-    process-tstuff-infrastructure:
-      name: Build & Test Tstuff Infrastructure
+    process-tstuff-net:
+      name: Build & Test Tstuff Net
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
