@@ -1,7 +1,7 @@
 name: CI - Build, Test, Deploy
 
 env:
-  DOTNET_VERSION: '8.x'   
+  DOTNET_VERSION: '9.x'   
   VERSION: '1.0.${{ github.run_number }}'
 
 on:
