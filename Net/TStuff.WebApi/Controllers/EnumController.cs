@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Extensions;
+using TStuff.Application.Extensions;
 using TStuff.WebApi.Abstractions;
 
 namespace TStuff.WebApi.Controllers

@@ -18,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Data\TStuff.Data.csproj" />
-    <ProjectReference Include="..\TStuff.Logic\TStuff.Logic.csproj" />
+    <ProjectReference Include="..\TStuff.Application.Abstractions\TStuff.Application.Abstractions.csproj" />
+    <ProjectReference Include="..\TStuff.Application\TStuff.Application.csproj" />
     <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
   </ItemGroup>
 </Project>

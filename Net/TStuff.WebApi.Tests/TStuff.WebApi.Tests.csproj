@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Logic\TStuff.Logic.csproj" />
+    <ProjectReference Include="..\TStuff.Application\TStuff.Application.csproj" />
     <ProjectReference Include="..\TStuff.WebApi\TStuff.WebApi.csproj" />
   </ItemGroup>
 
