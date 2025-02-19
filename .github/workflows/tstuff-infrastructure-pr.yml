@@ -31,38 +31,54 @@ jobs:
             project-name: 'TStuff.Model'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
-            
-        - name: Process TStuff.Data
+
+        - name: Process TStuff.Business
           uses: ./.github/actions/build-test
           with:
-            project-path: './Net/TStuff.Data/TStuff.Data.csproj'
-            project-name: 'TStuff.Data'
+            project-path: './Net/TStuff.Business/TStuff.Business.csproj'
+            project-name: 'TStuff.Business'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Process TStuff.Application.Abstractions
+          uses: ./.github/actions/build-test
+          with:
+            project-path: './Net/TStuff.Application.Abstractions/TStuff.Application.Abstractions.csproj'
+            project-name: 'TStuff.Application.Abstractions'
+            cd-pat: ${{ secrets.CD_PAT }}
+            github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Process TStuff.Application
+          uses: ./.github/actions/build-test
+          with:
+            project-path: './Net/TStuff.Application/TStuff.Application.csproj'
+            project-name: 'TStuff.Application'
+            test-project-path: './Net/TStuff.Application.Tests/TStuff.Application.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
         - name: Process TStuff.Data.Mongo
           uses: ./.github/actions/build-test
           with:
-            project-name: 'TStuff.Data.Mongo'
             project-path: './Net/TStuff.Data.Mongo/TStuff.Data.Mongo.csproj'
+            project-name: 'TStuff.Data.Mongo'
             test-project-path: './Net/TStuff.Data.Mongo.Tests/TStuff.Data.Mongo.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
+
+        # - name: Process TStuff.Data.Sql
+        #   uses: ./.github/actions/build-test
+        #   with:
+        #     project-path: './Net/TStuff.Data.Sql/TStuff.Data.Sql.csproj'
+        #     project-name: 'TStuff.Data.Sql'
+        #     cd-pat: ${{ secrets.CD_PAT }}
+        #     github-token: ${{ secrets.GITHUB_TOKEN }}
 
         - name: Process TStuff.Notifications
           uses: ./.github/actions/build-test
           with:
             project-path: './Net/TStuff.Notifications/TStuff.Notifications.csproj'
             project-name: 'TStuff.Notifications'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
-
-        - name: Process TStuff.Logic
-          uses: ./.github/actions/build-test
-          with:
-            project-path: './Net/TStuff.Logic/TStuff.Logic.csproj'
-            project-name: 'TStuff.Logic'
-            test-project-path: './Net/TStuff.Logic.Tests/TStuff.Logic.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -79,5 +95,6 @@ jobs:
           with:
             project-path: './Net/TStuff.WebApi/TStuff.WebApi.csproj'
             project-name: 'TStuff.WebApi'
+            test-project-path: './Net/TStuff.WebApi.Tests/TStuff.WebApi.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}

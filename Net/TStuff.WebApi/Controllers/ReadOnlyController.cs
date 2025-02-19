@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.Logic.Services;
+using TStuff.Application.Abstractions.Services;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;
 using TStuff.Model.Queries;

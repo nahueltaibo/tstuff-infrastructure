@@ -7,5 +7,8 @@ namespace TStuff.Data.Mongo.Tests
     internal class TestEntity : Entity
     {
         public string Name { get; set; }
+        
+        [Encrypted]
+        public string SensitiveData { get; set; }
     }
 }

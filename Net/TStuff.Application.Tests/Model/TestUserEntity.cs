@@ -1,0 +1,17 @@
+﻿using TStuff.Model.Data;
+using TStuff.Model.Attributes;
+
+namespace TStuff.Application.Tests.Model
+{
+    [StoredIn("test-user-entities")]
+    public class TestUserEntity : UserEntity
+    {
+        [QuickSearchable]
+        public string Name { get; internal set; }
+
+        [QuickSearchable]
+        public string? Description { get; internal set; }
+
+        public string? NotQuickSearchable { get; internal set; }
+    }
+}

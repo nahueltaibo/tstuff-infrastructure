@@ -2,6 +2,8 @@
 using MongoDB.Driver;
 using TStuff.Data.Mongo.Repositories;
 using TStuff.Data.Repositories.Abstractions;
+using TStuff.Application.Abstractions.Services;
+using TStuff.Application.Services;
 
 namespace TStuff.Data.Mongo.Tests
 {
@@ -10,6 +12,8 @@ namespace TStuff.Data.Mongo.Tests
     {
         private IMongoDatabase _database;
         private IRepository<TestEntity> _repository;
+        private IEncryptionService _encryptionService;
+        private const string TestEncryptionKey = "TestKey123!@#";
 
         [SetUp]
         public void Setup()
@@ -20,8 +24,11 @@ namespace TStuff.Data.Mongo.Tests
             // Get a reference to the database
             _database = client.GetDatabase(DatabaseName);
 
+            // Create encryption service
+            _encryptionService = new AesEncryptionService(TestEncryptionKey);
+
             // Create an instance of your repository using the database reference
-            _repository = new MongoRepository<TestEntity>(_database);
+            _repository = new MongoRepository<TestEntity>(_database, _encryptionService);
         }
 
         [TearDown]

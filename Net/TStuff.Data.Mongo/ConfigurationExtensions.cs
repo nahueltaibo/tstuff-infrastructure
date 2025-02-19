@@ -39,7 +39,6 @@ namespace TStuff.Data.Mongo
                         cm.IdMemberMap.SetSerializer(new StringSerializer(BsonType.ObjectId));
                     });
                 }
-
             }
 
             services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyMongoRepository<>));

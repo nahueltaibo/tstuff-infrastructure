@@ -1,5 +1,6 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
+using TStuff.Application.Abstractions.Services;
 using TStuff.Data.Repositories.Abstractions;
 using TStuff.Model.Data;
 
@@ -7,7 +8,8 @@ namespace TStuff.Data.Mongo.Repositories
 {
     public class MongoRepository<E> : ReadOnlyMongoRepository<E>, IRepository<E> where E : Entity
     {
-        public MongoRepository(IMongoDatabase database) : base(database)
+        public MongoRepository(IMongoDatabase database, IEncryptionService? encryptionService = null) 
+            : base(database, encryptionService)
         {
         }
 
@@ -16,6 +18,7 @@ namespace TStuff.Data.Mongo.Repositories
             var currentTime = DateTime.UtcNow;
             entity.CreatedOn = currentTime;
             entity.UpdatedOn = currentTime;
+            ProcessEncryption(entity, true);
             collection.InsertOne(entity);
         }
 
@@ -24,6 +27,7 @@ namespace TStuff.Data.Mongo.Repositories
             var currentTime = DateTime.UtcNow;
             entity.CreatedOn = currentTime;
             entity.UpdatedOn = currentTime;
+            ProcessEncryption(entity, true);
             await collection.InsertOneAsync(entity);
         }
 
@@ -34,6 +38,7 @@ namespace TStuff.Data.Mongo.Repositories
             {
                 entity.CreatedOn = currentTime;
                 entity.UpdatedOn = currentTime;
+                ProcessEncryption(entity, true);
             }
             collection.InsertMany(entities);
         }
@@ -45,6 +50,7 @@ namespace TStuff.Data.Mongo.Repositories
             {
                 entity.CreatedOn = currentTime;
                 entity.UpdatedOn = currentTime;
+                ProcessEncryption(entity, true);
             }
             await collection.InsertManyAsync(entities);
         }
@@ -69,13 +75,14 @@ namespace TStuff.Data.Mongo.Repositories
         public void Update(E entity)
         {
             entity.UpdatedOn = DateTime.UtcNow;
-
+            ProcessEncryption(entity, true);
             collection.ReplaceOne(e => e.Id == entity.Id, entity);
         }
 
         public async Task UpdateAsync(E entity)
         {
             entity.UpdatedOn = DateTime.UtcNow;
+            ProcessEncryption(entity, true);
             await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
         }
 
@@ -87,6 +94,7 @@ namespace TStuff.Data.Mongo.Repositories
             foreach (var entity in entities)
             {
                 entity.UpdatedOn = currentTime;
+                ProcessEncryption(entity, true);
                 var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
@@ -104,6 +112,7 @@ namespace TStuff.Data.Mongo.Repositories
             foreach (var entity in entities)
             {
                 entity.UpdatedOn = currentTime;
+                ProcessEncryption(entity, true);
                 var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
                 var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
                 bulkWriteModels.Add(replacement);
