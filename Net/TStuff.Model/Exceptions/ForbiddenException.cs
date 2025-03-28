@@ -1,6 +1,5 @@
 ﻿namespace TStuff.Model.Exceptions
 {
-
     public class ForbiddenException : Exception
     {
         public ForbiddenException()
