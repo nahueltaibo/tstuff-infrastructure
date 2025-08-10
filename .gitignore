@@ -1,4 +1,4 @@
 **/obj/
 **/.vs/
 **/bin/
-Net/TStuff.Data.Mongo.Tests/TestResults/test_results.trx
+**/*.trx
