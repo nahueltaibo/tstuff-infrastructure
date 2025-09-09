@@ -17,6 +17,11 @@ namespace TStuff.Application.Services
 
         public virtual async Task AddAsync(UE entity)
         {
+            if (entity.OwnerId == null)
+            {
+                entity.OwnerId = userIdProvider.GetUserId();
+            }
+
             if (authorizer != null)
             {
                 await authorizer.EnsureUserCanCreateAsync(entity);
@@ -27,6 +32,14 @@ namespace TStuff.Application.Services
 
         public virtual async Task AddRangeAsync(IEnumerable<UE> entities)
         {
+            foreach (var entity in entities)
+            {
+                if (entity.OwnerId == null)
+                {
+                    entity.OwnerId = userIdProvider.GetUserId();
+                }
+            }
+
             if (authorizer != null)
             {
                 await authorizer.EnsureUserCanCreateAsync(entities);
@@ -55,6 +68,11 @@ namespace TStuff.Application.Services
 
         public virtual async Task UpdateAsync(UE entity)
         {
+            if (entity.OwnerId == null)
+            {
+                entity.OwnerId = userIdProvider.GetUserId();
+            }
+
             if (authorizer != null)
             {
                 await authorizer.EnsureUserCanUpdateAsync(entity);
