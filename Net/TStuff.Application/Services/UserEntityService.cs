@@ -19,7 +19,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanCreateAsync(entity);
+                await authorizer.EnsureUserCanCreateAsync(entity);
             }
 
             await repository.AddAsync(entity);
@@ -29,7 +29,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanCreateAsync(entities);
+                await authorizer.EnsureUserCanCreateAsync(entities);
             }
 
             await repository.AddRangeAsync(entities);
@@ -39,7 +39,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanDeleteAsync(entity);
+                await authorizer.EnsureUserCanDeleteAsync(entity);
             }
             await repository.DeleteAsync(entity);
         }
@@ -48,7 +48,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanDeleteAsync(entities);
+                await authorizer.EnsureUserCanDeleteAsync(entities);
             }
             await repository.DeleteRangeAsync(entities);
         }
@@ -57,7 +57,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanUpdateAsync(entity);
+                await authorizer.EnsureUserCanUpdateAsync(entity);
             }
             await repository.UpdateAsync(entity);
         }
@@ -66,7 +66,7 @@ namespace TStuff.Application.Services
         {
             if (authorizer != null)
             {
-                authorizer.EnsureUserCanUpdateAsync(entities);
+                await authorizer.EnsureUserCanUpdateAsync(entities);
             }
             await repository.UpdateRangeAsync(entities);
         }
