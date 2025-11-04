@@ -75,7 +75,7 @@ namespace TStuff.Auth0.Services
             {
                 ClientId = auth0Options.ManagementApiClientId,
                 ClientSecret = auth0Options.ManagementApiClientSecret,
-                Audience = $"https://{auth0Options.TenantDomain}/api/v2/",
+                Audience = auth0Options.ManagementApiAudience,
             });
 
             return tokenResponse.AccessToken;
