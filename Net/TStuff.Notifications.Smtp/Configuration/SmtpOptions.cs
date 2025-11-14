@@ -16,11 +16,14 @@ namespace TStuff.Notifications.Smtp.Configuration
             if (Port <= 0 || Port > 65535)
                 throw new ArgumentException("SMTP Port must be between 1 and 65535", nameof(Port));
 
-            if (string.IsNullOrWhiteSpace(Username))
-                throw new ArgumentException("SMTP Username is required", nameof(Username));
-
-            if (string.IsNullOrWhiteSpace(Password))
-                throw new ArgumentException("SMTP Password is required", nameof(Password));
+            // Username and Password are optional (for local testing with Papercut-SMTP or MailHog)
+            // If one is provided, both must be provided
+            var hasUsername = !string.IsNullOrWhiteSpace(Username);
+            var hasPassword = !string.IsNullOrWhiteSpace(Password);
+            
+            if (hasUsername != hasPassword)
+                throw new ArgumentException("Both Username and Password must be provided, or neither", 
+                    hasUsername ? nameof(Password) : nameof(Username));
         }
     }
 }

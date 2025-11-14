@@ -34,8 +34,12 @@ namespace TStuff.Notifications.Smtp
                 await client.ConnectAsync(_smtpOptions.Host, _smtpOptions.Port, 
                     _smtpOptions.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None);
 
-                // Authenticate
-                await client.AuthenticateAsync(_smtpOptions.Username, _smtpOptions.Password);
+                // Authenticate (only if credentials are provided)
+                if (!string.IsNullOrWhiteSpace(_smtpOptions.Username) && 
+                    !string.IsNullOrWhiteSpace(_smtpOptions.Password))
+                {
+                    await client.AuthenticateAsync(_smtpOptions.Username, _smtpOptions.Password);
+                }
 
                 // Send email
                 await client.SendAsync(message);
