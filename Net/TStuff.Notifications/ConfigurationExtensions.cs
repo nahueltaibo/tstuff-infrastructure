@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TStuff.Notifications.Configuration;
 using TStuff.Notifications.Email;
-using TStuff.Notifications.Email.Providers.SendGrid;
 
 namespace TStuff.Notifications
 {
@@ -13,7 +12,7 @@ namespace TStuff.Notifications
         public static IServiceCollection AddTStuffNotifications(
             this IServiceCollection services,
             IConfiguration configuration,
-            NotificationProvider provider = NotificationProvider.SendGrid)
+            NotificationProvider provider = NotificationProvider.Smtp)
         {
             // Validate common email configuration
             var emailSection = configuration.GetSection("Email");
@@ -28,10 +27,6 @@ namespace TStuff.Notifications
 
             switch (provider)
             {
-                case NotificationProvider.SendGrid:
-                    ConfigureSendGrid(services, configuration);
-                    break;
-
                 case NotificationProvider.Smtp:
                     ConfigureSmtp(services, configuration);
                     break;
@@ -43,29 +38,6 @@ namespace TStuff.Notifications
             }
 
             return services;
-        }
-
-        private static void ConfigureSendGrid(IServiceCollection services, IConfiguration configuration)
-        {
-            var sendGridSection = configuration.GetSection("SendGrid");
-            if (!sendGridSection.Exists())
-            {
-                throw new InvalidOperationException(
-                    $"Missing 'SendGrid' configuration section. Please refer to the documentation at {DOCUMENTATION_URL} " +
-                    "for SendGrid setup instructions and configuration examples.");
-            }
-
-            var options = sendGridSection.Get<SendGridOptions>();
-            if (string.IsNullOrWhiteSpace(options?.ApiKey))
-            {
-                throw new InvalidOperationException(
-                    $"SendGrid ApiKey is required but was not found in configuration. " +
-                    $"See configuration examples at {DOCUMENTATION_URL}");
-            }
-
-            services.Configure<SendGridOptions>(sendGridSection);
-            services.AddScoped<IEmailService, SendGridEmailService>();
-            services.AddScoped<IEmailSender, SendGridEmailSender>();
         }
 
         private static void ConfigureSmtp(IServiceCollection services, IConfiguration configuration)
@@ -98,13 +70,6 @@ namespace TStuff.Notifications
             //services.AddScoped<IEmailSender, SmtpEmailSender>();
         }
 
-        public static IServiceCollection AddTStuffNotificationsWithSendGrid(
-            this IServiceCollection services,
-            IConfiguration configuration)
-        {
-            return AddTStuffNotifications(services, configuration, NotificationProvider.SendGrid);
-        }
-
         public static IServiceCollection AddTStuffNotificationsWithSmtp(
             this IServiceCollection services,
             IConfiguration configuration)
@@ -115,7 +80,6 @@ namespace TStuff.Notifications
 
     public enum NotificationProvider
     {
-        SendGrid,
         Smtp
     }
 } 
