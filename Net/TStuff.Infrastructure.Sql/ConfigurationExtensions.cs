@@ -1,5 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using TStuff.Data.Repositories.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
+using TStuff.Application.Abstractions.Repositories;
 using TStuff.Data.Sql.Repositories;
 
 namespace TStuff.Data.Sql

@@ -1,5 +1,5 @@
-﻿using TStuff.Model.Attributes;
-using TStuff.Model.Data;
+﻿using TStuff.Domain.Attributes;
+using TStuff.Domain.Data;
 
 namespace TStuff.Infrastructure.Mongo.Tests
 {

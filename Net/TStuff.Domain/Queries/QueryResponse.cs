@@ -1,6 +1,6 @@
-﻿using TStuff.Model.Data;
+using TStuff.Domain.Data;
 
-namespace TStuff.Model.Queries
+namespace TStuff.Domain.Queries
 {
     public class QueryResponse<T> where T : Entity
     {

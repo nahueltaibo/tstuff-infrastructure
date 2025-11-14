@@ -1,5 +1,5 @@
-﻿using TStuff.Model.Data;
-using TStuff.Model.Attributes;
+﻿using TStuff.Domain.Data;
+using TStuff.Domain.Attributes;
 
 namespace TStuff.Presentation.WebApi.Tests.Model
 {

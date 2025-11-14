@@ -2,11 +2,10 @@
 using MongoDB.Driver;
 using TStuff.Infrastructure.Mongo.Repositories;
 using TStuff.Infrastructure.Mongo.Tests;
-using TStuff.Application.Abstractions;
 using TStuff.Application.Tests.Model;
-using TStuff.Model.Queries;
 using TStuff.Application.Services;
 using TStuff.Application.Abstractions.Services;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Tests.Services
 {

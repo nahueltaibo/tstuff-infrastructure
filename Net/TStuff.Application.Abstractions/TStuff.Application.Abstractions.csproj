@@ -13,6 +13,6 @@
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
+    <ProjectReference Include="..\TStuff.Domain\TStuff.Domain.csproj" />
   </ItemGroup>
 </Project>

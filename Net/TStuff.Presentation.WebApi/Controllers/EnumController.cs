@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TStuff.Application.Extensions;
 using TStuff.Presentation.WebApi.Abstractions;
 

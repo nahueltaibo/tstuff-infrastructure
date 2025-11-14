@@ -1,4 +1,4 @@
-﻿using TStuff.Model.Data;
+using TStuff.Domain.Data;
 
 namespace TStuff.Application.Abstractions.Services
 {

@@ -1,4 +1,4 @@
-﻿namespace TStuff.Model.Data
+﻿namespace TStuff.Domain.Data
 {
     public class UserEntity : Entity
     {

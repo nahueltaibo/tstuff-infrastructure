@@ -1,4 +1,4 @@
-﻿namespace TStuff.Model.Attributes
+namespace TStuff.Domain.Attributes
 {
     /// <summary>
     /// Use this attribute on your model classes to speficy the name of the table / collection in which the entities of this type will be stored.

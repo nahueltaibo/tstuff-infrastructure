@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Data;
-using TStuff.Model.Exceptions;
-using TStuff.Model.Queries;
+using TStuff.Domain.Data;
+using TStuff.Domain.Exceptions;
+using TStuff.Domain.Queries;
 using TStuff.Presentation.WebApi.Abstractions;
 
 namespace TStuff.Presentation.WebApi.Controllers

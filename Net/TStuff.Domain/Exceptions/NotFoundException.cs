@@ -1,4 +1,4 @@
-﻿namespace TStuff.Model.Exceptions
+namespace TStuff.Domain.Exceptions
 {
     public class NotFoundException : Exception
     {

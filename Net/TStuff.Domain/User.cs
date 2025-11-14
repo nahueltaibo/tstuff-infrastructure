@@ -1,8 +1,8 @@
 ﻿#nullable disable warnings
 
-using TStuff.Model.Data;
+using TStuff.Domain.Data;
 
-namespace TStuff.Model
+namespace TStuff.Domain
 {
     public class User : Entity
     {

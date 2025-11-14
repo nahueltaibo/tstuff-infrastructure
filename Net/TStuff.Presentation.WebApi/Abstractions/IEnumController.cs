@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TStuff.Presentation.WebApi.Controllers;
 
 namespace TStuff.Presentation.WebApi.Abstractions

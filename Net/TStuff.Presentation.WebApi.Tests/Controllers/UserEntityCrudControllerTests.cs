@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Exceptions;
+using TStuff.Domain.Exceptions;
 using TStuff.Presentation.WebApi.Controllers;
 using TStuff.Presentation.WebApi.Tests.Model;
 

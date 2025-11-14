@@ -1,4 +1,4 @@
-﻿namespace TStuff.Model.Queries
+namespace TStuff.Domain.Queries
 {
     public class QueryResponseMetadata
     {

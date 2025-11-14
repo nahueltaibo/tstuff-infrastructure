@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using TStuff.Model.Data;
+using Microsoft.EntityFrameworkCore;
+using TStuff.Domain.Data;
 
 namespace TStuff.Data.Sql
 {

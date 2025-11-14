@@ -1,8 +1,8 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Infrastructure.Repositories.Abstractions;
-using TStuff.Model.Data;
+using TStuff.Application.Abstractions.Repositories;
+using TStuff.Domain.Data;
 
 namespace TStuff.Infrastructure.Mongo.Repositories
 {

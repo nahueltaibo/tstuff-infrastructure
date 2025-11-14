@@ -1,9 +1,9 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
 using TStuff.Infrastructure.Mongo.Repositories;
-using TStuff.Infrastructure.Repositories.Abstractions;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Application.Services;
+using TStuff.Application.Abstractions.Repositories;
 
 namespace TStuff.Infrastructure.Mongo.Tests
 {

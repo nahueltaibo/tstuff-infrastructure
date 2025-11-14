@@ -1,8 +1,8 @@
-﻿using TStuff.Infrastructure.Repositories.Abstractions;
+using TStuff.Application.Abstractions.Repositories;
 using TStuff.Application.Extensions;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Data;
-using TStuff.Model.Queries;
+using TStuff.Domain.Data;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Services
 {
