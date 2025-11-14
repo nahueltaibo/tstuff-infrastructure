@@ -93,9 +93,9 @@ namespace TStuff.Notifications
                     $"See configuration examples at {DOCUMENTATION_URL}");
             }
 
-            //services.Configure<SmtpOptions>(smtpSection);
-            //services.AddScoped<IEmailService, SmtpEmailService>();
-            //services.AddScoped<IEmailSender, SmtpEmailSender>();
+            services.Configure<SmtpOptions>(smtpSection);
+            services.AddScoped<IEmailService, Email.Providers.Smtp.SmtpEmailService>();
+            services.AddScoped<IEmailSender, Email.Providers.Smtp.SmtpEmailSender>();
         }
 
         public static IServiceCollection AddTStuffNotificationsWithSendGrid(
