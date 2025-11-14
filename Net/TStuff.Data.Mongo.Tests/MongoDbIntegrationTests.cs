@@ -1,6 +1,6 @@
 ﻿using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson;
 

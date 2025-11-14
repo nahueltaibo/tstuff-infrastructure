@@ -1,5 +1,5 @@
 using TStuff.Application.Abstractions.Services;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using TStuff.Domain.Exceptions;
 
 namespace TStuff.Application.Abstractions.Authorization

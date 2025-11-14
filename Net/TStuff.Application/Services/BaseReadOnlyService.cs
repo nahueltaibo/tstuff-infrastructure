@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Services

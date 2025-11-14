@@ -2,7 +2,7 @@ using MongoDB.Driver;
 using System.Reflection;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Domain.Attributes;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 
 namespace TStuff.Infrastructure.Mongo.Repositories
 {

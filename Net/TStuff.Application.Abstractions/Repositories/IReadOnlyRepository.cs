@@ -1,4 +1,4 @@
-﻿using TStuff.Domain.Data;
+﻿using TStuff.Domain.Entities;
 
 namespace TStuff.Application.Abstractions.Repositories
 {

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using TStuff.Domain.Queries;
 
 namespace TStuff.Presentation.WebApi.Abstractions

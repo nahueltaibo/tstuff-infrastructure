@@ -1,5 +1,5 @@
 ﻿
-namespace TStuff.Domain.Data
+namespace TStuff.Domain.Entities
 {
     public class Entity
     {

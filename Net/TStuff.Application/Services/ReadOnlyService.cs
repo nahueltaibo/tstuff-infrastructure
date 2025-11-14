@@ -1,7 +1,7 @@
 using TStuff.Application.Abstractions.Repositories;
 using TStuff.Application.Extensions;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Services

@@ -1,4 +1,4 @@
-﻿using TStuff.Domain.Data;
+﻿using TStuff.Domain.Entities;
 using TStuff.Domain.Attributes;
 
 namespace TStuff.Presentation.WebApi.Tests.Model

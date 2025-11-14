@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using TStuff.Infrastructure.Mongo.Repositories;
 using TStuff.Application.Abstractions.Repositories;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 using MongoDB.Driver;
 using TStuff.Infrastructure.Mongo.Migrations;
 using Microsoft.Extensions.Hosting;
