@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Data.Sql\TStuff.Data.Sql.csproj" />
+    <ProjectReference Include="..\TStuff.Persistance.Sql\TStuff.Persistance.Sql.csproj" />
     <ProjectReference Include="..\TStuff.Domain\TStuff.Domain.csproj" />
   </ItemGroup>
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TStuff.Domain.Data;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Persistance.Sql
 {
     public class BaseDbContext : DbContext
     {

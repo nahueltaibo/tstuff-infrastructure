@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace TStuff.Data.Sql.Repositories
+namespace TStuff.Persistance.Sql.Repositories
 {
     public abstract class BaseSqlRepository
     {

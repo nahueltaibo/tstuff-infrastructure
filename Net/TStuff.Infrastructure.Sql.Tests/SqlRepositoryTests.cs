@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using TStuff.Data.Sql.Repositories;
+using TStuff.Persistance.Sql.Repositories;
 
-namespace TStuff.Data.Sql.Tests
+namespace TStuff.Persistance.Sql.Tests
 {
     [TestFixture]
     internal class SqlRepositoryTests

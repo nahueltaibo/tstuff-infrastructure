@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using TStuff.Application.Abstractions.Repositories;
-using TStuff.Data.Sql.Repositories;
+using TStuff.Persistance.Sql.Repositories;
 
-namespace TStuff.Data.Sql
+namespace TStuff.Persistance.Sql
 {
     public static class ConfigurationExtensions
     {

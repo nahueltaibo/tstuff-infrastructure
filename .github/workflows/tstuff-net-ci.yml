@@ -57,20 +57,20 @@ jobs:
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
-        - name: Process TStuff.Data.Mongo
+        - name: Process TStuff.Infrastructure.Mongo
           uses: ./.github/actions/build-test-pack-publish
           with:
-            project-path: './Net/TStuff.Data.Mongo/TStuff.Data.Mongo.csproj'
-            project-name: 'TStuff.Data.Mongo'
-            test-project-path: './Net/TStuff.Data.Mongo.Tests/TStuff.Data.Mongo.Tests.csproj'
+            project-path: './Net/TStuff.Infrastructure.Mongo/TStuff.Infrastructure.Mongo.csproj'
+            project-name: 'TStuff.Infrastructure.Mongo'
+            test-project-path: './Net/TStuff.Infrastructure.Mongo.Tests/TStuff.Infrastructure.Mongo.Tests.csproj'
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
-        # - name: Process TStuff.Data.Sql
+        # - name: Process TStuff.Persistance.Sql
         #   uses: ./.github/actions/build-test-pack-publish
         #   with:
-        #     project-path: './Net/TStuff.Data.Sql/TStuff.Data.Sql.csproj'
-        #     project-name: 'TStuff.Data.Sql'
+        #     project-path: './Net/TStuff.Persistance.Sql/TStuff.Persistance.Sql.csproj'
+        #     project-name: 'TStuff.Persistance.Sql'
         #     cd-pat: ${{ secrets.CD_PAT }}
         #     github-token: ${{ secrets.GITHUB_TOKEN }}
 

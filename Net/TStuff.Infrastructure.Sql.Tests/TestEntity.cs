@@ -1,6 +1,6 @@
 ﻿using TStuff.Model.Data;
 
-namespace TStuff.Data.Sql.Tests
+namespace TStuff.Persistance.Sql.Tests
 {
     internal class TestEntity : Entity
     {

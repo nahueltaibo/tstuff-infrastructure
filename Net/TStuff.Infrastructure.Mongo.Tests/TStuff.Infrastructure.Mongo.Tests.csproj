@@ -23,7 +23,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TStuff.Application\TStuff.Application.csproj" />
-    <ProjectReference Include="..\TStuff.Data.Mongo\TStuff.Infrastructure.Mongo.csproj" />
+    <ProjectReference Include="..\TStuff.Infrastructure.Mongo\TStuff.Infrastructure.Mongo.csproj" />
     <ProjectReference Include="..\TStuff.Domain\TStuff.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>

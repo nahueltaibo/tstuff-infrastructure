@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace TStuff.Data.Sql.Tests
+namespace TStuff.Persistance.Sql.Tests
 {
     internal class TestDbContext : DbContext
     {
