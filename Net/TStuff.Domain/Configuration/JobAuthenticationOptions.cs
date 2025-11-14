@@ -1,4 +1,4 @@
-namespace TStuff.Model.Configuration
+namespace TStuff.Domain.Configuration
 {
     public class JobAuthenticationOptions
     {

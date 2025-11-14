@@ -17,6 +17,5 @@
   <ItemGroup>
     <ProjectReference Include="..\TStuff.Application.Abstractions\TStuff.Application.Abstractions.csproj" />
     <ProjectReference Include="..\TStuff.Domain\TStuff.Domain.csproj" />
-    <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
   </ItemGroup>
 </Project>
