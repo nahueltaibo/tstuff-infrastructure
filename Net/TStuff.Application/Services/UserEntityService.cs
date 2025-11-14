@@ -1,4 +1,4 @@
-﻿using TStuff.Data.Repositories.Abstractions;
+﻿using TStuff.Infrastructure.Repositories.Abstractions;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Model.Data;
 using TStuff.Model.Exceptions;

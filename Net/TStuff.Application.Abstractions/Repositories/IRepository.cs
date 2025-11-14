@@ -1,7 +1,7 @@
 ﻿using System.Linq.Expressions;
 using TStuff.Model.Data;
 
-namespace TStuff.Data.Repositories.Abstractions
+namespace TStuff.Infrastructure.Repositories.Abstractions
 {
     public interface IRepository<E> : IReadOnlyRepository<E> where E : Entity
     {

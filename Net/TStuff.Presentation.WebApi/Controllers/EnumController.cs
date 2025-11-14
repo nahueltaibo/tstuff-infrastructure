@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Application.Extensions;
-using TStuff.WebApi.Abstractions;
+using TStuff.Presentation.WebApi.Abstractions;
 
-namespace TStuff.WebApi.Controllers
+namespace TStuff.Presentation.WebApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]

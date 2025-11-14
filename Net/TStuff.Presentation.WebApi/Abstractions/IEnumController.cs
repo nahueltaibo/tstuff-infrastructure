@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TStuff.WebApi.Controllers;
+using TStuff.Presentation.WebApi.Controllers;
 
-namespace TStuff.WebApi.Abstractions
+namespace TStuff.Presentation.WebApi.Abstractions
 {
     public interface IEnumController<TEnum> where TEnum : Enum
     {

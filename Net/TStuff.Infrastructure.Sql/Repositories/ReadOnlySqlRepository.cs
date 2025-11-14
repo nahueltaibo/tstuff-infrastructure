@@ -37,5 +37,15 @@ namespace TStuff.Data.Sql.Repositories
         {
             return _context.Set<E>().AsQueryable();
         }
+
+        public Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IEnumerable<E> GetByIds(IEnumerable<string> ids)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
-using TStuff.Data.Mongo.Repositories;
-using TStuff.Data.Mongo.Tests;
+using TStuff.Infrastructure.Mongo.Repositories;
+using TStuff.Infrastructure.Mongo.Tests;
 using TStuff.Application.Abstractions;
 using TStuff.Application.Tests.Model;
 using TStuff.Model.Queries;

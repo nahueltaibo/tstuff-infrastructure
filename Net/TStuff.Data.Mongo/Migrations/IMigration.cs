@@ -1,6 +1,6 @@
 using MongoDB.Driver;
 
-namespace TStuff.Data.Mongo.Migrations
+namespace TStuff.Infrastructure.Mongo.Migrations
 {
     public interface IMigration
     {

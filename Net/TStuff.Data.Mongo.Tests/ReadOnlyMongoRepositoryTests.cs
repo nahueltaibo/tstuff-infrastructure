@@ -1,11 +1,11 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Driver;
-using TStuff.Data.Mongo.Repositories;
-using TStuff.Data.Repositories.Abstractions;
+using TStuff.Infrastructure.Mongo.Repositories;
+using TStuff.Infrastructure.Repositories.Abstractions;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Application.Services;
 
-namespace TStuff.Data.Mongo.Tests
+namespace TStuff.Infrastructure.Mongo.Tests
 {
     [TestFixture]
     public class ReadOnlyMongoRepositoryTests : MongoDbIntegrationTests

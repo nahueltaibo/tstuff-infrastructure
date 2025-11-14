@@ -1,7 +1,7 @@
 ﻿using TStuff.Model.Data;
 using TStuff.Model.Attributes;
 
-namespace TStuff.WebApi.Tests.Model
+namespace TStuff.Presentation.WebApi.Tests.Model
 {
     [StoredIn("test-user-entities")]
     public class TestUserEntity : UserEntity

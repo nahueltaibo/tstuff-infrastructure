@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TStuff.Model.Data;
 
-namespace TStuff.WebApi.Abstractions
+namespace TStuff.Presentation.WebApi.Abstractions
 {
     public interface ICrudController<E> : IReadOnlyController<E> where E : Entity
     {

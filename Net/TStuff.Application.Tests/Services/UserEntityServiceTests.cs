@@ -1,6 +1,6 @@
 using Moq;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Data.Repositories.Abstractions;
+using TStuff.Infrastructure.Repositories.Abstractions;
 using TStuff.Application.Tests.Model;
 using TStuff.Application.Services;
 

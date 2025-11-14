@@ -2,7 +2,7 @@
 using TStuff.Model.Data;
 using TStuff.Model.Queries;
 
-namespace TStuff.WebApi.Abstractions
+namespace TStuff.Presentation.WebApi.Abstractions
 {
     public interface IReadOnlyController<E> where E : Entity
     {

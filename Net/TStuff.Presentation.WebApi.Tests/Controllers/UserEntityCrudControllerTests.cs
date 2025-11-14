@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Model.Exceptions;
-using TStuff.WebApi.Controllers;
-using TStuff.WebApi.Tests.Model;
+using TStuff.Presentation.WebApi.Controllers;
+using TStuff.Presentation.WebApi.Tests.Model;
 
-namespace TStuff.WebApi.Tests.Controllers
+namespace TStuff.Presentation.WebApi.Tests.Controllers
 {
     [TestFixture]
     public class UserEntityCrudControllerTests
