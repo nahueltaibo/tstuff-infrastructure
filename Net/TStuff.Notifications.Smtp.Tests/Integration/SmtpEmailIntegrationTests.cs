@@ -42,15 +42,15 @@ namespace TStuff.Notifications.Smtp.Tests.Integration
 
             var emailOptions = new EmailOptions
             {
-                NoReplyEmail = "no-reply@test.local",
-                NoReplyName = "TStuff Test"
+                NoReplyEmail = "no-reply@pricehunter.ca",
+                NoReplyName = "Price Hunter"
             };
 
             var sender = new SmtpEmailSender(Options.Create(smtpOptions));
             var renderer = new RazorEmailTemplateRenderer();
             _emailService = new SmtpEmailService(
-                sender, 
-                Options.Create(emailOptions), 
+                sender,
+                Options.Create(emailOptions),
                 renderer);
         }
 
@@ -60,9 +60,9 @@ namespace TStuff.Notifications.Smtp.Tests.Integration
             // Arrange
             var email = new Models.Email
             {
-                To = new List<MailBox> 
-                { 
-                    new() { Email = "test@example.com", Name = "Test User" } 
+                To = new List<MailBox>
+                {
+                    new() { Email = "test@example.com", Name = "Test User" }
                 },
                 Subject = "Plain Text Test Email",
                 Body = "This is a plain text test email sent from TStuff integration tests.",
@@ -83,12 +83,12 @@ namespace TStuff.Notifications.Smtp.Tests.Integration
             // Arrange
             var email = new Models.Email
             {
-                To = new List<MailBox> 
-                { 
-                    new() { Email = "test@example.com", Name = "Test User" } 
+                To = new List<MailBox>
+                {
+                    new() { Email = "nahueltaibo@gmail.com", Name = "Nahuel Taibo" },
                 },
                 Subject = "HTML Test Email",
-                Body = "<html><body><h1>Test Email</h1><p>This is an <strong>HTML</strong> test email.</p></body></html>",
+                Body = "<html><body><h1>Test Email</h1><p>This is an <strong>HTML</strong> test email.</p><p>Timestamp: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "</p></body></html>",
                 IsHtml = true
             };
 
@@ -105,8 +105,8 @@ namespace TStuff.Notifications.Smtp.Tests.Integration
             // Arrange
             var email = new Models.Email
             {
-                To = new List<MailBox> 
-                { 
+                To = new List<MailBox>
+                {
                     new() { Email = "user1@example.com", Name = "User 1" },
                     new() { Email = "user2@example.com", Name = "User 2" }
                 },
@@ -132,9 +132,9 @@ namespace TStuff.Notifications.Smtp.Tests.Integration
             // Arrange
             var email = new Models.Email
             {
-                To = new List<MailBox> 
-                { 
-                    new() { Email = "test@example.com", Name = "Test User" } 
+                To = new List<MailBox>
+                {
+                    new() { Email = "test@example.com", Name = "Test User" }
                 },
                 Subject = "Templated Email Test"
             };
