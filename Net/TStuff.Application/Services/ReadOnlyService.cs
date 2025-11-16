@@ -30,21 +30,26 @@ namespace TStuff.Application.Services
             // Set default query parameters if not provided
             requestParameters ??= new QueryParameters();
 
-            // Get IQueryable of entities
+            // Get IQueryable of entities - this is still deferred execution
             var query = repository
                 .GetAll();
 
+            // Apply query operations - these build the expression tree for MongoDB
             query = query.ApplySearchTerm(requestParameters.SearchTerm);
             query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
             query = query.ApplySorting(DeserializeSort(requestParameters.Sort));
 
-            // Get total count before pagination
+            // Get total count before pagination - this executes a count query in MongoDB
             var totalCount = query.Count();
 
+            // Apply pagination - limits the data retrieved from MongoDB
             query = query.ApplyPaging(requestParameters.Page ?? QueryParameters.DefaultPage, requestParameters.PageSize ?? QueryParameters.DefaultPageSize);
 
-            // Execute query to retrieve paginated data
+            // Execute query to retrieve paginated data - this is where MongoDB query executes
             var data = query.ToList();
+
+            // Process encryption on the materialized results
+            data = ProcessQueryResults(data);
 
             // Construct and return QueryResponse
             var response = new QueryResponse<E>
@@ -60,6 +65,17 @@ namespace TStuff.Application.Services
             };
 
             return await Task.FromResult(response);
+        }
+
+        /// <summary>
+        /// Process query results after materialization (e.g., encryption/decryption)
+        /// Override in derived classes if custom post-processing is needed
+        /// </summary>
+        protected virtual List<E> ProcessQueryResults(List<E> data)
+        {
+            // Use repository's post-processing method (e.g., for decryption)
+            repository.PostProcessQueryResults(data);
+            return data;
         }
     }
 }

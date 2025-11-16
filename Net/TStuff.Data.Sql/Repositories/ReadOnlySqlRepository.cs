@@ -37,5 +37,25 @@ namespace TStuff.Data.Sql.Repositories
         {
             return _context.Set<E>().AsQueryable();
         }
+
+        public virtual Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids)
+        {
+            throw new NotImplementedException("Use GetByIdsAsync(IList<int> ids) instead");
+        }
+
+        public virtual IEnumerable<E> GetByIds(IEnumerable<string> ids)
+        {
+            throw new NotImplementedException("Use GetByIdsAsync(IList<int> ids) instead");
+        }
+
+        /// <summary>
+        /// Post-process query results after materialization
+        /// SQL repositories typically don't need post-processing
+        /// </summary>
+        public virtual void PostProcessQueryResults(IEnumerable<E> entities)
+        {
+            // SQL repositories don't have encryption like MongoDB
+            // Override in derived classes if needed
+        }
     }
 }

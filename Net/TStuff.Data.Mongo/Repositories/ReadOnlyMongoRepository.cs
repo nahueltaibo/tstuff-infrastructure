@@ -14,9 +14,31 @@ namespace TStuff.Data.Mongo.Repositories
 
         public IQueryable<E> GetAll()
         {
-            var results = collection.AsQueryable().ToList();
-            results.ForEach(e => ProcessEncryption(e, false));
-            return results.AsQueryable();
+            // Return the queryable without materializing - this allows MongoDB to handle filtering/sorting/pagination
+            // Note: Encryption will be processed after query execution in the service layer
+            return collection.AsQueryable();
+        }
+
+        /// <summary>
+        /// Process encryption/decryption on a collection of entities.
+        /// This should be called after query materialization to handle encrypted properties.
+        /// </summary>
+        /// <param name="entities">The collection of entities to process</param>
+        /// <param name="encrypt">True to encrypt, false to decrypt</param>
+        public void ProcessEncryptionOnCollection(IEnumerable<E> entities, bool encrypt = false)
+        {
+            foreach (var entity in entities)
+            {
+                ProcessEncryption(entity, encrypt);
+            }
+        }
+
+        /// <summary>
+        /// Post-process query results after materialization - decrypts encrypted fields
+        /// </summary>
+        public void PostProcessQueryResults(IEnumerable<E> entities)
+        {
+            ProcessEncryptionOnCollection(entities, encrypt: false);
         }
 
         public E? GetById(string id)
