@@ -50,8 +50,11 @@ namespace TStuff.Application.Services
 
             query = query.ApplyPaging(requestParameters.Page ?? QueryParameters.DefaultPage, requestParameters.PageSize ?? QueryParameters.DefaultPageSize);
 
-            // Execute query to retrieve paginated data
+            // Execute query to retrieve paginated data - this is where MongoDB query executes
             var data = query.ToList();
+
+            // Process encryption on the materialized results
+            data = ProcessQueryResults(data);
 
             // Construct and return QueryResponse
             var response = new QueryResponse<UE>
@@ -79,6 +82,17 @@ namespace TStuff.Application.Services
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Process query results after materialization (e.g., encryption/decryption)
+        /// Override in derived classes if custom post-processing is needed
+        /// </summary>
+        protected virtual List<UE> ProcessQueryResults(List<UE> data)
+        {
+            // Use repository's post-processing method (e.g., for decryption)
+            repository.PostProcessQueryResults(data);
+            return data;
         }
     }
 }
