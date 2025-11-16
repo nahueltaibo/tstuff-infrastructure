@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using SendGrid;
 using SendGrid.Helpers.Mail;
-using TStuff.Model;
+using TStuff.Domain;
 using TStuff.Notifications.Configuration;
 using TStuff.Notifications.Models;
 

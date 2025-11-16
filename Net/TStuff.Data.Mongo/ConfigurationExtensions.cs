@@ -1,16 +1,16 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
-using TStuff.Data.Mongo.Repositories;
-using TStuff.Data.Repositories.Abstractions;
-using TStuff.Model.Data;
+using TStuff.Infrastructure.Mongo.Repositories;
+using TStuff.Application.Abstractions.Repositories;
+using TStuff.Domain.Entities;
 using MongoDB.Driver;
-using TStuff.Data.Mongo.Migrations;
+using TStuff.Infrastructure.Mongo.Migrations;
 using Microsoft.Extensions.Hosting;
 
-namespace TStuff.Data.Mongo
+namespace TStuff.Infrastructure.Mongo
 {
     public static class ConfigurationExtensions
     {

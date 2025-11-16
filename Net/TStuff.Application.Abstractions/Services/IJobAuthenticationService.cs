@@ -1,4 +1,4 @@
-﻿namespace TStuff.Application.Abstractions.Services
+namespace TStuff.Application.Abstractions.Services
 {
     public interface IJobAuthenticationService
     {

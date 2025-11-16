@@ -1,5 +1,5 @@
-﻿using TStuff.Model.Data;
-using TStuff.Model.Attributes;
+﻿using TStuff.Domain.Entities;
+using TStuff.Domain.Attributes;
 
 namespace TStuff.Application.Tests.Model
 {

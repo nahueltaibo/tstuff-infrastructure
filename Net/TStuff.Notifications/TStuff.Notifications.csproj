@@ -12,6 +12,6 @@
     <PackageReference Include="MailKit" Version="4.14.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\TStuff.Model\TStuff.Model.csproj" />
+    <ProjectReference Include="..\TStuff.Domain\TStuff.Domain.csproj" />
   </ItemGroup>
 </Project>

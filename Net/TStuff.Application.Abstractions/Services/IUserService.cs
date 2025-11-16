@@ -1,5 +1,5 @@
-﻿using TStuff.Model;
-using TStuff.Model.Queries;
+using TStuff.Domain;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Abstractions.Services
 {

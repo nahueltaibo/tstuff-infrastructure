@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Linq.Expressions;
 using System.Reflection;
-using TStuff.Model.Attributes;
-using TStuff.Model.Queries;
+using TStuff.Domain.Attributes;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Extensions
 {

@@ -1,10 +1,10 @@
 ﻿using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization;
-using TStuff.Model.Data;
+using TStuff.Domain.Entities;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson;
 
-namespace TStuff.Data.Mongo.Tests
+namespace TStuff.Infrastructure.Mongo.Tests
 {
     public class MongoDbIntegrationTests
     {

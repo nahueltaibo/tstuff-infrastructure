@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Configuration;
+using TStuff.Domain.Configuration;
 
 namespace TStuff.Application.Services
 {

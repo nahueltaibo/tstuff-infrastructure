@@ -1,10 +1,10 @@
-﻿using MongoDB.Driver;
+using MongoDB.Driver;
 using System.Reflection;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Attributes;
-using TStuff.Model.Data;
+using TStuff.Domain.Attributes;
+using TStuff.Domain.Entities;
 
-namespace TStuff.Data.Mongo.Repositories
+namespace TStuff.Infrastructure.Mongo.Repositories
 {
     /// <summary>
     /// Implements the basic functionality for a Mongo Repository that handles the collection of entities of type E.

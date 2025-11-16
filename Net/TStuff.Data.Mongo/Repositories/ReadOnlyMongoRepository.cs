@@ -1,9 +1,9 @@
-﻿using MongoDB.Driver;
+using MongoDB.Driver;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Data.Repositories.Abstractions;
-using TStuff.Model.Data;
+using TStuff.Application.Abstractions.Repositories;
+using TStuff.Domain.Entities;
 
-namespace TStuff.Data.Mongo.Repositories
+namespace TStuff.Infrastructure.Mongo.Repositories
 {
     public class ReadOnlyMongoRepository<E> : BaseMongoRepository<E>, IReadOnlyRepository<E> where E : Entity
     {

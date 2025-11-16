@@ -1,6 +1,6 @@
-﻿using TStuff.Model.Data;
+﻿using TStuff.Domain.Entities;
 
-namespace TStuff.Data.Repositories.Abstractions
+namespace TStuff.Application.Abstractions.Repositories
 {
     public interface IReadOnlyRepository<E> where E : Entity
     {

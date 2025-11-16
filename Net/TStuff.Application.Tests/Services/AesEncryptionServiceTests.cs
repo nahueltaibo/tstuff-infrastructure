@@ -1,6 +1,6 @@
 using TStuff.Application.Services;
 using TStuff.Application.Tests.Model;
-using TStuff.Model.Attributes;
+using TStuff.Domain.Attributes;
 
 namespace TStuff.Application.Tests.Services
 {

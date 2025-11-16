@@ -1,7 +1,7 @@
-﻿using TStuff.Data.Repositories.Abstractions;
+using TStuff.Application.Abstractions.Repositories;
 using TStuff.Application.Abstractions.Services;
-using TStuff.Model.Data;
-using TStuff.Model.Exceptions;
+using TStuff.Domain.Entities;
+using TStuff.Domain.Exceptions;
 
 namespace TStuff.Application.Services
 {
