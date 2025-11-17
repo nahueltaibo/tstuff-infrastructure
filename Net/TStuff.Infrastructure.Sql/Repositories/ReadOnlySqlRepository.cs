@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TStuff.Application.Abstractions.Repositories;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 
 namespace TStuff.Data.Sql.Repositories
 {
@@ -25,7 +25,7 @@ namespace TStuff.Data.Sql.Repositories
         }
 
         public virtual async Task<IEnumerable<E>> 
-            GetByIdsAsync(IList<int> ids)
+            GetByIdsAsync(IList<string> ids)
         {
             return await _context
                 .Set<E>()
