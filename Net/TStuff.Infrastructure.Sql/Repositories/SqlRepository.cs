@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TStuff.Application.Abstractions.Repositories;
-using TStuff.Domain.Data;
+using TStuff.Domain.Entities;
 
 namespace TStuff.Data.Sql.Repositories
 {
