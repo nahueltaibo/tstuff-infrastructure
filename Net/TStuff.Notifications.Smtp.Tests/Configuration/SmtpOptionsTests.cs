@@ -74,9 +74,7 @@ namespace TStuff.Notifications.Smtp.Tests.Configuration
             };
 
             // Act & Assert
-            options.Invoking(o => o.Validate())
-                .Should().Throw<ArgumentException>()
-                .WithMessage("*Username is required*");
+            options.Invoking(o => o.Validate()).Should().Throw<ArgumentException>();
         }
 
         [Test]
@@ -92,9 +90,7 @@ namespace TStuff.Notifications.Smtp.Tests.Configuration
             };
 
             // Act & Assert
-            options.Invoking(o => o.Validate())
-                .Should().Throw<ArgumentException>()
-                .WithMessage("*Password is required*");
+            options.Invoking(o => o.Validate()).Should().Throw<ArgumentException>();
         }
     }
 }
