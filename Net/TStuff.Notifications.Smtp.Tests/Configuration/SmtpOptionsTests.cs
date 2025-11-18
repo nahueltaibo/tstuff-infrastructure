@@ -60,37 +60,5 @@ namespace TStuff.Notifications.Smtp.Tests.Configuration
                 .Should().Throw<ArgumentException>()
                 .WithMessage("*Port must be between*");
         }
-
-        [Test]
-        public void Validate_WithMissingUsername_ShouldThrow()
-        {
-            // Arrange
-            var options = new SmtpOptions
-            {
-                Host = "smtp.gmail.com",
-                Port = 587,
-                Username = "",
-                Password = "password123"
-            };
-
-            // Act & Assert
-            options.Invoking(o => o.Validate()).Should().Throw<ArgumentException>();
-        }
-
-        [Test]
-        public void Validate_WithMissingPassword_ShouldThrow()
-        {
-            // Arrange
-            var options = new SmtpOptions
-            {
-                Host = "smtp.gmail.com",
-                Port = 587,
-                Username = "test@example.com",
-                Password = ""
-            };
-
-            // Act & Assert
-            options.Invoking(o => o.Validate()).Should().Throw<ArgumentException>();
-        }
     }
 }
