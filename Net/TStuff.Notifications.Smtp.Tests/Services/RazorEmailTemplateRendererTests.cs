@@ -106,7 +106,7 @@ namespace TStuff.Notifications.Smtp.Tests.Services
 
             // Assert - Second call should be faster (though this is not a guarantee in all environments)
             // We just verify it doesn't throw and completes successfully
-            secondCallTime.Should().BeGreaterOrEqualTo(0);
+            Assert.That(secondCallTime, Is.GreaterThanOrEqualTo(0));
         }
     }
 }
