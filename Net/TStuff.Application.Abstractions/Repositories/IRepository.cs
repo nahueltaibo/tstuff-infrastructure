@@ -21,6 +21,10 @@ namespace TStuff.Application.Abstractions.Repositories
 
         Task UpdateRangeAsync(IEnumerable<E> entities);
 
+        Task UpsertAsync(E entity);
+
+        Task UpsertRangeAsync(IEnumerable<E> entities);
+
         void Delete(E entity);
 
         Task DeleteAsync(E entity);

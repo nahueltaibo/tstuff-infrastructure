@@ -121,5 +121,40 @@ namespace TStuff.Infrastructure.Mongo.Repositories
             var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
             await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
         }
+
+        public async Task UpsertAsync(E entity)
+        {
+            // If entity has no ID, it's new - insert it
+            if (string.IsNullOrEmpty(entity.Id))
+            {
+                await AddAsync(entity);
+            }
+            else
+            {
+                // Entity has ID - update it
+                await UpdateAsync(entity);
+            }
+        }
+
+        public async Task UpsertRangeAsync(IEnumerable<E> entities)
+        {
+            var entitiesList = entities.ToList();
+            
+            // Separate entities by whether they have an ID or not
+            var newEntities = entitiesList.Where(e => string.IsNullOrEmpty(e.Id)).ToList();
+            var existingEntities = entitiesList.Where(e => !string.IsNullOrEmpty(e.Id)).ToList();
+
+            // Insert new entities
+            if (newEntities.Any())
+            {
+                await AddRangeAsync(newEntities);
+            }
+
+            // Update existing entities
+            if (existingEntities.Any())
+            {
+                await UpdateRangeAsync(existingEntities);
+            }
+        }
     }
 }
