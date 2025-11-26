@@ -30,5 +30,7 @@ namespace TStuff.Application.Abstractions.Repositories
         Task DeleteAsync(E entity);
 
         Task DeleteRangeAsync(IEnumerable<E> entities);
+
+        Task DeleteRangeAsync(IEnumerable<string> entityIds);
     }
 }
