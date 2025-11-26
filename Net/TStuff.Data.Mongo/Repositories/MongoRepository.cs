@@ -8,7 +8,7 @@ namespace TStuff.Infrastructure.Mongo.Repositories
 {
     public class MongoRepository<E> : ReadOnlyMongoRepository<E>, IRepository<E> where E : Entity
     {
-        public MongoRepository(IMongoDatabase database, IEncryptionService? encryptionService = null) 
+        public MongoRepository(IMongoDatabase database, IEncryptionService? encryptionService = null)
             : base(database, encryptionService)
         {
         }
@@ -68,7 +68,17 @@ namespace TStuff.Infrastructure.Mongo.Repositories
         public async Task DeleteRangeAsync(IEnumerable<E> entities)
         {
             var ids = entities.Select(e => e.Id);
-            var filter = Builders<E>.Filter.In(e => e.Id, ids);
+            await this.DeleteRangeAsync(ids);
+        }
+
+        public async Task DeleteRangeAsync(IEnumerable<string> entityIds)
+        {
+            if (entityIds == null || !entityIds.Any())
+            {
+                return;
+            }
+
+            var filter = Builders<E>.Filter.In(p => p.Id, entityIds);
             await collection.DeleteManyAsync(filter);
         }
 
@@ -139,7 +149,7 @@ namespace TStuff.Infrastructure.Mongo.Repositories
         public async Task UpsertRangeAsync(IEnumerable<E> entities)
         {
             var entitiesList = entities.ToList();
-            
+
             // Separate entities by whether they have an ID or not
             var newEntities = entitiesList.Where(e => string.IsNullOrEmpty(e.Id)).ToList();
             var existingEntities = entitiesList.Where(e => !string.IsNullOrEmpty(e.Id)).ToList();
