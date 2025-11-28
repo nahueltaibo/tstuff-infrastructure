@@ -119,5 +119,50 @@ namespace TStuff.Infrastructure.Data.Postgres.Tests
             // Assert
             Assert.That(result, Is.Empty);
         }
+
+        [Test]
+        public async Task PostProcessQueryResults_DecryptsEncryptedFields_AfterQueryMaterialization()
+        {
+            // Arrange - Use seed repository to store encrypted data
+            var sensitiveData1 = "SuperSecretPassword123";
+            var sensitiveData2 = "AnotherSecretValue456";
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Name = "Entity 1", SensitiveData = sensitiveData1 },
+                new TestEntity { Name = "Entity 2", SensitiveData = sensitiveData2 }
+            };
+            
+            await _seedRepository.AddRangeAsync(entities);
+
+            // Act - Use GetAll() with LINQ query and materialize results
+            var query = _repository.GetAll().Where(e => e.Name.StartsWith("Entity"));
+            var results = query.ToList();
+            
+            // At this point, the encrypted fields contain encrypted data from the database
+            // Call PostProcessQueryResults to decrypt them
+            _repository.PostProcessQueryResults(results);
+
+            // Assert - Verify decryption was performed correctly
+            Assert.That(results.Count, Is.EqualTo(2));
+            
+            var result1 = results.First(e => e.Name == "Entity 1");
+            var result2 = results.First(e => e.Name == "Entity 2");
+            
+            Assert.That(result1.SensitiveData, Is.EqualTo(sensitiveData1));
+            Assert.That(result2.SensitiveData, Is.EqualTo(sensitiveData2));
+        }
+
+        [Test]
+        public async Task PostProcessQueryResults_HandlesEmptyCollection()
+        {
+            // Arrange - No data in database
+
+            // Act - Get empty results and call PostProcessQueryResults
+            var results = _repository.GetAll().ToList();
+            _repository.PostProcessQueryResults(results);
+
+            // Assert - Should not throw and results should be empty
+            Assert.That(results, Is.Empty);
+        }
     }
 }
