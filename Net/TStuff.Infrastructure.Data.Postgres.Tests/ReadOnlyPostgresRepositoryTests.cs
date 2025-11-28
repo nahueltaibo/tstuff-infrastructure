@@ -119,5 +119,68 @@ namespace TStuff.Infrastructure.Data.Postgres.Tests
             // Assert
             Assert.That(result, Is.Empty);
         }
+
+        [Test]
+        public async Task PostProcessQueryResults_DecryptsEncryptedFields()
+        {
+            // Arrange - Add entities directly through context to simulate encrypted storage
+            var originalSecret = "MySecretData";
+            var entity = new TestEntity { Name = "Entity with encrypted data", SensitiveData = originalSecret };
+            
+            // Use seed repository to add entity (encrypts the data)
+            await _seedRepository.AddAsync(entity);
+            var entityId = entity.Id!;
+            
+            // Dispose and recreate to clear any cached decrypted data
+            _context.Dispose();
+            _context = CreateDbContext();
+            var readOnlyRepository = new ReadOnlyPostgresRepository<TestEntity>(_context, _encryptionService);
+
+            // Act - Use GetAll() which doesn't automatically decrypt, then call PostProcessQueryResults
+            var results = readOnlyRepository.GetAll().Where(e => e.Id == entityId).ToList();
+            
+            // Before post-processing, data should be encrypted (different from original)
+            Assert.That(results[0].SensitiveData, Is.Not.EqualTo(originalSecret), 
+                "SensitiveData should be encrypted before post-processing");
+            
+            // Post-process to decrypt
+            readOnlyRepository.PostProcessQueryResults(results);
+
+            // Assert - After post-processing, data should be decrypted
+            Assert.That(results[0].SensitiveData, Is.EqualTo(originalSecret),
+                "SensitiveData should be decrypted after post-processing");
+        }
+
+        [Test]
+        public async Task PostProcessQueryResults_HandlesMultipleEntities()
+        {
+            // Arrange
+            var entities = new List<TestEntity>
+            {
+                new TestEntity { Name = "Entity 1", SensitiveData = "Secret1" },
+                new TestEntity { Name = "Entity 2", SensitiveData = "Secret2" },
+                new TestEntity { Name = "Entity 3", SensitiveData = "Secret3" }
+            };
+            
+            await _seedRepository.AddRangeAsync(entities);
+            var entityIds = entities.Select(e => e.Id!).ToList();
+            
+            // Dispose and recreate to clear any cached decrypted data
+            _context.Dispose();
+            _context = CreateDbContext();
+            var readOnlyRepository = new ReadOnlyPostgresRepository<TestEntity>(_context, _encryptionService);
+
+            // Act - Use GetAll() and then post-process
+            var results = readOnlyRepository.GetAll().Where(e => entityIds.Contains(e.Id!)).ToList();
+            
+            // Post-process to decrypt
+            readOnlyRepository.PostProcessQueryResults(results);
+
+            // Assert - All entities should be decrypted with correct values
+            Assert.That(results.Count, Is.EqualTo(3));
+            Assert.That(results.Any(r => r.SensitiveData == "Secret1"), Is.True);
+            Assert.That(results.Any(r => r.SensitiveData == "Secret2"), Is.True);
+            Assert.That(results.Any(r => r.SensitiveData == "Secret3"), Is.True);
+        }
     }
 }

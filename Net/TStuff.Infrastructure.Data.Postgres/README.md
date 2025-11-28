@@ -438,7 +438,7 @@ docker-compose up -d
 ### Running Tests
 
 The tests will automatically:
-1. Create the `tstuff-integration-tests` database if it doesn't exist
+1. Create the `tstuff_integration_tests` database if it doesn't exist
 2. Enable required PostgreSQL extensions (`uuid-ossp`)
 3. Create test tables with proper schema
 4. Run all test cases
@@ -504,7 +504,7 @@ public class MyRepositoryTests : PostgresDbIntegrationTests
 
 The default connection string is:
 ```
-Host=localhost;Port=5432;Database=tstuff-integration-tests;Username=postgres;Password=postgres
+Host=localhost;Port=5432;Database=tstuff_integration_tests;Username=postgres;Password=postgres
 ```
 
 To use a different configuration, modify `PostgresDbIntegrationTests.ConnectionString` constant.

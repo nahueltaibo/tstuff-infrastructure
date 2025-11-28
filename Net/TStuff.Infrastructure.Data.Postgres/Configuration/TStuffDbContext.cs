@@ -18,16 +18,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Configuration
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configure all Entity-derived types
-            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
-            {
-                var clrType = entityType.ClrType;
-                
-                // Only configure types that inherit from Entity
-                if (!typeof(Entity).IsAssignableFrom(clrType) || clrType.IsAbstract)
-                    continue;
+            // Configure all Entity-derived types using Select for clarity
+            var entityTypes = modelBuilder.Model.GetEntityTypes()
+                .Select(et => new { EntityType = et, ClrType = et.ClrType })
+                .Where(x => typeof(Entity).IsAssignableFrom(x.ClrType) && !x.ClrType.IsAbstract);
 
-                var entity = modelBuilder.Entity(clrType);
+            foreach (var x in entityTypes)
+            {
+                var entity = modelBuilder.Entity(x.ClrType);
                 
                 // Configure Id as primary key with gen_random_uuid() default value
                 // Use a value converter to map string Id to UUID in database
@@ -35,11 +33,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Configuration
                     v => string.IsNullOrEmpty(v) ? Guid.Empty : Guid.Parse(v),
                     v => v.ToString());
 
-                entity.Property("Id")
+                var idProperty = entity.Property("Id")
                     .HasColumnType("uuid")
                     .HasDefaultValueSql("gen_random_uuid()")
                     .HasConversion(converter)
                     .IsRequired(false);
+                
+                // Ensure Guid.Empty is treated as "unset" so the DB generates a UUID
+                idProperty.Metadata.SetBeforeSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Ignore);
                 
                 entity.HasKey("Id");
 
