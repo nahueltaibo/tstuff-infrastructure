@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using TStuff.Domain.Entities;
+﻿using TStuff.Domain.Entities;
 
 namespace TStuff.Application.Abstractions.Repositories
 {

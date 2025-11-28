@@ -6,7 +6,13 @@ namespace TStuff.Infrastructure.Mongo.Tests
     [StoredIn("test-entities")]
     internal class TestEntity : Entity
     {
+        [QuickSearchable]
         public string Name { get; set; }
+        
+        [QuickSearchable]
+        public string? Description { get; set; }
+        
+        public string? NotQuickSearchable { get; set; }
         
         [Encrypted]
         public string SensitiveData { get; set; }
