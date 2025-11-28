@@ -3,14 +3,14 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
-using TStuff.Infrastructure.Mongo.Repositories;
+using TStuff.Infrastructure.Data.Mongo.Repositories;
 using TStuff.Application.Abstractions.Repositories;
 using TStuff.Domain.Entities;
 using MongoDB.Driver;
-using TStuff.Infrastructure.Mongo.Migrations;
+using TStuff.Infrastructure.Data.Mongo.Migrations;
 using Microsoft.Extensions.Hosting;
 
-namespace TStuff.Infrastructure.Mongo
+namespace TStuff.Infrastructure.Data.Mongo
 {
     public static class ConfigurationExtensions
     {

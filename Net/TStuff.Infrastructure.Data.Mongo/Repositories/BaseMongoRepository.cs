@@ -4,7 +4,7 @@ using TStuff.Application.Abstractions.Services;
 using TStuff.Domain.Attributes;
 using TStuff.Domain.Entities;
 
-namespace TStuff.Infrastructure.Mongo.Repositories
+namespace TStuff.Infrastructure.Data.Mongo.Repositories
 {
     /// <summary>
     /// Implements the basic functionality for a Mongo Repository that handles the collection of entities of type E.

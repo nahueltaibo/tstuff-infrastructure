@@ -2,7 +2,7 @@ using MongoDB.Driver;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 
-namespace TStuff.Infrastructure.Mongo.Migrations
+namespace TStuff.Infrastructure.Data.Mongo.Migrations
 {
     public class MongoMigrationRunner
     {

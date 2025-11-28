@@ -4,7 +4,7 @@ using TStuff.Application.Abstractions.Services;
 using TStuff.Application.Abstractions.Repositories;
 using TStuff.Domain.Entities;
 
-namespace TStuff.Infrastructure.Mongo.Repositories
+namespace TStuff.Infrastructure.Data.Mongo.Repositories
 {
     public class MongoRepository<E> : ReadOnlyMongoRepository<E>, IRepository<E> where E : Entity
     {

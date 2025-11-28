@@ -4,7 +4,7 @@ using TStuff.Domain.Entities;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson;
 
-namespace TStuff.Infrastructure.Mongo.Tests
+namespace TStuff.Infrastructure.Data.Mongo.Tests
 {
     public class MongoDbIntegrationTests
     {

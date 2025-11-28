@@ -1,6 +1,6 @@
 ﻿#nullable disable warnings
 
-namespace TStuff.Infrastructure.Mongo.Configuration
+namespace TStuff.Infrastructure.Data.Mongo.Configuration
 {
 	public class MongoDbSettings
 	{

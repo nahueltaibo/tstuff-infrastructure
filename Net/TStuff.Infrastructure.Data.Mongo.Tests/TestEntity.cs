@@ -1,7 +1,7 @@
 ﻿using TStuff.Domain.Attributes;
 using TStuff.Domain.Entities;
 
-namespace TStuff.Infrastructure.Mongo.Tests
+namespace TStuff.Infrastructure.Data.Mongo.Tests
 {
     [StoredIn("test-entities")]
     internal class TestEntity : Entity
