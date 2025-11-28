@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Microsoft.Extensions.Options;
 using TStuff.Notifications.Smtp.Configuration;
 using NUnit.Framework;
 
