@@ -78,13 +78,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task DeleteRangeAsync(IEnumerable<string> entityIds)
         {
-            if (entityIds == null || !entityIds.Any())
+            var idList = entityIds?.ToList() ?? new List<string>();
+            if (idList.Count == 0)
             {
                 return;
             }
 
             var entitiesToDelete = await dbSet
-                .Where(e => entityIds.Contains(e.Id))
+                .Where(e => idList.Contains(e.Id))
                 .ToListAsync();
             
             if (entitiesToDelete.Count > 0)
@@ -109,10 +110,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void UpdateRange(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -122,10 +121,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -150,7 +147,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpsertRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             var entityList = entities.ToList();
             
             var newEntities = entityList.Where(e => string.IsNullOrEmpty(e.Id)).ToList();
@@ -158,14 +154,11 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
             foreach (var entity in newEntities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
 
             foreach (var entity in existingEntities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
 

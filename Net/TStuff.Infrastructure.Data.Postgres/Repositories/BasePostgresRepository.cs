@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Concurrent;
 using System.Reflection;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Domain.Attributes;
@@ -17,7 +18,9 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         protected readonly DbSet<E> dbSet;
         protected readonly IEncryptionService? encryptionService;
         protected readonly bool useTracking;
-        private readonly PropertyInfo[] encryptedProperties;
+
+        // Cache encrypted properties per entity type to avoid repeated reflection
+        private static readonly ConcurrentDictionary<Type, PropertyInfo[]> EncryptedPropertiesCache = new();
 
         public BasePostgresRepository(
             TStuffDbContext context, 
@@ -31,10 +34,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             // Get or create DbSet for this entity type
             dbSet = context.Set<E>();
 
-            // Get all properties marked with EncryptedAttribute
-            encryptedProperties = typeof(E).GetProperties()
-                .Where(p => p.GetCustomAttribute<EncryptedAttribute>() != null)
-                .ToArray();
+            // Get cached encrypted properties or discover them
+            var encryptedProperties = GetEncryptedProperties();
 
             // Validate encryption service presence when needed
             if (encryptedProperties.Length > 0 && encryptionService == null)
@@ -46,8 +47,17 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             }
         }
 
+        private static PropertyInfo[] GetEncryptedProperties()
+        {
+            return EncryptedPropertiesCache.GetOrAdd(typeof(E), type =>
+                type.GetProperties()
+                    .Where(p => p.GetCustomAttribute<EncryptedAttribute>() != null)
+                    .ToArray());
+        }
+
         protected void ProcessEncryption(E entity, bool encrypt)
         {
+            var encryptedProperties = GetEncryptedProperties();
             if (encryptionService == null || encryptedProperties.Length == 0)
                 return;
 
