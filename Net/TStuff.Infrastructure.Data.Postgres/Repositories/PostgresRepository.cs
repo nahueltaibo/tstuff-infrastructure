@@ -38,7 +38,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // TODO: Use BulkExtensions once we figure out the UUID column config
+            // Note: This calls SaveChanges, which automatically sets timestamps
             dbSet.AddRange(entities);
             context.SaveChanges();
         }
@@ -50,7 +50,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // TODO: Use BulkExtensions once we figure out the UUID column config
+            // Note: This calls SaveChangesAsync, which automatically sets timestamps
             await dbSet.AddRangeAsync(entities);
             await context.SaveChangesAsync();
         }
@@ -115,7 +115,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // Use BulkExtensions for better performance
+            // Note: BulkUpdate bypasses SaveChanges, so we must set UpdatedOn manually
             context.BulkUpdate(entities.ToList());
         }
 
@@ -126,20 +126,20 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // Use BulkExtensions for better performance
+            // Note: BulkUpdateAsync bypasses SaveChanges, so we must set UpdatedOn manually
             await context.BulkUpdateAsync(entities.ToList());
         }
 
         public async Task UpsertAsync(E entity)
         {
+            ProcessEncryption(entity, true);
+            
             if (string.IsNullOrEmpty(entity.Id))
             {
-                ProcessEncryption(entity, true);
                 await dbSet.AddAsync(entity);
             }
             else
             {
-                ProcessEncryption(entity, true);
                 dbSet.Update(entity);
             }
             await context.SaveChangesAsync();
@@ -162,6 +162,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
 
+            // Note: Bulk operations bypass SaveChanges, so we must set timestamps manually
             if (newEntities.Any())
             {
                 await context.BulkInsertAsync(newEntities);
