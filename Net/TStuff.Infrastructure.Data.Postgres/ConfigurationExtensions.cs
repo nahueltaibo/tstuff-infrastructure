@@ -63,6 +63,7 @@ namespace TStuff.Infrastructure.Data.Postgres
         /// For production, use ApplyPostgresMigrationsAsync() instead.
         /// </summary>
         /// <typeparam name="TContext">Your DbContext type that inherits from TStuffDbContext</typeparam>
+        [Obsolete("Use ApplyPostgresMigrationsAsync for production. This method does NOT apply migrations and may cause schema drift.")]
         public static async Task EnsureDatabaseCreatedAsync<TContext>(this IHost host)
             where TContext : TStuffDbContext
         {

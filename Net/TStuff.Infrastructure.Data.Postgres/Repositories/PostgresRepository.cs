@@ -19,9 +19,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Add(E entity)
         {
-            var currentTime = DateTime.UtcNow;
-            entity.CreatedOn = currentTime;
-            entity.UpdatedOn = currentTime;
             ProcessEncryption(entity, true);
             dbSet.Add(entity);
             context.SaveChanges();
@@ -29,9 +26,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task AddAsync(E entity)
         {
-            var currentTime = DateTime.UtcNow;
-            entity.CreatedOn = currentTime;
-            entity.UpdatedOn = currentTime;
             ProcessEncryption(entity, true);
             await dbSet.AddAsync(entity);
             await context.SaveChangesAsync();
@@ -39,11 +33,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void AddRange(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -54,11 +45,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -90,13 +78,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task DeleteRangeAsync(IEnumerable<string> entityIds)
         {
-            if (entityIds == null || !entityIds.Any())
+            var idList = entityIds?.ToList() ?? new List<string>();
+            if (idList.Count == 0)
             {
                 return;
             }
 
             var entitiesToDelete = await dbSet
-                .Where(e => entityIds.Contains(e.Id))
+                .Where(e => idList.Contains(e.Id))
                 .ToListAsync();
             
             if (entitiesToDelete.Count > 0)
@@ -107,7 +96,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Update(E entity)
         {
-            entity.UpdatedOn = DateTime.UtcNow;
             ProcessEncryption(entity, true);
             dbSet.Update(entity);
             context.SaveChanges();
@@ -115,7 +103,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpdateAsync(E entity)
         {
-            entity.UpdatedOn = DateTime.UtcNow;
             ProcessEncryption(entity, true);
             dbSet.Update(entity);
             await context.SaveChangesAsync();
@@ -123,10 +110,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void UpdateRange(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -136,10 +121,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
@@ -149,17 +132,13 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpsertAsync(E entity)
         {
-            var currentTime = DateTime.UtcNow;
             if (string.IsNullOrEmpty(entity.Id))
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
                 await dbSet.AddAsync(entity);
             }
             else
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
                 dbSet.Update(entity);
             }
@@ -168,7 +147,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpsertRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             var entityList = entities.ToList();
             
             var newEntities = entityList.Where(e => string.IsNullOrEmpty(e.Id)).ToList();
@@ -176,14 +154,11 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
             foreach (var entity in newEntities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
 
             foreach (var entity in existingEntities)
             {
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
 

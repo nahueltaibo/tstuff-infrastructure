@@ -18,18 +18,26 @@ namespace TStuff.Infrastructure.Data.Postgres.Tests
             CleanupTestData();
         }
 
-        private void InitializeDatabase()
+        private static void InitializeDatabase()
         {
             lock (_lock)
             {
                 if (_initialized) return;
 
                 // Apply migrations - this is what consumers should do
-                using var context = CreateDbContext();
+                using var context = CreateDbContextInternal();
                 context.Database.Migrate();
 
                 _initialized = true;
             }
+        }
+
+        private static TestDbContext CreateDbContextInternal()
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<TestDbContext>();
+            optionsBuilder.UseNpgsql(ConnectionString);
+            
+            return new TestDbContext(optionsBuilder.Options);
         }
 
         protected void CleanupTestData()
@@ -41,10 +49,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Tests
 
         protected TestDbContext CreateDbContext()
         {
-            var optionsBuilder = new DbContextOptionsBuilder<TestDbContext>();
-            optionsBuilder.UseNpgsql(ConnectionString);
-            
-            return new TestDbContext(optionsBuilder.Options);
+            return CreateDbContextInternal();
         }
     }
 }

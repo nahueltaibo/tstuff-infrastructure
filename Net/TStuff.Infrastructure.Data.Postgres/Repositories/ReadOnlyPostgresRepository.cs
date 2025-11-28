@@ -61,8 +61,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public IEnumerable<E> GetByIds(IEnumerable<string> ids)
         {
+            var idList = ids?.ToList() ?? new List<string>();
+            if (idList.Count == 0)
+            {
+                return Enumerable.Empty<E>();
+            }
+
             var results = dbSet.AsNoTracking()
-                .Where(e => ids.Contains(e.Id))
+                .Where(e => idList.Contains(e.Id))
                 .ToList();
             
             foreach (var result in results)
@@ -75,8 +81,14 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task<IEnumerable<E>> GetByIdsAsync(IEnumerable<string> ids)
         {
+            var idList = ids?.ToList() ?? new List<string>();
+            if (idList.Count == 0)
+            {
+                return Enumerable.Empty<E>();
+            }
+
             var results = await dbSet.AsNoTracking()
-                .Where(e => ids.Contains(e.Id))
+                .Where(e => idList.Contains(e.Id))
                 .ToListAsync();
             
             foreach (var result in results)
