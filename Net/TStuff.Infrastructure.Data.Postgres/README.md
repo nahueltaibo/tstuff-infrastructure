@@ -26,8 +26,8 @@ The TStuff infrastructure follows a **Clean Architecture** pattern with clear se
 └────────────────────┬────────────────────────────────────────┘
                      │
 ┌────────────────────▼────────────────────────────────────────┐
-│                     Domain Layer                             │
-│              (Entities, Attributes)                          │
+│                     Domain Layer                            │
+│              (Entities, Attributes)                         │
 │  - Entity (base class with Id, CreatedOn, UpdatedOn)        │
 │  - EncryptedAttribute, QuickSearchableAttribute             │
 └─────────────────────────────────────────────────────────────┘
