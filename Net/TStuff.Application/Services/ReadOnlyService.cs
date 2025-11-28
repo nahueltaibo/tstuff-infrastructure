@@ -1,4 +1,4 @@
-using TStuff.Application.Abstractions.Repositories;
+using TStuff.Application.Abstractions.Data.Repositories;
 using TStuff.Application.Extensions;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Domain.Entities;

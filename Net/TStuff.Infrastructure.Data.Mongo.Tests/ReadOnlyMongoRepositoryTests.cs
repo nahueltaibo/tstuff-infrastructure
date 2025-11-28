@@ -3,7 +3,7 @@ using MongoDB.Driver;
 using TStuff.Infrastructure.Data.Mongo.Repositories;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Application.Services;
-using TStuff.Application.Abstractions.Repositories;
+using TStuff.Application.Abstractions.Data.Repositories;
 
 namespace TStuff.Infrastructure.Data.Mongo.Tests
 {

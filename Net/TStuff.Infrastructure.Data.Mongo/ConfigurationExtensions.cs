@@ -4,7 +4,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 using TStuff.Infrastructure.Data.Mongo.Repositories;
-using TStuff.Application.Abstractions.Repositories;
+using TStuff.Application.Abstractions.Data.Repositories;
 using TStuff.Domain.Entities;
 using MongoDB.Driver;
 using TStuff.Infrastructure.Data.Mongo.Migrations;

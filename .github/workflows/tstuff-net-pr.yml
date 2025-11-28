@@ -65,14 +65,6 @@ jobs:
             cd-pat: ${{ secrets.CD_PAT }}
             github-token: ${{ secrets.GITHUB_TOKEN }}
 
-        # - name: Process TStuff.Data.Sql
-        #   uses: ./.github/actions/build-test
-        #   with:
-        #     project-path: './Net/TStuff.Data.Sql/TStuff.Data.Sql.csproj'
-        #     project-name: 'TStuff.Data.Sql'
-        #     cd-pat: ${{ secrets.CD_PAT }}
-        #     github-token: ${{ secrets.GITHUB_TOKEN }}
-
         - name: Process TStuff.Notifications
           uses: ./.github/actions/build-test
           with:
