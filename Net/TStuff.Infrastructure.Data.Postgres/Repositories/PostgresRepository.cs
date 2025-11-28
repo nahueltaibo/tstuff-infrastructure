@@ -19,9 +19,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Add(E entity)
         {
-            var currentTime = DateTime.UtcNow;
-            entity.CreatedOn = currentTime;
-            entity.UpdatedOn = currentTime;
             ProcessEncryption(entity, true);
             dbSet.Add(entity);
             context.SaveChanges();
@@ -29,9 +26,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task AddAsync(E entity)
         {
-            var currentTime = DateTime.UtcNow;
-            entity.CreatedOn = currentTime;
-            entity.UpdatedOn = currentTime;
             ProcessEncryption(entity, true);
             await dbSet.AddAsync(entity);
             await context.SaveChangesAsync();
@@ -39,30 +33,24 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void AddRange(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
-            // TODO: Use BulkExtensions once we figure out the UUID column config
+            // Note: This calls SaveChanges, which automatically sets timestamps
             dbSet.AddRange(entities);
             context.SaveChanges();
         }
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
-            var currentTime = DateTime.UtcNow;
             foreach (var entity in entities)
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
                 ProcessEncryption(entity, true);
             }
             
-            // TODO: Use BulkExtensions once we figure out the UUID column config
+            // Note: This calls SaveChangesAsync, which automatically sets timestamps
             await dbSet.AddRangeAsync(entities);
             await context.SaveChangesAsync();
         }
@@ -107,7 +95,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Update(E entity)
         {
-            entity.UpdatedOn = DateTime.UtcNow;
             ProcessEncryption(entity, true);
             dbSet.Update(entity);
             context.SaveChanges();
@@ -115,7 +102,6 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpdateAsync(E entity)
         {
-            entity.UpdatedOn = DateTime.UtcNow;
             ProcessEncryption(entity, true);
             dbSet.Update(entity);
             await context.SaveChangesAsync();
@@ -130,7 +116,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // Use BulkExtensions for better performance
+            // Note: BulkUpdate bypasses SaveChanges, so we must set UpdatedOn manually
             context.BulkUpdate(entities.ToList());
         }
 
@@ -143,24 +129,20 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
             
-            // Use BulkExtensions for better performance
+            // Note: BulkUpdateAsync bypasses SaveChanges, so we must set UpdatedOn manually
             await context.BulkUpdateAsync(entities.ToList());
         }
 
         public async Task UpsertAsync(E entity)
         {
-            var currentTime = DateTime.UtcNow;
+            ProcessEncryption(entity, true);
+            
             if (string.IsNullOrEmpty(entity.Id))
             {
-                entity.CreatedOn = currentTime;
-                entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
                 await dbSet.AddAsync(entity);
             }
             else
             {
-                entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
                 dbSet.Update(entity);
             }
             await context.SaveChangesAsync();
@@ -187,6 +169,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
                 ProcessEncryption(entity, true);
             }
 
+            // Note: Bulk operations bypass SaveChanges, so we must set timestamps manually
             if (newEntities.Any())
             {
                 await context.BulkInsertAsync(newEntities);
