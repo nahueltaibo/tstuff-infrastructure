@@ -1,4 +1,3 @@
-using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using TStuff.Application.Abstractions.Data.Repositories;
 using TStuff.Application.Abstractions.Services;
@@ -97,14 +96,44 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         public void Update(E entity)
         {
             ProcessEncryption(entity, true);
-            dbSet.Update(entity);
+            
+            // Check if entity is already tracked
+            var trackedEntity = context.ChangeTracker.Entries<E>()
+                .FirstOrDefault(e => e.Entity.Id == entity.Id);
+            
+            if (trackedEntity != null)
+            {
+                // Entity is already tracked, update its values
+                context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+            }
+            else
+            {
+                // Entity is not tracked, attach and mark as modified
+                dbSet.Update(entity);
+            }
+            
             context.SaveChanges();
         }
 
         public async Task UpdateAsync(E entity)
         {
             ProcessEncryption(entity, true);
-            dbSet.Update(entity);
+            
+            // Check if entity is already tracked
+            var trackedEntity = context.ChangeTracker.Entries<E>()
+                .FirstOrDefault(e => e.Entity.Id == entity.Id);
+            
+            if (trackedEntity != null)
+            {
+                // Entity is already tracked, update its values
+                context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+            }
+            else
+            {
+                // Entity is not tracked, attach and mark as modified
+                dbSet.Update(entity);
+            }
+            
             await context.SaveChangesAsync();
         }
 
@@ -124,10 +153,10 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             foreach (var entity in entities)
             {
                 ProcessEncryption(entity, true);
+                dbSet.Update(entity);
             }
             
-            // Note: BulkUpdateAsync bypasses SaveChanges, so we must set UpdatedOn manually
-            await context.BulkUpdateAsync(entities.ToList());
+            await context.SaveChangesAsync();
         }
 
         public async Task UpsertAsync(E entity)
@@ -147,31 +176,33 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpsertRangeAsync(IEnumerable<E> entities)
         {
-            var entityList = entities.ToList();
-            
-            var newEntities = entityList.Where(e => string.IsNullOrEmpty(e.Id)).ToList();
-            var existingEntities = entityList.Where(e => !string.IsNullOrEmpty(e.Id)).ToList();
+            var entitiesList = entities.ToList();
+            if (!entitiesList.Any()) return;
 
+            var ids = entitiesList.Select(e => e.Id).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            var existingEntities = ids.Any() 
+                ? await dbSet.Where(e => ids.Contains(e.Id)).ToListAsync()
+                : new List<E>();
+            
+            var existingIds = existingEntities.Select(e => e.Id).ToHashSet();
+            var newEntities = entitiesList.Where(e => string.IsNullOrEmpty(e.Id) || !existingIds.Contains(e.Id)).ToList();
+
+            // Process new entities
             foreach (var entity in newEntities)
             {
                 ProcessEncryption(entity, true);
+                await dbSet.AddAsync(entity);
             }
 
-            foreach (var entity in existingEntities)
+            // Process existing entities
+            foreach (var existingEntity in existingEntities)
             {
-                ProcessEncryption(entity, true);
+                var updated = entitiesList.First(e => e.Id == existingEntity.Id);
+                context.Entry(existingEntity).CurrentValues.SetValues(updated);
+                ProcessEncryption(existingEntity, true);
             }
 
-            // Note: Bulk operations bypass SaveChanges, so we must set timestamps manually
-            if (newEntities.Any())
-            {
-                await context.BulkInsertAsync(newEntities);
-            }
-            
-            if (existingEntities.Any())
-            {
-                await context.BulkUpdateAsync(existingEntities);
-            }
+            await context.SaveChangesAsync();
         }
     }
 }
