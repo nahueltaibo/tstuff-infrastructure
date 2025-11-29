@@ -71,8 +71,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             var entityList = entities.ToList();
             if (entityList.Count == 0) return;
 
-            // Use BulkExtensions for better performance
-            await context.BulkDeleteAsync(entityList);
+            dbSet.RemoveRange(entityList);
+            await context.SaveChangesAsync();
         }
 
         public async Task DeleteRangeAsync(IEnumerable<string> entityIds)
@@ -89,7 +89,8 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             
             if (entitiesToDelete.Count > 0)
             {
-                await context.BulkDeleteAsync(entitiesToDelete);
+                dbSet.RemoveRange(entitiesToDelete);
+                await context.SaveChangesAsync();
             }
         }
 
@@ -142,10 +143,10 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             foreach (var entity in entities)
             {
                 ProcessEncryption(entity, true);
+                dbSet.Update(entity);
             }
             
-            // Note: BulkUpdate bypasses SaveChanges, so we must set UpdatedOn manually
-            context.BulkUpdate(entities.ToList());
+            context.SaveChanges();
         }
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
