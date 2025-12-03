@@ -140,6 +140,9 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void UpdateRange(IEnumerable<E> entities)
         {
+            // Clear change tracker to avoid conflicts with entities loaded with navigation properties
+            context.ChangeTracker.Clear();
+            
             foreach (var entity in entities)
             {
                 ProcessEncryption(entity, true);
@@ -151,6 +154,9 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
+            // Clear change tracker to avoid conflicts with entities loaded with navigation properties
+            context.ChangeTracker.Clear();
+            
             foreach (var entity in entities)
             {
                 ProcessEncryption(entity, true);
