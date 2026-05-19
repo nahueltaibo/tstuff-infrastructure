@@ -14,24 +14,24 @@ namespace TStuff.Auth0.Services
     public class Auth0UserService : IUserService
     {
         private readonly Auth0Options auth0Options;
-        private readonly string managementApiToken;
+        private readonly Lazy<Task<string>> managementApiToken;
 
         public Auth0UserService(IOptions<Auth0Options> auth0options)
         {
             auth0Options = auth0options.Value;
-            managementApiToken = GetManagementApiToken(auth0Options).Result;
+            managementApiToken = new Lazy<Task<string>>(() => GetManagementApiToken(auth0Options));
         }
 
         public async Task<User?> GetByXRefCodeAsync(string xRefCode)
         {
-            var client = new ManagementApiClient(managementApiToken, auth0Options.TenantDomain);
+            var client = new ManagementApiClient(await managementApiToken.Value, auth0Options.TenantDomain);
             var user = await client.Users.GetAsync(xRefCode);
             return MapToUser(user);
         }
 
         public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
         {
-            var client = new ManagementApiClient(managementApiToken, auth0Options.TenantDomain);
+            var client = new ManagementApiClient(await managementApiToken.Value, auth0Options.TenantDomain);
             var result = await client.Users.GetAllAsync(new GetUsersRequest());
 
             var response = new QueryResponse<User>
