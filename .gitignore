@@ -4,4 +4,4 @@
 **/*.trx
 *.lscache
 **/test-obj/*
-    
+**/Debug/*
