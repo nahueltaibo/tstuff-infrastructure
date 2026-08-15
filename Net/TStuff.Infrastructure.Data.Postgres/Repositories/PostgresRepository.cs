@@ -18,40 +18,44 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Add(E entity)
         {
-            ProcessEncryption(entity, true);
-            dbSet.Add(entity);
-            context.SaveChanges();
+            using (EncryptForWrite(entity))
+            {
+                dbSet.Add(entity);
+                context.SaveChanges();
+            }
         }
 
         public async Task AddAsync(E entity)
         {
-            ProcessEncryption(entity, true);
-            await dbSet.AddAsync(entity);
-            await context.SaveChangesAsync();
+            using (EncryptForWrite(entity))
+            {
+                await dbSet.AddAsync(entity);
+                await context.SaveChangesAsync();
+            }
         }
 
         public void AddRange(IEnumerable<E> entities)
         {
-            foreach (var entity in entities)
+            var entityList = entities.ToList();
+
+            using (EncryptForWriteRange(entityList))
             {
-                ProcessEncryption(entity, true);
+                // Note: This calls SaveChanges, which automatically sets timestamps
+                dbSet.AddRange(entityList);
+                context.SaveChanges();
             }
-            
-            // Note: This calls SaveChanges, which automatically sets timestamps
-            dbSet.AddRange(entities);
-            context.SaveChanges();
         }
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
-            foreach (var entity in entities)
+            var entityList = entities.ToList();
+
+            using (EncryptForWriteRange(entityList))
             {
-                ProcessEncryption(entity, true);
+                // Note: This calls SaveChangesAsync, which automatically sets timestamps
+                await dbSet.AddRangeAsync(entityList);
+                await context.SaveChangesAsync();
             }
-            
-            // Note: This calls SaveChangesAsync, which automatically sets timestamps
-            await dbSet.AddRangeAsync(entities);
-            await context.SaveChangesAsync();
         }
 
         public void Delete(E entity)
@@ -96,89 +100,101 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
 
         public void Update(E entity)
         {
-            ProcessEncryption(entity, true);
-            
-            // Check if entity is already tracked
-            var trackedEntity = context.ChangeTracker.Entries<E>()
-                .FirstOrDefault(e => e.Entity.Id == entity.Id);
-            
-            if (trackedEntity != null)
+            using (EncryptForWrite(entity))
             {
-                // Entity is already tracked, update its values
-                context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+                // Check if entity is already tracked
+                var trackedEntity = context.ChangeTracker.Entries<E>()
+                    .FirstOrDefault(e => e.Entity.Id == entity.Id);
+
+                if (trackedEntity != null)
+                {
+                    // Entity is already tracked, update its values
+                    context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+                }
+                else
+                {
+                    // Entity is not tracked, attach and mark as modified
+                    dbSet.Update(entity);
+                }
+
+                context.SaveChanges();
             }
-            else
-            {
-                // Entity is not tracked, attach and mark as modified
-                dbSet.Update(entity);
-            }
-            
-            context.SaveChanges();
         }
 
         public async Task UpdateAsync(E entity)
         {
-            ProcessEncryption(entity, true);
-            
-            // Check if entity is already tracked
-            var trackedEntity = context.ChangeTracker.Entries<E>()
-                .FirstOrDefault(e => e.Entity.Id == entity.Id);
-            
-            if (trackedEntity != null)
+            using (EncryptForWrite(entity))
             {
-                // Entity is already tracked, update its values
-                context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+                // Check if entity is already tracked
+                var trackedEntity = context.ChangeTracker.Entries<E>()
+                    .FirstOrDefault(e => e.Entity.Id == entity.Id);
+
+                if (trackedEntity != null)
+                {
+                    // Entity is already tracked, update its values
+                    context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
+                }
+                else
+                {
+                    // Entity is not tracked, attach and mark as modified
+                    dbSet.Update(entity);
+                }
+
+                await context.SaveChangesAsync();
             }
-            else
-            {
-                // Entity is not tracked, attach and mark as modified
-                dbSet.Update(entity);
-            }
-            
-            await context.SaveChangesAsync();
         }
 
         public void UpdateRange(IEnumerable<E> entities)
         {
+            var entityList = entities.ToList();
+
             // Clear change tracker to avoid conflicts with entities loaded with navigation properties
             context.ChangeTracker.Clear();
-            
-            foreach (var entity in entities)
+
+            using (EncryptForWriteRange(entityList))
             {
-                ProcessEncryption(entity, true);
-                dbSet.Update(entity);
+                foreach (var entity in entityList)
+                {
+                    dbSet.Update(entity);
+                }
+
+                context.SaveChanges();
             }
-            
-            context.SaveChanges();
         }
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
+            var entityList = entities.ToList();
+
             // Clear change tracker to avoid conflicts with entities loaded with navigation properties
             context.ChangeTracker.Clear();
-            
-            foreach (var entity in entities)
+
+            using (EncryptForWriteRange(entityList))
             {
-                ProcessEncryption(entity, true);
-                dbSet.Update(entity);
+                foreach (var entity in entityList)
+                {
+                    dbSet.Update(entity);
+                }
+
+                await context.SaveChangesAsync();
             }
-            
-            await context.SaveChangesAsync();
         }
 
         public async Task UpsertAsync(E entity)
         {
-            ProcessEncryption(entity, true);
-            
-            if (string.IsNullOrEmpty(entity.Id))
+            using (EncryptForWrite(entity))
             {
-                await dbSet.AddAsync(entity);
+                if (string.IsNullOrEmpty(entity.Id))
+                {
+                    await dbSet.AddAsync(entity);
+                }
+                else
+                {
+                    dbSet.Update(entity);
+                }
+
+                await context.SaveChangesAsync();
             }
-            else
-            {
-                dbSet.Update(entity);
-            }
-            await context.SaveChangesAsync();
         }
 
         public async Task UpsertRangeAsync(IEnumerable<E> entities)
@@ -194,22 +210,26 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
             var existingIds = existingEntities.Select(e => e.Id).ToHashSet();
             var newEntities = entitiesList.Where(e => string.IsNullOrEmpty(e.Id) || !existingIds.Contains(e.Id)).ToList();
 
-            // Process new entities
-            foreach (var entity in newEntities)
+            // Only the new entities are caller-owned instances that need their plaintext restored.
+            // The existing ones are tracked instances loaded above, and are overwritten from the caller's values below.
+            using (EncryptForWriteRange(newEntities))
             {
-                ProcessEncryption(entity, true);
-                await dbSet.AddAsync(entity);
-            }
+                // Process new entities
+                foreach (var entity in newEntities)
+                {
+                    await dbSet.AddAsync(entity);
+                }
 
-            // Process existing entities
-            foreach (var existingEntity in existingEntities)
-            {
-                var updated = entitiesList.First(e => e.Id == existingEntity.Id);
-                context.Entry(existingEntity).CurrentValues.SetValues(updated);
-                ProcessEncryption(existingEntity, true);
-            }
+                // Process existing entities
+                foreach (var existingEntity in existingEntities)
+                {
+                    var updated = entitiesList.First(e => e.Id == existingEntity.Id);
+                    context.Entry(existingEntity).CurrentValues.SetValues(updated);
+                    ProcessEncryption(existingEntity, true);
+                }
 
-            await context.SaveChangesAsync();
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

@@ -58,5 +58,56 @@ namespace TStuff.Infrastructure.Data.Mongo.Repositories
                 prop.SetValue(entity, processedValue);
             }
         }
+
+        /// <summary>
+        /// Encrypts the entity for persistence and restores the caller's plaintext when the scope is disposed.
+        /// Every write must happen inside one of these scopes: encryption mutates the entity in place, so leaving
+        /// ciphertext on the caller's instance would double-encrypt it the next time that same instance is saved.
+        /// </summary>
+        protected IDisposable EncryptForWrite(E entity)
+        {
+            return new PlaintextRestoreScope(this, new[] { entity });
+        }
+
+        /// <inheritdoc cref="EncryptForWrite(E)"/>
+        protected IDisposable EncryptForWriteRange(IEnumerable<E> entities)
+        {
+            return new PlaintextRestoreScope(this, entities);
+        }
+
+        private sealed class PlaintextRestoreScope : IDisposable
+        {
+            private readonly BaseMongoRepository<E> repository;
+            private readonly List<KeyValuePair<E, object?[]>> captured = new();
+
+            public PlaintextRestoreScope(BaseMongoRepository<E> repository, IEnumerable<E> entities)
+            {
+                this.repository = repository;
+
+                // Nothing to capture or restore when this entity type has no encrypted properties.
+                if (repository.encryptionService == null || repository.encryptedProperties.Length == 0)
+                {
+                    return;
+                }
+
+                foreach (var entity in entities)
+                {
+                    var plaintext = repository.encryptedProperties.Select(p => p.GetValue(entity)).ToArray();
+                    captured.Add(new KeyValuePair<E, object?[]>(entity, plaintext));
+                    repository.ProcessEncryption(entity, true);
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var entry in captured)
+                {
+                    for (var i = 0; i < entry.Value.Length; i++)
+                    {
+                        repository.encryptedProperties[i].SetValue(entry.Key, entry.Value[i]);
+                    }
+                }
+            }
+        }
     }
 }
