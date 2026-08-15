@@ -1,7 +1,9 @@
 name: CI - Build, Test, Deploy
 
 env:
-  DOTNET_VERSION: '9.x'   
+  DOTNET_VERSION: '10.x'
+  SOLUTION: 'Net/TStuff.sln'
+  # Picked up by MSBuild as the $(Version) property, which sets the package version on pack.
   VERSION: '1.1.${{ github.run_number }}'
 
 on:
@@ -10,84 +12,77 @@ on:
       - main
 
 jobs:
-    process-tstuff-net:
-      runs-on: ubuntu-latest
-      steps:
-        - name: Checkout code
-          uses: actions/checkout@v4
+  build-test-publish:
+    name: Build, Test & Publish Tstuff Net
+    runs-on: ubuntu-latest
 
-        - name: Setup .NET
-          uses: actions/setup-dotnet@v1
-          with:
-            dotnet-version: ${{env.DOTNET_VERSION}}
+    # TStuff.Infrastructure.Data.Postgres.Tests connects to a live server on localhost:5432.
+    # The MongoDB tests start their own container through Testcontainers and need no service here.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
-        - name: Add GitHub Packages Source
-          run: dotnet nuget add source --username nahueltaibo --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-        - name: Process TStuff.Model
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Model/TStuff.Model.csproj'
-            project-name: 'TStuff.Model'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
-        - name: Process TStuff.Business
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Business/TStuff.Business.csproj'
-            project-name: 'TStuff.Business'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add GitHub Packages Source
+        run: >
+          dotnet nuget add source
+          --username ${{ github.repository_owner }}
+          --password ${{ secrets.GITHUB_TOKEN }}
+          --store-password-in-clear-text
+          --name github
+          "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
 
-        - name: Process TStuff.Application.Abstractions
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Application.Abstractions/TStuff.Application.Abstractions.csproj'
-            project-name: 'TStuff.Application.Abstractions'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION }}
 
-        - name: Process TStuff.Application
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Application/TStuff.Application.csproj'
-            project-name: 'TStuff.Application'
-            test-project-path: './Net/TStuff.Application.Tests/TStuff.Application.Tests.csproj'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION }} --configuration Release --no-restore
 
-        - name: Process TStuff.Data.Mongo
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Data.Mongo/TStuff.Data.Mongo.csproj'
-            project-name: 'TStuff.Data.Mongo'
-            test-project-path: './Net/TStuff.Data.Mongo.Tests/TStuff.Data.Mongo.Tests.csproj'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Test
+        run: dotnet test ${{ env.SOLUTION }} --configuration Release --no-build --verbosity normal
 
+      # Only the publishable libraries are listed. Test projects set IsPackable=false, and
+      # TStuff.Infrastructure.Smtp is a legacy stub that has never been published.
+      - name: Pack
+        run: |
+          set -euo pipefail
+          for project in \
+            Net/TStuff.Domain/TStuff.Domain.csproj \
+            Net/TStuff.Application.Abstractions/TStuff.Application.Abstractions.csproj \
+            Net/TStuff.Application/TStuff.Application.csproj \
+            Net/TStuff.Infrastructure.Data.Mongo/TStuff.Infrastructure.Data.Mongo.csproj \
+            Net/TStuff.Infrastructure.Data.Postgres/TStuff.Infrastructure.Data.Postgres.csproj \
+            Net/TStuff.Notifications/TStuff.Notifications.csproj \
+            Net/TStuff.Notifications.Smtp/TStuff.Notifications.Smtp.csproj \
+            Net/TStuff.Auth0/TStuff.Auth0.csproj \
+            Net/TStuff.Presentation.WebApi/TStuff.Presentation.WebApi.csproj
+          do
+            echo "::group::Packing $project"
+            dotnet pack "$project" --configuration Release --no-build --no-restore --output ./artifacts
+            echo "::endgroup::"
+          done
 
-        - name: Process TStuff.Notifications
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Notifications/TStuff.Notifications.csproj'
-            project-name: 'TStuff.Notifications'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
-
-        - name: Process TStuff.Auth0
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.Auth0/TStuff.Auth0.csproj'
-            project-name: 'TStuff.Auth0'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
-
-        - name: Process TStuff.WebApi
-          uses: ./.github/actions/build-test-pack-publish
-          with:
-            project-path: './Net/TStuff.WebApi/TStuff.WebApi.csproj'
-            project-name: 'TStuff.WebApi'
-            test-project-path: './Net/TStuff.WebApi.Tests/TStuff.WebApi.Tests.csproj'
-            cd-pat: ${{ secrets.CD_PAT }}
-            github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push
+        run: >
+          dotnet nuget push "./artifacts/*.nupkg"
+          --api-key ${{ secrets.CD_PAT }}
+          --source github
+          --skip-duplicate
