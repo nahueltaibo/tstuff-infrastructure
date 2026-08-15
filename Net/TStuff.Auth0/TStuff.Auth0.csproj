@@ -11,9 +11,9 @@
     <NoWarn>1701;1702;8618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-  <PackageReference Include="Auth0.AuthenticationApi" Version="7.42.0" />
-  <PackageReference Include="Auth0.ManagementApi" Version="7.42.0" />
-  <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
+  <PackageReference Include="Auth0.AuthenticationApi" Version="7.48.0" />
+  <PackageReference Include="Auth0.ManagementApi" Version="7.47.0" />
+  <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TStuff.Application.Abstractions\TStuff.Application.Abstractions.csproj" />
