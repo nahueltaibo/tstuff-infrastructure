@@ -5,3 +5,4 @@
 *.lscache
 **/test-obj/*
 **/Debug/*
+artifacts/
