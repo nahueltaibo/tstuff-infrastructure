@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq.Expressions;
 using System.Reflection;
 using TStuff.Domain.Attributes;
+using TStuff.Domain.Exceptions;
 using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Extensions
@@ -94,13 +95,13 @@ namespace TStuff.Application.Extensions
             {
                 if (sort.Order == null || sort.Order.ToLower() != "asc" && sort.Order.ToLower() != "desc")
                 {
-                    throw new NotSupportedException($"Invalid sort order '{sort.Order}'.");
+                    throw new BadRequestException($"Invalid sort order '{sort.Order}'.");
                 }
-                var property = typeof(E).GetProperty(sort.Property, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+                var property = typeof(E).GetProperty(sort.Property ?? string.Empty, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
 
                 if (property == null)
                 {
-                    throw new NotSupportedException($"Invalid sort property '{sort.Property}'.");
+                    throw new BadRequestException($"Invalid sort property '{sort.Property}'.");
                 }
 
                 query = ApplySortOrder(query, property, sort.Order, isFirstSort);
@@ -121,7 +122,14 @@ namespace TStuff.Application.Extensions
         private static IQueryable<T> ApplyFilter<T>(IQueryable<T> query, Filter filter)
         {
             var parameterExp = Expression.Parameter(typeof(T), "type");
-            var propertyExp = Expression.Property(parameterExp, filter.Property);
+            var property = typeof(T).GetProperty(filter.Property ?? string.Empty, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+
+            if (property == null)
+            {
+                throw new BadRequestException($"Invalid filter property '{filter.Property}'.");
+            }
+
+            var propertyExp = Expression.Property(parameterExp, property);
 
             if (!string.IsNullOrEmpty(filter.Operation) && filter.Operation.ToLower() == "contains")
             {

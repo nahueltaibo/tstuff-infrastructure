@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TStuff.Application.Abstractions.Services;
 using TStuff.Domain.Entities;
+using TStuff.Domain.Exceptions;
 using TStuff.Domain.Queries;
 using TStuff.Presentation.WebApi.Abstractions;
 
@@ -37,12 +38,19 @@ namespace TStuff.Presentation.WebApi.Controllers
         [HttpGet]
         public virtual async Task<ActionResult<QueryResponse<UE>>> GetAllAsync([FromQuery] QueryParameters? queryParameters = null)
         {
-            // If no query parameters is provided use RequestParameters defaults
-            queryParameters = queryParameters ?? new QueryParameters();
+            try
+            {
+                // If no query parameters is provided use RequestParameters defaults
+                queryParameters = queryParameters ?? new QueryParameters();
 
-            var result = await this.service.GetAllAsync(queryParameters);
+                var result = await this.service.GetAllAsync(queryParameters);
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch (BadRequestException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
     }
 }
