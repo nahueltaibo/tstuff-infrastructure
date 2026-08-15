@@ -102,21 +102,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         {
             using (EncryptForWrite(entity))
             {
-                // Check if entity is already tracked
-                var trackedEntity = context.ChangeTracker.Entries<E>()
-                    .FirstOrDefault(e => e.Entity.Id == entity.Id);
-
-                if (trackedEntity != null)
-                {
-                    // Entity is already tracked, update its values
-                    context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
-                }
-                else
-                {
-                    // Entity is not tracked, attach and mark as modified
-                    dbSet.Update(entity);
-                }
-
+                StageUpdate(entity);
                 context.SaveChanges();
             }
         }
@@ -125,21 +111,7 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         {
             using (EncryptForWrite(entity))
             {
-                // Check if entity is already tracked
-                var trackedEntity = context.ChangeTracker.Entries<E>()
-                    .FirstOrDefault(e => e.Entity.Id == entity.Id);
-
-                if (trackedEntity != null)
-                {
-                    // Entity is already tracked, update its values
-                    context.Entry(trackedEntity.Entity).CurrentValues.SetValues(entity);
-                }
-                else
-                {
-                    // Entity is not tracked, attach and mark as modified
-                    dbSet.Update(entity);
-                }
-
+                StageUpdate(entity);
                 await context.SaveChangesAsync();
             }
         }
@@ -148,14 +120,11 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         {
             var entityList = entities.ToList();
 
-            // Clear change tracker to avoid conflicts with entities loaded with navigation properties
-            context.ChangeTracker.Clear();
-
             using (EncryptForWriteRange(entityList))
             {
                 foreach (var entity in entityList)
                 {
-                    dbSet.Update(entity);
+                    StageUpdate(entity);
                 }
 
                 context.SaveChanges();
@@ -166,17 +135,39 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         {
             var entityList = entities.ToList();
 
-            // Clear change tracker to avoid conflicts with entities loaded with navigation properties
-            context.ChangeTracker.Clear();
-
             using (EncryptForWriteRange(entityList))
             {
                 foreach (var entity in entityList)
                 {
-                    dbSet.Update(entity);
+                    StageUpdate(entity);
                 }
 
                 await context.SaveChangesAsync();
+            }
+        }
+
+        /// <summary>
+        /// Marks a single entity for update, tolerating the case where a different instance with the same
+        /// key is already tracked.
+        /// </summary>
+        /// <remarks>
+        /// Calling <c>DbSet.Update</c> when the context already tracks another instance of the same key throws.
+        /// The range methods used to avoid that by clearing the whole change tracker, which also discarded
+        /// unrelated pending changes elsewhere in the same unit of work. Copying onto the tracked instance
+        /// resolves the conflict without touching anything else.
+        /// </remarks>
+        private void StageUpdate(E entity)
+        {
+            var tracked = context.ChangeTracker.Entries<E>()
+                .FirstOrDefault(e => !ReferenceEquals(e.Entity, entity) && e.Entity.Id == entity.Id);
+
+            if (tracked != null)
+            {
+                tracked.CurrentValues.SetValues(entity);
+            }
+            else
+            {
+                dbSet.Update(entity);
             }
         }
 
