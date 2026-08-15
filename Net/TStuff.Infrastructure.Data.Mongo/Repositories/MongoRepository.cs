@@ -18,8 +18,11 @@ namespace TStuff.Infrastructure.Data.Mongo.Repositories
             var currentTime = DateTime.UtcNow;
             entity.CreatedOn = currentTime;
             entity.UpdatedOn = currentTime;
-            ProcessEncryption(entity, true);
-            collection.InsertOne(entity);
+
+            using (EncryptForWrite(entity))
+            {
+                collection.InsertOne(entity);
+            }
         }
 
         public async Task AddAsync(E entity)
@@ -27,32 +30,43 @@ namespace TStuff.Infrastructure.Data.Mongo.Repositories
             var currentTime = DateTime.UtcNow;
             entity.CreatedOn = currentTime;
             entity.UpdatedOn = currentTime;
-            ProcessEncryption(entity, true);
-            await collection.InsertOneAsync(entity);
+
+            using (EncryptForWrite(entity))
+            {
+                await collection.InsertOneAsync(entity);
+            }
         }
 
         public void AddRange(IEnumerable<E> entities)
         {
+            var entityList = entities.ToList();
             var currentTime = DateTime.UtcNow;
-            foreach (var entity in entities)
+            foreach (var entity in entityList)
             {
                 entity.CreatedOn = currentTime;
                 entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
             }
-            collection.InsertMany(entities);
+
+            using (EncryptForWriteRange(entityList))
+            {
+                collection.InsertMany(entityList);
+            }
         }
 
         public async Task AddRangeAsync(IEnumerable<E> entities)
         {
+            var entityList = entities.ToList();
             var currentTime = DateTime.UtcNow;
-            foreach (var entity in entities)
+            foreach (var entity in entityList)
             {
                 entity.CreatedOn = currentTime;
                 entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
             }
-            await collection.InsertManyAsync(entities);
+
+            using (EncryptForWriteRange(entityList))
+            {
+                await collection.InsertManyAsync(entityList);
+            }
         }
 
         public void Delete(E entity)
@@ -85,51 +99,66 @@ namespace TStuff.Infrastructure.Data.Mongo.Repositories
         public void Update(E entity)
         {
             entity.UpdatedOn = DateTime.UtcNow;
-            ProcessEncryption(entity, true);
-            collection.ReplaceOne(e => e.Id == entity.Id, entity);
+
+            using (EncryptForWrite(entity))
+            {
+                collection.ReplaceOne(e => e.Id == entity.Id, entity);
+            }
         }
 
         public async Task UpdateAsync(E entity)
         {
             entity.UpdatedOn = DateTime.UtcNow;
-            ProcessEncryption(entity, true);
-            await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
+
+            using (EncryptForWrite(entity))
+            {
+                await collection.ReplaceOneAsync(e => e.Id == entity.Id, entity);
+            }
         }
 
         public void UpdateRange(IEnumerable<E> entities)
         {
-            var bulkWriteModels = new List<ReplaceOneModel<E>>();
-
+            var entityList = entities.ToList();
             var currentTime = DateTime.UtcNow;
-            foreach (var entity in entities)
+            foreach (var entity in entityList)
             {
                 entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
-                var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
-                var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
-                bulkWriteModels.Add(replacement);
             }
 
-            var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
-            collection.BulkWrite(bulkWriteModels, bulkWriteOptions);
+            using (EncryptForWriteRange(entityList))
+            {
+                var bulkWriteModels = BuildReplacements(entityList);
+                var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+                collection.BulkWrite(bulkWriteModels, bulkWriteOptions);
+            }
         }
 
         public async Task UpdateRangeAsync(IEnumerable<E> entities)
         {
-            var bulkWriteModels = new List<ReplaceOneModel<E>>();
-
+            var entityList = entities.ToList();
             var currentTime = DateTime.UtcNow;
-            foreach (var entity in entities)
+            foreach (var entity in entityList)
             {
                 entity.UpdatedOn = currentTime;
-                ProcessEncryption(entity, true);
-                var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
-                var replacement = new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
-                bulkWriteModels.Add(replacement);
             }
 
-            var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
-            await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
+            using (EncryptForWriteRange(entityList))
+            {
+                var bulkWriteModels = BuildReplacements(entityList);
+                var bulkWriteOptions = new BulkWriteOptions { IsOrdered = false };
+                await collection.BulkWriteAsync(bulkWriteModels, bulkWriteOptions);
+            }
+        }
+
+        private static List<ReplaceOneModel<E>> BuildReplacements(IEnumerable<E> entities)
+        {
+            return entities
+                .Select(entity =>
+                {
+                    var filter = Builders<E>.Filter.Eq("_id", new ObjectId(entity.Id));
+                    return new ReplaceOneModel<E>(filter, entity) { IsUpsert = false };
+                })
+                .ToList();
         }
 
         public async Task UpsertAsync(E entity)

@@ -78,5 +78,72 @@ namespace TStuff.Infrastructure.Data.Postgres.Repositories
         {
             return useTracking ? dbSet.AsQueryable() : dbSet.AsNoTracking();
         }
+
+        /// <summary>
+        /// Encrypts the entity for persistence and restores the caller's plaintext when the scope is disposed.
+        /// Every write must happen inside one of these scopes: encryption mutates the entity in place, so leaving
+        /// ciphertext on the caller's instance would double-encrypt it the next time that same instance is saved.
+        /// </summary>
+        /// <remarks>
+        /// Entities that were encrypted are detached on dispose. Restoring plaintext onto a tracked entity would
+        /// otherwise leave it Modified against a ciphertext snapshot, and the next SaveChanges on the shared
+        /// context would overwrite the stored ciphertext with plaintext.
+        /// </remarks>
+        protected IDisposable EncryptForWrite(E entity)
+        {
+            return new PlaintextRestoreScope(this, new[] { entity });
+        }
+
+        /// <inheritdoc cref="EncryptForWrite(E)"/>
+        protected IDisposable EncryptForWriteRange(IEnumerable<E> entities)
+        {
+            return new PlaintextRestoreScope(this, entities);
+        }
+
+        private sealed class PlaintextRestoreScope : IDisposable
+        {
+            private readonly BasePostgresRepository<E> repository;
+            private readonly PropertyInfo[] encryptedProperties;
+            private readonly List<KeyValuePair<E, object?[]>> captured = new();
+
+            public PlaintextRestoreScope(BasePostgresRepository<E> repository, IEnumerable<E> entities)
+            {
+                this.repository = repository;
+                encryptedProperties = GetEncryptedProperties();
+
+                // Nothing to capture or restore when this entity type has no encrypted properties.
+                if (repository.encryptionService == null || encryptedProperties.Length == 0)
+                {
+                    return;
+                }
+
+                foreach (var entity in entities)
+                {
+                    var plaintext = encryptedProperties.Select(p => p.GetValue(entity)).ToArray();
+                    captured.Add(new KeyValuePair<E, object?[]>(entity, plaintext));
+                    repository.ProcessEncryption(entity, true);
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var entry in captured)
+                {
+                    // Stop tracking before restoring, so the restored plaintext is not picked up as a pending change.
+                    var tracked = repository.context.ChangeTracker.Entries<E>()
+                        .FirstOrDefault(e => ReferenceEquals(e.Entity, entry.Key));
+
+                    if (tracked != null)
+                    {
+                        tracked.State = EntityState.Detached;
+                    }
+
+                    for (var i = 0; i < entry.Value.Length; i++)
+                    {
+                        encryptedProperties[i].SetValue(entry.Key, entry.Value[i]);
+                    }
+                }
+            }
+        }
     }
 }
