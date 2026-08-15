@@ -78,7 +78,7 @@ namespace TStuff.Application.Services
 
             if (result != null && authorizer != null)
             {
-                authorizer.EnsureUserCanReadAsync(result);
+                await authorizer.EnsureUserCanReadAsync(result);
             }
 
             return result;

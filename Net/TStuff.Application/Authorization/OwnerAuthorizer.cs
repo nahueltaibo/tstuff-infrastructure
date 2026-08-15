@@ -15,7 +15,7 @@ namespace TStuff.Application.Abstractions.Authorization
 
         public async Task<IQueryable<UE>> ApplyAuthorizationFilter(IQueryable<UE> query)
         {
-            var userId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetRequiredUserId();
             return await Task.FromResult(query.Where(ue => ue.OwnerId == userId));
         }
 
@@ -61,7 +61,7 @@ namespace TStuff.Application.Abstractions.Authorization
 
         private async Task EnsureUserOwnsEntitiesAsync(IEnumerable<UE> entities)
         {
-            var userId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetRequiredUserId();
             foreach (var entity in entities)
             {
                 await EnsureUserOwnsEntityAsync(entity, userId);
@@ -70,7 +70,7 @@ namespace TStuff.Application.Abstractions.Authorization
 
         private async Task EnsureUserOwnsEntityAsync(UE entity, string? userId = null)
         {
-            userId = userId ?? userIdProvider.GetUserId();
+            userId = userId ?? userIdProvider.GetRequiredUserId();
             if (entity != null && entity.OwnerId != userId)
             {
                 throw new NotAuthorizedException($"User {userId} cant access {typeof(UE).Name} {entity.Id}");

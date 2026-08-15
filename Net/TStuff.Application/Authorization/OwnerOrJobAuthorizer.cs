@@ -17,14 +17,14 @@ namespace TStuff.Application.Abstractions.Authorization
 
         public async Task<IQueryable<UE>> ApplyAuthorizationFilter(IQueryable<UE> query)
         {
-            var userId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetRequiredUserId();
 
-            if (userId == jobAuthenticationService.GetJobUserId())
+            if (IsJobUser(userId))
             {
-                return query; // Job users can see all entities
+                return await Task.FromResult(query); // Job users can see all entities
             }
 
-            return query.Where(ue => ue.OwnerId == userId);
+            return await Task.FromResult(query.Where(ue => ue.OwnerId == userId));
         }
 
         public Task EnsureUserCanReadAsync(UE entity) => EnsureUserHasAccess(entity);
@@ -40,9 +40,9 @@ namespace TStuff.Application.Abstractions.Authorization
         {
             if (entity == null) return;
 
-            userId = userId ?? userIdProvider.GetUserId();
+            userId = userId ?? userIdProvider.GetRequiredUserId();
 
-            if (userId == jobAuthenticationService.GetJobUserId())
+            if (IsJobUser(userId))
             {
                 return;
             }
@@ -51,15 +51,34 @@ namespace TStuff.Application.Abstractions.Authorization
             {
                 throw new NotAuthorizedException($"User {userId} cannot access {typeof(UE).Name} {entity.Id}");
             }
+
+            await Task.CompletedTask;
         }
 
         private async Task EnsureUserHasAccessToAll(IEnumerable<UE> entities)
         {
-            var userId = userIdProvider.GetUserId();
+            var userId = userIdProvider.GetRequiredUserId();
             foreach (var entity in entities)
             {
                 await EnsureUserHasAccess(entity, userId);
             }
+        }
+
+        /// <summary>
+        /// True when the caller is the configured background-job identity.
+        /// </summary>
+        /// <remarks>
+        /// The blank check is load-bearing. <see cref="Domain.Configuration.JobAuthenticationOptions.SystemUserId"/>
+        /// defaults to an empty string, so an application that never configured job authentication
+        /// has a blank job id. Comparing that directly against a blank user id matches, and the
+        /// caller would be granted unrestricted access to every entity.
+        /// </remarks>
+        private bool IsJobUser(string userId)
+        {
+            var jobUserId = jobAuthenticationService.GetJobUserId();
+
+            return !string.IsNullOrWhiteSpace(jobUserId)
+                && string.Equals(jobUserId, userId, StringComparison.Ordinal);
         }
     }
 }
