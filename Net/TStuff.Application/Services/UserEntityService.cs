@@ -17,10 +17,7 @@ namespace TStuff.Application.Services
 
         public virtual async Task AddAsync(UE entity)
         {
-            if (entity.OwnerId == null)
-            {
-                entity.OwnerId = userIdProvider.GetUserId();
-            }
+            EnsureOwnerAssigned(entity);
 
             if (authorizer != null)
             {
@@ -34,10 +31,7 @@ namespace TStuff.Application.Services
         {
             foreach (var entity in entities)
             {
-                if (entity.OwnerId == null)
-                {
-                    entity.OwnerId = userIdProvider.GetUserId();
-                }
+                EnsureOwnerAssigned(entity);
             }
 
             if (authorizer != null)
@@ -68,10 +62,7 @@ namespace TStuff.Application.Services
 
         public virtual async Task UpdateAsync(UE entity)
         {
-            if (entity.OwnerId == null)
-            {
-                entity.OwnerId = userIdProvider.GetUserId();
-            }
+            EnsureOwnerAssigned(entity);
 
             if (authorizer != null)
             {
@@ -87,6 +78,24 @@ namespace TStuff.Application.Services
                 await authorizer.EnsureUserCanUpdateAsync(entities);
             }
             await repository.UpdateRangeAsync(entities);
+        }
+
+        /// <summary>
+        /// Assigns the current user as the owner when the caller has not supplied one.
+        /// </summary>
+        /// <remarks>
+        /// A blank OwnerId counts as unset. Storing an entity with no owner would leave a record
+        /// that the ownership filters match for a caller with no identity, so an authenticated
+        /// user is required whenever the owner has to be derived rather than supplied. Callers
+        /// that legitimately write on someone else's behalf — background jobs, imports — set
+        /// OwnerId themselves and never reach the provider.
+        /// </remarks>
+        protected void EnsureOwnerAssigned(UE entity)
+        {
+            if (string.IsNullOrWhiteSpace(entity.OwnerId))
+            {
+                entity.OwnerId = userIdProvider.GetRequiredUserId();
+            }
         }
 
         protected UE EnsureEntityExists(UE entity)

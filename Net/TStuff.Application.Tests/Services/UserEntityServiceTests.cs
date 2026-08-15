@@ -3,12 +3,15 @@ using TStuff.Application.Abstractions.Services;
 using TStuff.Application.Tests.Model;
 using TStuff.Application.Services;
 using TStuff.Application.Abstractions.Data.Repositories;
+using TStuff.Domain.Exceptions;
 
 namespace TStuff.Application.Tests.Services
 {
     [TestFixture]
     public class UserEntityServiceTests
     {
+        private const string CurrentUserId = "user-1";
+
         private Mock<IRepository<TestUserEntity>> _mockRepository;
         private Mock<IUserIdProvider> _mockUserIdProvider;
         private Mock<IAuthorizer<TestUserEntity>> _mockAuthorizer;
@@ -19,6 +22,7 @@ namespace TStuff.Application.Tests.Services
         {
             _mockRepository = new Mock<IRepository<TestUserEntity>>();
             _mockUserIdProvider = new Mock<IUserIdProvider>();
+            _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(CurrentUserId);
             _mockAuthorizer = new Mock<IAuthorizer<TestUserEntity>>();
             _userEntityService = new UserEntityService<TestUserEntity>(_mockRepository.Object, _mockUserIdProvider.Object, _mockAuthorizer.Object);
         }
@@ -176,6 +180,61 @@ namespace TStuff.Application.Tests.Services
 
             // Assert
             _mockRepository.Verify(r => r.AddAsync(entity), Times.Once);
+        }
+
+        [Test]
+        public async Task AddAsync_StampsCurrentUserAsOwner()
+        {
+            var entity = new TestUserEntity { Name = "Test Entity" };
+
+            await _userEntityService.AddAsync(entity);
+
+            Assert.That(entity.OwnerId, Is.EqualTo(CurrentUserId));
+        }
+
+        [Test]
+        public async Task AddAsync_WithOwnerAlreadySet_DoesNotConsultTheProvider()
+        {
+            var entity = new TestUserEntity { Name = "Test Entity", OwnerId = "someone-else" };
+
+            await _userEntityService.AddAsync(entity);
+
+            Assert.That(entity.OwnerId, Is.EqualTo("someone-else"));
+            _mockUserIdProvider.Verify(p => p.GetUserId(), Times.Never);
+        }
+
+        // An entity stored with no owner matches OwnerId == null in the ownership filters, which is
+        // how an unauthenticated caller ends up reading it. Refuse to create one.
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void AddAsync_WithNoAuthenticatedUser_ThrowsAndDoesNotPersist(string? userId)
+        {
+            _mockUserIdProvider.Setup(p => p.GetUserId()).Returns(userId);
+            var entity = new TestUserEntity { Name = "Test Entity" };
+
+            Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.AddAsync(entity));
+            _mockRepository.Verify(r => r.AddAsync(It.IsAny<TestUserEntity>()), Times.Never);
+        }
+
+        [Test]
+        public void AddRangeAsync_WithNoAuthenticatedUser_ThrowsAndDoesNotPersist()
+        {
+            _mockUserIdProvider.Setup(p => p.GetUserId()).Returns((string?)null);
+            var entities = new List<TestUserEntity> { new TestUserEntity { Name = "Entity 1" } };
+
+            Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.AddRangeAsync(entities));
+            _mockRepository.Verify(r => r.AddRangeAsync(It.IsAny<IEnumerable<TestUserEntity>>()), Times.Never);
+        }
+
+        [Test]
+        public void UpdateAsync_WithNoAuthenticatedUser_ThrowsAndDoesNotPersist()
+        {
+            _mockUserIdProvider.Setup(p => p.GetUserId()).Returns((string?)null);
+            var entity = new TestUserEntity { Id = "1", Name = "Updated Entity" };
+
+            Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.UpdateAsync(entity));
+            _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<TestUserEntity>()), Times.Never);
         }
     }
 }
