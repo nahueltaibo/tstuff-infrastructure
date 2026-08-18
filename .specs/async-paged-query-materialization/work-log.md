@@ -1,8 +1,8 @@
 ---
-stage: ready
+stage: code
 status: in_progress
 blocker: null
-branch: null
+branch: feature/async-paged-query-materialization
 ---
 
 # Work Log — Async Paged Query Materialization
@@ -38,3 +38,15 @@ Also: strengthened the mock criterion to assert a correct `TotalItems` rather th
 **Blockers**: None
 **Next**: Spec is ready for implementation. `stage: ready` is set. Implementation should follow `architecture.md` tasks T1-T10. Note the environment gate the architect set: the provider suites need Docker (Mongo) and Postgres on `localhost:5432`, and the spec must not be marked verified on `TStuff.Application.Tests` alone, since that suite cannot exercise real async I/O — report the provider suites as *not run* with a reason if unavailable.
 **Artifacts**: `C:\Code\tstuff-infrastructure\.specs\async-paged-query-materialization\requirements.md`, `C:\Code\tstuff-infrastructure\.specs\async-paged-query-materialization\work-log.md`
+
+## 2026-08-18 — df.git-expert — Git Startup
+
+**Outcome**: Complete
+**Summary**: Validated startup safety and established the work branch. Startup did not begin on the default branch: HEAD was `plan/async-paged-query-materialization` at `0b9c15f`, in sync with `origin`, worktree clean. That branch carries exactly one commit adding only the four `.specs/` planning artifacts (530 insertions, no source), and PR #136 is open against `main` from it — **not** a draft, so it is already in front of a human reviewer.
+
+Decided **not** to continue implementation on the plan branch, and cut `feature/async-paged-query-materialization` from its tip instead. Three reasons. (1) PR #136's own body states it is "Planning artifacts only — no source changes ... meant to be reviewed before implementation starts"; pushing source into it would erase the review checkpoint the author declared and falsify the PR's title and body. (2) `tstuff-net-pr.yml` fires on `synchronize`, so every implementation push would re-trigger CI on a non-draft PR under active review, and the reviewer could no longer approve the plan on its own. (3) Repository convention is one single-purpose branch and one scoped PR per unit of work (`feature/`, `fix/`, `ci/`, `docs/` — see PRs #124-#131); `plan/` is scoped by name to planning, and a mixed 530-line docs + source diff is materially worse to review for a repo whose `AGENTS.md` stresses that these are published packages with downstream consumers.
+
+Branched from the plan tip rather than from `main` so the spec artifacts and their history travel with the implementation. Consequence recorded for finalization: until #136 merges, the plan commit is an ancestor of this branch, so a PR targeting `main` would show the planning artifacts in its diff. At finalization, prefer merging #136 first, or open the implementation PR stacked on `plan/async-paged-query-materialization` as base (GitHub retargets it to `main` automatically when #136 merges). PR #136 was left untouched — its draft state is a human's call, not a Git-startup action.
+**Blockers**: None
+**Next**: Coordinator to route to the implementation stage on `feature/async-paged-query-materialization`, following `architecture.md` tasks T1-T10. Carry forward the architect's environment gate: the Postgres suite needs a live server on `localhost:5432` and the Mongo suite needs Docker; if unavailable, report them as *not run* rather than inferring a pass from `TStuff.Application.Tests`.
+**Artifacts**: `C:\Code\tstuff-infrastructure\.specs\async-paged-query-materialization\work-log.md`
