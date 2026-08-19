@@ -39,14 +39,14 @@ namespace TStuff.Application.Services
             query = query.ApplyFiltering(DeserializeFilters(requestParameters.Filter));
             query = query.ApplySorting(DeserializeSort(requestParameters.Sort));
 
-            // Get total count before pagination - this executes a count query in MongoDB
-            var totalCount = query.Count();
+            // Get total count before pagination - this executes a count query against the provider
+            var totalCount = await CountAsync(repository, query);
 
-            // Apply pagination - limits the data retrieved from MongoDB
+            // Apply pagination - limits the data retrieved from the provider
             query = query.ApplyPaging(requestParameters.Page ?? QueryParameters.DefaultPage, requestParameters.PageSize ?? QueryParameters.DefaultPageSize);
 
-            // Execute query to retrieve paginated data - this is where MongoDB query executes
-            var data = query.ToList();
+            // Execute query to retrieve paginated data - this is where the provider query executes
+            var data = await MaterializeAsync(repository, query);
 
             // Process encryption on the materialized results
             data = ProcessQueryResults(data);
@@ -64,7 +64,7 @@ namespace TStuff.Application.Services
                 }
             };
 
-            return await Task.FromResult(response);
+            return response;
         }
 
         /// <summary>
