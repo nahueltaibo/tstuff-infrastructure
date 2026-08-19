@@ -389,6 +389,45 @@ Register custom repositories:
 builder.Services.AddScoped<ProductRepository>();
 ```
 
+### Async materialization on custom repositories
+
+`IReadOnlyRepository<E>` declares two members that let the service layer execute a composed query
+asynchronously without knowing which provider is behind it:
+
+```csharp
+Task<int?>     TryCountAsync(IQueryable<E> query, CancellationToken ct = default);
+Task<List<E>?> TryMaterializeAsync(IQueryable<E> query, CancellationToken ct = default);
+```
+
+Returning `null` means "not materialized asynchronously"; the caller then falls back to a synchronous
+`Count()` / `ToList()`. Both members have a default implementation that does exactly that, so existing
+repositories compile and behave correctly without change — but a repository that never overrides them
+blocks a thread pool thread per round trip.
+
+`ReadOnlyPostgresRepository<E>` and `PostgresRepository<E>` already override them. If you implement
+`IReadOnlyRepository<E>` from scratch rather than deriving from those, override both and keep the type
+guard, which must be evaluated **before** the async extension is called:
+
+```csharp
+using Microsoft.EntityFrameworkCore;         // ToListAsync / CountAsync
+using Microsoft.EntityFrameworkCore.Query;   // IAsyncQueryProvider
+
+public async Task<List<E>?> TryMaterializeAsync(IQueryable<E> query, CancellationToken ct = default)
+{
+    // A custom authorizer or service override can hand back a re-composed in-memory queryable that
+    // EF Core cannot execute. Detect it by type and degrade, rather than catching the exception.
+    if (query is not IAsyncEnumerable<E> || query.Provider is not IAsyncQueryProvider)
+    {
+        return null;
+    }
+
+    return await query.ToListAsync(ct);
+}
+```
+
+Both halves of the guard are needed: `ToListAsync` requires an `IAsyncEnumerable<T>` source and
+`CountAsync` requires an `IAsyncQueryProvider`.
+
 ## Integration Tests
 
 The test project demonstrates how to write integration tests against a real Postgres database.

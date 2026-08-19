@@ -27,11 +27,20 @@ Implemented by the `IQueryable` extensions in `TStuff.Application/Extensions/Exp
 1. `ApplySearchTerm`
 2. `ApplyFiltering`
 3. `ApplySorting`
-4. `Count()` — total is taken **before** paging
+4. count — total is taken **before** paging
 5. `ApplyPaging`
 6. materialize, then decrypt `[Encrypted]` properties
 
 Everything up to step 4 is expression-tree work, so it executes in the database.
+
+Steps 4 and 6 are the two database round trips, and both are awaited. The services run them through
+`IReadOnlyRepository<E>.TryCountAsync` / `TryMaterializeAsync`, which the shipped Postgres and Mongo
+repositories implement with their provider's async operators. A repository that reports it cannot execute
+the query asynchronously (a `null` return) gets a synchronous `Count()` / `ToList()` fallback instead, so
+results are identical either way — see [data-access.md](data-access.md#async-materialization).
+
+`UserEntityReadOnlyService<UE>` composes `IAuthorizer<UE>.ApplyAuthorizationFilter` into the queryable
+before step 4, so the count only ever sees rows the caller is allowed to read.
 
 ## Search
 
@@ -68,4 +77,4 @@ JSON array in the `sort` query parameter:
 ## Caveats
 
 - `[Encrypted]` properties are decrypted after materialization, so they cannot be filtered, searched, or sorted server-side.
-- `Count()` runs a separate database round trip on every paged query.
+- The count runs a separate database round trip on every paged query, on top of the one that fetches the page. It is awaited rather than blocking, but it is still a second round trip.

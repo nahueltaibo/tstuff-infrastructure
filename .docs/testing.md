@@ -82,5 +82,6 @@ This only passes with both Docker and Postgres available. Prefer running individ
 
 - Arrange / Act / Assert, with NUnit's constraint model (`Assert.That(...)`).
 - Mock at the repository boundary (`IRepository<E>`) for service tests; do not touch a real database in a unit test.
+- A loose repository mock needs no setup for `TryCountAsync` / `TryMaterializeAsync` — the paged read path falls back to the synchronous one. A `MockBehavior.Strict` or `DefaultValue.Mock` double does need them set up; see [data-access.md](data-access.md#async-materialization).
 - Integration tests for a new data provider inherit from that provider's `*DbIntegrationTests` base class.
 - Anything requiring an external service that CI cannot provide must be `[Explicit]`.

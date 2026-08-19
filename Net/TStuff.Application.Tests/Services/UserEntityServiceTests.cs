@@ -4,6 +4,7 @@ using TStuff.Application.Tests.Model;
 using TStuff.Application.Services;
 using TStuff.Application.Abstractions.Data.Repositories;
 using TStuff.Domain.Exceptions;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Application.Tests.Services
 {
@@ -235,6 +236,88 @@ namespace TStuff.Application.Tests.Services
 
             Assert.ThrowsAsync<NotAuthorizedException>(() => _userEntityService.UpdateAsync(entity));
             _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<TestUserEntity>()), Times.Never);
+        }
+
+        // ---------- paged read ----------
+
+        // The paged read now awaits the repository async members instead of calling Count()/ToList()
+        // directly. These cases pin the semantics that must not have changed, and in particular that the
+        // authorization filter still narrows the set the count sees.
+
+        // Description is [QuickSearchable] and the search expression calls ToLower() on it unguarded, so
+        // every entity needs a non-null value for the search cases to exercise the pipeline rather than
+        // trip over a null.
+        private static List<TestUserEntity> Entities() => new()
+        {
+            new TestUserEntity { Id = "1", OwnerId = CurrentUserId, Name = "Alpha widget", Description = "first" },
+            new TestUserEntity { Id = "2", OwnerId = "user-2", Name = "Beta gadget", Description = "second" },
+            new TestUserEntity { Id = "3", OwnerId = CurrentUserId, Name = "Gamma widget", Description = "third" },
+            new TestUserEntity { Id = "4", OwnerId = CurrentUserId, Name = "Delta gizmo", Description = "fourth" },
+            new TestUserEntity { Id = "5", OwnerId = "user-3", Name = "Epsilon widget", Description = "fifth" }
+        };
+
+        private void SetupOwnedQuery()
+        {
+            _mockRepository.Setup(r => r.GetAll()).Returns(Entities().AsQueryable());
+            _mockAuthorizer
+                .Setup(a => a.ApplyAuthorizationFilter(It.IsAny<IQueryable<TestUserEntity>>()))
+                .ReturnsAsync((IQueryable<TestUserEntity> query) => query.Where(e => e.OwnerId == CurrentUserId));
+        }
+
+        [Test]
+        public async Task GetAllAsync_Paged_CountsOnlyTheAuthorizedSet()
+        {
+            SetupOwnedQuery();
+
+            var response = await _userEntityService.GetAllAsync(new QueryParameters { Page = 1, PageSize = 2 });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(response.Data.Select(e => e.Id), Is.EqualTo(new[] { "1", "3" }));
+                Assert.That(response.Metadata.TotalItems, Is.EqualTo(3), "TotalItems must exclude entities the caller cannot see");
+                Assert.That(response.Metadata.Page, Is.EqualTo(1));
+                Assert.That(response.Metadata.PageSize, Is.EqualTo(2));
+                Assert.That(response.Metadata.TotalPages, Is.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public async Task GetAllAsync_Paged_AppliesSearchTermWithinTheAuthorizedSet()
+        {
+            SetupOwnedQuery();
+
+            var response = await _userEntityService.GetAllAsync(new QueryParameters
+            {
+                SearchTerm = "widget",
+                Page = 1,
+                PageSize = 10
+            });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(response.Data.Select(e => e.Id), Is.EqualTo(new[] { "1", "3" }));
+                Assert.That(response.Metadata.TotalItems, Is.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public async Task GetAllAsync_Paged_SortsAndPagesWithinTheAuthorizedSet()
+        {
+            SetupOwnedQuery();
+
+            var response = await _userEntityService.GetAllAsync(new QueryParameters
+            {
+                Sort = "[{\"property\":\"Name\",\"order\":\"desc\"}]",
+                Page = 2,
+                PageSize = 2
+            });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(response.Data.Select(e => e.Name), Is.EqualTo(new[] { "Alpha widget" }));
+                Assert.That(response.Metadata.TotalItems, Is.EqualTo(3));
+                Assert.That(response.Metadata.TotalPages, Is.EqualTo(2));
+            });
         }
     }
 }

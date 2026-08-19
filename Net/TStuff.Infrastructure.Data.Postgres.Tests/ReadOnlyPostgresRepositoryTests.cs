@@ -1,7 +1,10 @@
+using Microsoft.EntityFrameworkCore.Query;
 using TStuff.Infrastructure.Data.Postgres.Repositories;
 using TStuff.Application.Abstractions.Services;
+using TStuff.Application.Extensions;
 using TStuff.Application.Services;
 using TStuff.Application.Abstractions.Data.Repositories;
+using TStuff.Domain.Queries;
 
 namespace TStuff.Infrastructure.Data.Postgres.Tests
 {
@@ -118,6 +121,126 @@ namespace TStuff.Infrastructure.Data.Postgres.Tests
 
             // Assert
             Assert.That(result, Is.Empty);
+        }
+
+        // ---------- async materialization contract ----------
+
+        private void SeedForQueryPipeline()
+        {
+            _context.Set<TestEntity>().AddRange(new List<TestEntity>
+            {
+                new TestEntity { Name = "Alpha widget", Description = "first", SensitiveData = "s1" },
+                new TestEntity { Name = "Beta gadget", Description = "second", SensitiveData = "s2" },
+                new TestEntity { Name = "Gamma widget", Description = "third", SensitiveData = "s3" },
+                new TestEntity { Name = "Delta gizmo", Description = "fourth", SensitiveData = "s4" },
+                new TestEntity { Name = "Epsilon widget", Description = "fifth", SensitiveData = "s5" }
+            });
+            _context.SaveChanges();
+        }
+
+        /// <summary>
+        /// Composes exactly what the service layer composes, so the assertions are about the shape the
+        /// repository actually receives rather than a bare <c>GetAll()</c>.
+        /// </summary>
+        private IQueryable<TestEntity> ComposedPipeline() => _repository
+            .GetAll()
+            .ApplySearchTerm("widget")
+            .ApplyFiltering(new List<Filter>())
+            .ApplySorting(new List<Sort> { new Sort { Property = "Name", Order = "asc" } });
+
+        // The guard the repository uses must still hold after the whole pipeline has composed, otherwise
+        // every paged read would silently degrade to the blocking path.
+        [Test]
+        public void ComposedPipeline_StaysBackedByEfCoreAsyncInfrastructure()
+        {
+            var query = ComposedPipeline().ApplyPaging(1, 2);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(query, Is.InstanceOf<IAsyncEnumerable<TestEntity>>(), "ToListAsync requires IAsyncEnumerable");
+                Assert.That(query.Provider, Is.InstanceOf<IAsyncQueryProvider>(), "CountAsync requires IAsyncQueryProvider");
+            });
+        }
+
+        [Test]
+        public async Task TryCountAsync_OverProviderPipeline_MatchesTheSynchronousCount()
+        {
+            SeedForQueryPipeline();
+            var query = ComposedPipeline();
+
+            var expected = query.Count();
+            var actual = await _repository.TryCountAsync(query);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(actual, Is.Not.Null, "a provider-backed pipeline must not degrade to the null sentinel; this does not by itself prove the override ran, which the degradation tests pin");
+                Assert.That(actual, Is.EqualTo(expected));
+                Assert.That(expected, Is.EqualTo(3));
+            });
+        }
+
+        [Test]
+        public async Task TryMaterializeAsync_OverProviderPipeline_MatchesTheSynchronousResult()
+        {
+            SeedForQueryPipeline();
+            var query = ComposedPipeline().ApplyPaging(2, 2);
+
+            var expected = query.ToList();
+            var actual = await _repository.TryMaterializeAsync(query);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(actual, Is.Not.Null, "a provider-backed pipeline must not degrade to the null sentinel; this does not by itself prove the override ran, which the degradation tests pin");
+                Assert.That(actual!.Select(e => e.Id), Is.EqualTo(expected.Select(e => e.Id)));
+                Assert.That(actual!.Select(e => e.Name), Is.EqualTo(new[] { "Gamma widget" }));
+            });
+        }
+
+        // Degradation is a pure type test evaluated before any connection is used. A null here also
+        // proves the repository overrides the default interface implementation rather than inheriting
+        // it — the default would have returned 0 and an empty list instead of the sentinel.
+        [Test]
+        public async Task TryCountAsync_OverNonProviderBackedQueryable_ReturnsTheNullSentinel()
+        {
+            var foreign = new List<TestEntity>
+            {
+                new TestEntity { Name = "in memory", SensitiveData = "s" }
+            }.AsQueryable();
+
+            Assert.That(await _repository.TryCountAsync(foreign), Is.Null);
+        }
+
+        [Test]
+        public async Task TryMaterializeAsync_OverNonProviderBackedQueryable_ReturnsTheNullSentinel()
+        {
+            var foreign = new List<TestEntity>
+            {
+                new TestEntity { Name = "in memory", SensitiveData = "s" }
+            }.AsQueryable();
+
+            Assert.That(await _repository.TryMaterializeAsync(foreign), Is.Null);
+        }
+
+        // Most consumers inject IRepository<E>, and PostgresRepository re-declares that interface. Re-declaring
+        // an interface re-maps its members, so this pins that the mapping still lands on the inherited
+        // override rather than reverting to the synchronous default interface implementation.
+        [Test]
+        public async Task WriteRepository_InheritsTheAsyncOverrides()
+        {
+            IReadOnlyRepository<TestEntity> writeRepository = _seedRepository;
+            var foreign = new List<TestEntity>
+            {
+                new TestEntity { Name = "in memory", SensitiveData = "s" }
+            }.AsQueryable();
+
+            var count = await writeRepository.TryCountAsync(foreign);
+            var materialized = await writeRepository.TryMaterializeAsync(foreign);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(count, Is.Null);
+                Assert.That(materialized, Is.Null);
+            });
         }
 
         [Test]

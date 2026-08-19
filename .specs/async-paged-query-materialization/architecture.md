@@ -48,7 +48,7 @@ The design is shaped by three facts I verified experimentally against the exact 
 - In driver 3.x, `MongoQueryable.ToListAsync` / `CountAsync` / `LongCountAsync` / `AnyAsync` are extension methods on `IQueryable<TSource>` (there is no `IMongoQueryable` to preserve), so they bind at compile time on the bare `IQueryable<E>` the pipeline yields, and executed successfully end to end against a composed pipeline.
 - On a non-Mongo queryable they throw **`System.ArgumentException`** ("The source argument must be a MongoDB IQueryable."), **not** `InvalidOperationException`. Exception-based degradation detection would therefore have been wrong for Mongo; the design uses a type test instead.
 
-**F2 — EF Core 9.0.2 degradation detection.** `dbSet.AsNoTracking()` composed through the same pipeline keeps `EntityQueryProvider` (an `IAsyncQueryProvider`) and keeps implementing `IAsyncEnumerable<E>`. A `List<E>.AsQueryable()` has neither. EF's two extensions guard on **different** conditions: `ToListAsync` requires `source is IAsyncEnumerable<T>`; `CountAsync` requires `source.Provider is IAsyncQueryProvider`. Both throw `InvalidOperationException` when unmet. Referencing `Microsoft.EntityFrameworkCore.Query.Internal.IAsyncQueryProvider` compiles with **0 warnings** (no `EF1001`) under EF 9.0.2, so the precise check is available warning-free.
+**F2 — EF Core 9.0.2 degradation detection.** `dbSet.AsNoTracking()` composed through the same pipeline keeps `EntityQueryProvider` (an `IAsyncQueryProvider`) and keeps implementing `IAsyncEnumerable<E>`. A `List<E>.AsQueryable()` has neither. EF's two extensions guard on **different** conditions: `ToListAsync` requires `source is IAsyncEnumerable<T>`; `CountAsync` requires `source.Provider is IAsyncQueryProvider`. Both throw `InvalidOperationException` when unmet. Referencing `Microsoft.EntityFrameworkCore.Query.IAsyncQueryProvider` compiles with **0 warnings** (no `EF1001`) under EF 9.0.2, so the precise check is available warning-free. *(Corrected 2026-08-18 during architecture validation: this paragraph and the two sketches below originally named `Microsoft.EntityFrameworkCore.Query.Internal.IAsyncQueryProvider`, which is the EF Core 2.x location and does not exist in 9.0.2 — copying it produces `CS0246`. The probe behind this finding used the correct `Microsoft.EntityFrameworkCore.Query` namespace, so the finding itself always held; only the transcription was wrong.)*
 
 **F3 — Moq intercepts default interface members; this invalidates part of the Q-001 premise.** With Moq 4.20.72 and a loose `Mock<IReadOnlyRepository<E>>` that has no setup for the new member, the DIM body **does not run**. Moq returns its default value:
 
@@ -127,7 +127,7 @@ Each provider tests the queryable **before** calling the async extension and ret
 
 ```csharp
 // ReadOnlyPostgresRepository<E>  — using Microsoft.EntityFrameworkCore;
-//                                  using Microsoft.EntityFrameworkCore.Query.Internal;
+//                                  using Microsoft.EntityFrameworkCore.Query;        // IAsyncQueryProvider (public; NOT .Query.Internal)
 public async Task<int?> TryCountAsync(IQueryable<E> query, CancellationToken cancellationToken = default)
 {
     if (!IsAsyncCapable(query)) return null;
@@ -163,7 +163,7 @@ public async Task<List<E>?> TryMaterializeAsync(IQueryable<E> query, Cancellatio
 
 Both guards are pure type tests: no I/O, no allocation, no exception cost, and they run before any connection is touched — so the degradation tests do not need a live database.
 
-If `Microsoft.EntityFrameworkCore.Query.Internal.IAsyncQueryProvider` ever starts producing `EF1001` on an EF upgrade, drop that half of the conjunction and keep `query is IAsyncEnumerable<E>`; it is the load-bearing check.
+If `Microsoft.EntityFrameworkCore.Query.IAsyncQueryProvider` ever starts producing `EF1001` on an EF upgrade, drop that half of the conjunction and keep `query is IAsyncEnumerable<E>`; it is the load-bearing check.
 
 ### Decision 3 — The service owns the async-or-sync choice, once
 
@@ -171,20 +171,22 @@ Shared helpers on the existing `BaseReadOnlyService<E>`, so both services use id
 
 ```csharp
 // BaseReadOnlyService<E>
-protected static async Task<int> CountAsync(IReadOnlyRepository<E> repository, IQueryable<E> query)
+protected static async Task<int> CountAsync(IReadOnlyRepository<E> repository, IQueryable<E> query, CancellationToken cancellationToken = default)
 {
-    var pending = repository.TryCountAsync(query);
+    var pending = repository.TryCountAsync(query, cancellationToken);
     var result = pending is null ? null : await pending;
     return result ?? query.Count();
 }
 
-protected static async Task<List<E>> MaterializeAsync(IReadOnlyRepository<E> repository, IQueryable<E> query)
+protected static async Task<List<E>> MaterializeAsync(IReadOnlyRepository<E> repository, IQueryable<E> query, CancellationToken cancellationToken = default)
 {
-    var pending = repository.TryMaterializeAsync(query);
+    var pending = repository.TryMaterializeAsync(query, cancellationToken);
     var result = pending is null ? null : await pending;
     return result ?? query.ToList();
 }
 ```
+
+The defaulted `CancellationToken` on both helpers was added during review and is **adopted into this design** (see Architecture Validation, deviation 2): these are new `protected` members on a published, subclassable base class, so the same binary-compatibility rationale that put the token on `IReadOnlyRepository<E>` applies verbatim. The original sketch omitted it, which was inconsistent with this document's own Assumptions section.
 
 The `pending is null` check guards against test doubles from frameworks that return a null `Task` rather than a completed one (Moq returns a completed task, but this is the cheap insurance that keeps the contract honest for NSubstitute/FakeItEasy users). Write both helpers null-clean — no new nullable warnings.
 
@@ -334,6 +336,81 @@ None.
 
 ## Architecture Validation
 
-- Validation Result: _pending post-QA pass_
-- Observed Deviations: _pending_
-- Required Rework: _pending_
+**Validated**: 2026-08-18 (post-QA pass, uncommitted working tree on `feature/async-paged-query-materialization`)
+
+- **Validation Result**: **Pass**
+
+The implementation matches the intended architecture. I read the working-tree diff rather than relying on the
+work log: the contract carries both nullable-sentinel members with defaulted tokens over a synchronous default
+body (Decision 1); both providers guard with a pre-I/O type test and never by catching (Decision 2);
+`BaseReadOnlyService<E>` owns the async-or-sync choice once, including the null-`Task` guard, and both services
+route through it (Decision 3). Layering holds — `TStuff.Application.Abstractions` still references only
+`TStuff.Domain`, and `TStuff.Application` still references no provider package. Every invariant the design
+exists to protect is intact in the diff: authorization composes before the count, the count precedes paging,
+`PostProcessQueryResults` runs after materialization, the count stays `int`, and the only surviving
+`Task.FromResult` is on the explicitly out-of-scope non-paged overload.
+
+### Observed Deviations
+
+**D1 — EF `IAsyncQueryProvider` namespace: my error, correctly fixed in code, now corrected in this document.**
+Decision 2 named `Microsoft.EntityFrameworkCore.Query.Internal.IAsyncQueryProvider` in three places. That is the
+EF Core 2.x location; it does not exist in 9.0.2 and yields `CS0246`. The shipped code uses the correct public
+`Microsoft.EntityFrameworkCore.Query.IAsyncQueryProvider`. I re-verified this independently by reflection over
+the pinned assembly rather than accepting three prior stages' agreement: `Query.Internal.IAsyncQueryProvider`
+resolves to nothing, while `Query.IAsyncQueryProvider` is present, `IsPublic` and `IsVisible`. The F2
+*conclusion* was never at risk — the Stage 3 probe that produced it compiled against the correct namespace with
+0 warnings, so the finding always held and only the transcription into this document was wrong. All three
+occurrences are corrected, along with the `using` in the Decision 2 sketch, so a future provider author copying
+from here will not repeat it. **Ruling: accepted — the code was right and this document was wrong.**
+
+**D2 — `CancellationToken` added to the two `BaseReadOnlyService<E>` helpers. Adopted into the design.**
+Consistent with intent, and the reviewer applied my own rule more consistently than my sketch did: the
+Assumptions section justifies the defaulted token on `IReadOnlyRepository<E>` because adding a parameter to a
+published surface later is binary-breaking with no major-version signal available. New `protected` members on a
+published, subclassable base class are the same kind of surface. Omitting it from Decision 3 was an internal
+inconsistency in this document, not a deliberate boundary. The Decision 3 sketch now matches what shipped.
+**Ruling: accepted, and the design is amended to match.**
+
+**D3 — Extra test pinning that a re-declared `IRepository<E>` still resolves to the inherited override
+(`WriteRepository_InheritsTheAsyncOverrides`, Postgres + Mongo). Belongs.** Not scope creep — it closes a gap in
+*this document's* verification strategy. The whole design rests on providers overriding the default rather than
+inheriting it, and C# interface re-declaration re-maps members, so that resolution is a real mechanism that
+could silently regress. The test is well constructed: it drives a foreign queryable through the write
+repository typed as `IReadOnlyRepository<E>` and asserts the `null` sentinel, which separates the two outcomes
+precisely — the override returns `null` there, whereas the default body would return a non-null result. The
+Mongo counterpart is correct to add, since the risk is identical on both providers and matches the real
+downstream shape (`class X : MongoRepository<E>, ICustom where ICustom : IRepository<E>`). QA's mutation —
+renaming the Postgres overrides so the class silently inherits the default — failing 3 tests confirms the
+criterion is genuinely pinned rather than merely asserted. **Ruling: accepted, in scope.**
+
+No other deviation found: no unplanned production behavior, no layering violation, no scope creep.
+
+### Required Rework
+
+**None. Nothing blocks this from shipping.**
+
+Assessment of QA's seven advisory gaps — none is architectural drift:
+
+| # | Gap | Verdict |
+| --- | --- | --- |
+| 1 | Multi-key sort uncovered | **Accept + ticket.** A real gap against the parity matrix in this document's Verification Strategy, and my under-specification: I named multi-key sort without noting that `ApplySorting` is untouched by this change. The same expression tree reaches the provider before and after, so the pre/post risk is nil. The underlying `OrderBy`/`ThenBy` concern is a pre-existing repo-wide gap that this change neither creates nor widens. |
+| 2 | Filter coverage one operation deep | **Accept + ticket**, same reasoning — `ApplyFiltering` is untouched — and partly blocked by the agreed out-of-scope `FilterValueConverter` defect. File it alongside that one. |
+| 3 | Parity matrix is cross-path, not pre/post | **Accept; labelling only.** Cross-path parity is the right test for the failure mode this change actually introduces (the async path diverging from the sync path). The pre/post criterion is carried by the absolute-value assertions and by `PagedRead_CountsBeforePaging`, which QA's count-after-paging mutation killed 6 tests on. Together they are adequate; the test name oversells what it alone proves. |
+| 4 | `TryCountAsync_OverProviderPipeline...` assertion message overclaims | **Accept; the one item worth folding in.** The finding is correct — `Is.Not.Null` passes under an inherited default too. It is not a coverage hole, since D3's tests and the mutation result pin the override. But a message claiming coverage that does not exist is a false-confidence defect: the same class of error that let my `.Internal` mistake ride through three stages unchallenged. If anything is folded in before commit, make it this re-wording plus the gap-3 rename. |
+| 5 | Decryption unasserted on the async path | **Accept.** `ProcessQueryResults` is called unconditionally after materialization, on the single shared code path both branches converge into; it cannot run on one branch and not the other. `EncryptionRoundTripTests` pass in both provider suites. |
+| 6 | `CancellationToken` surface untested | **Accept.** Deliberately inert forward-compatibility surface — no caller can supply a token today because the service signatures take none, so there is no observable behavior to verify. I confirmed by reading the diff that both helpers thread the token through rather than dropping it. A capture-the-token test is cheap insurance against a future refactor silently dropping it, but it guards a latent, not a live, defect. |
+| 7 | No service-through-real-provider E2E | **Accept as designed.** Not a deviation: this document's Verification Strategy deliberately split the coverage — provider suites exercise the repository members against real infrastructure, Application tests exercise the service with fakes — precisely because the provider suites are environment-gated. The composition between the two is two `await` call sites. Correctly identified as the one uncrossed seam, and knowingly accepted. |
+
+Recommended follow-up ticket (not blocking): multi-key sort and multi-operation filter parity coverage, filed
+together with the agreed `FilterValueConverter` defect, since that defect is what blocks numeric-filter testing.
+
+### Verification Evidence Reviewed
+
+Build 0 errors / 42 warnings with a warning histogram byte-identical to the `a4ce17e` baseline, 0 `EF1001`;
+`dotnet test TStuff.sln -c Release` 186 passed / 0 failed / 0 skipped with Postgres live on `localhost:5432`
+and Docker running, so no suite was skipped or inferred. That satisfies the explicit environment-gating
+condition in the Verification Strategy, which required the provider suites to actually run before this spec
+could be called verified — the `TStuff.Application.Tests` result alone would not have been sufficient, and it
+was not relied on alone. QA's six mutations were all caught, including the one that matters most
+architecturally: renaming the provider overrides so the class silently inherits the synchronous default, which
+is the exact failure mode this spec exists to prevent.
