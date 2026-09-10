@@ -50,6 +50,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TStuff.Infrastructure.Data.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TStuff.Infrastructure.Data.Postgres.Tests", "TStuff.Infrastructure.Data.Postgres.Tests\TStuff.Infrastructure.Data.Postgres.Tests.csproj", "{B2C3D4E5-F6A7-4890-B123-456789ABCDEF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TStuff.Auth0.Tests", "TStuff.Auth0.Tests\TStuff.Auth0.Tests.csproj", "{11D4976A-6611-4B5E-863F-98C288A431C7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -240,6 +242,18 @@ Global
 		{B2C3D4E5-F6A7-4890-B123-456789ABCDEF}.Release|x64.Build.0 = Release|Any CPU
 		{B2C3D4E5-F6A7-4890-B123-456789ABCDEF}.Release|x86.ActiveCfg = Release|Any CPU
 		{B2C3D4E5-F6A7-4890-B123-456789ABCDEF}.Release|x86.Build.0 = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|x64.Build.0 = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Debug|x86.Build.0 = Debug|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|x64.ActiveCfg = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|x64.Build.0 = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|x86.ActiveCfg = Release|Any CPU
+		{11D4976A-6611-4B5E-863F-98C288A431C7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

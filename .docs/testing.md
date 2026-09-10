@@ -10,6 +10,7 @@ Framework: NUnit 4 + `Microsoft.NET.Test.Sdk`, with Moq, FluentAssertions (SMTP 
 | --- | --- | --- |
 | `TStuff.Application.Tests` | Unit | none |
 | `TStuff.Presentation.WebApi.Tests` | Unit | none |
+| `TStuff.Auth0.Tests` | Unit | none — Auth0 SDK clients are pointed at a fake `HttpMessageHandler`, not a real tenant |
 | `TStuff.Notifications.Smtp.Tests` | Unit + `[Explicit]` integration | SMTP server for the explicit ones |
 | `TStuff.Infrastructure.Data.Mongo.Tests` | Integration | Docker (auto-managed) |
 | `TStuff.Infrastructure.Data.Postgres.Tests` | Integration | Postgres on `localhost:5432` (manual) |
@@ -24,6 +25,10 @@ dotnet test TStuff.Application.Tests/TStuff.Application.Tests.csproj -c Release
 
 ```bash
 dotnet test TStuff.Presentation.WebApi.Tests/TStuff.Presentation.Tests.csproj -c Release
+```
+
+```bash
+dotnet test TStuff.Auth0.Tests/TStuff.Auth0.Tests.csproj -c Release
 ```
 
 ```bash
