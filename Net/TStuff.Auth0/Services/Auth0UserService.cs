@@ -24,14 +24,14 @@ namespace TStuff.Auth0.Services
 
         public async Task<User?> GetByXRefCodeAsync(string xRefCode)
         {
-            var client = new ManagementApiClient(await managementApiToken.Value, auth0Options.TenantDomain);
+            var client = CreateManagementApiClient(await managementApiToken.Value);
             var user = await client.Users.GetAsync(xRefCode);
             return MapToUser(user);
         }
 
         public async Task<QueryResponse<User>> GetAllAsync(int? page = 1)
         {
-            var client = new ManagementApiClient(await managementApiToken.Value, auth0Options.TenantDomain);
+            var client = CreateManagementApiClient(await managementApiToken.Value);
             var result = await client.Users.GetAllAsync(new GetUsersRequest());
 
             var response = new QueryResponse<User>
@@ -70,7 +70,7 @@ namespace TStuff.Auth0.Services
 
         private async Task<string> GetManagementApiToken(Auth0Options auth0Options)
         {
-            var authApiClient = new AuthenticationApiClient(auth0Options.TenantDomain);
+            var authApiClient = CreateAuthenticationApiClient();
             var tokenResponse = await authApiClient.GetTokenAsync(new ClientCredentialsTokenRequest
             {
                 ClientId = auth0Options.ManagementApiClientId,
@@ -80,5 +80,12 @@ namespace TStuff.Auth0.Services
 
             return tokenResponse.AccessToken;
         }
+
+        // Virtual so tests can point the SDK clients at a fake HTTP backend instead of a real Auth0 tenant.
+        protected virtual AuthenticationApiClient CreateAuthenticationApiClient()
+            => new(auth0Options.TenantDomain);
+
+        protected virtual ManagementApiClient CreateManagementApiClient(string accessToken)
+            => new(accessToken, auth0Options.TenantDomain);
     }
 }

@@ -20,7 +20,7 @@ dotnet build TStuff.sln -c Release
 dotnet test TStuff.Application.Tests/TStuff.Application.Tests.csproj -c Release
 ```
 
-Fast, dependency-free test projects: `TStuff.Application.Tests`, `TStuff.Presentation.WebApi.Tests`, `TStuff.Notifications.Smtp.Tests`. The Mongo tests need Docker, the Postgres tests need a live Postgres on `localhost:5432`, and `dotnet test TStuff.sln` needs both — see [.docs/testing.md](.docs/testing.md).
+Fast, dependency-free test projects: `TStuff.Application.Tests`, `TStuff.Presentation.WebApi.Tests`, `TStuff.Auth0.Tests`, `TStuff.Notifications.Smtp.Tests`. The Mongo tests need Docker, the Postgres tests need a live Postgres on `localhost:5432`, and `dotnet test TStuff.sln` needs both — see [.docs/testing.md](.docs/testing.md).
 
 ## Rules
 
