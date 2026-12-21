@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET SDK 10.x (all projects target `net10.0`)
+- .NET SDK 11.x (libraries target `net10.0;net11.0`, tests `net11.0`)
 - Docker — only for the MongoDB integration tests
 - A local PostgreSQL on `localhost:5432` — only for the Postgres integration tests
 - `dotnet-ef` tool — only when changing Postgres entities
@@ -31,13 +31,13 @@ This repo produces libraries only. To exercise a change end to end, either write
 
 ## Consuming the packages
 
-Packages are published to GitHub Packages. Add the feed once:
+Packages are published to nuget.org, so no extra feed or token is needed:
 
 ```bash
-dotnet nuget add source --username <your-github-user> --password <github-pat> --store-password-in-clear-text --name github "https://nuget.pkg.github.com/nahueltaibo/index.json"
+dotnet add package TStuff.Application
 ```
 
-The PAT needs `read:packages`. See [ci-cd.md](ci-cd.md) for how versions are produced.
+See [ci-cd.md](ci-cd.md) for how versions are produced.
 
 ## Wiring in a consuming app
 

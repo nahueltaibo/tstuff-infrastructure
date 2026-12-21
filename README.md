@@ -2,7 +2,7 @@
 
 Reusable .NET building blocks for Clean Architecture services: generic CRUD services, repositories for MongoDB and PostgreSQL, generic Web API controllers, notifications, and Auth0 user lookup.
 
-This repo produces **NuGet packages, not a runnable application**. Everything targets `net10.0` and lives under `Net/`.
+This repo produces **NuGet packages, not a runnable application**. Libraries target `net10.0` and `net11.0` and live under `Net/`. Packages are published to nuget.org under the MIT license; no feed credentials are needed to use them.
 
 ## Packages
 
@@ -19,7 +19,7 @@ This repo produces **NuGet packages, not a runnable application**. Everything ta
 
 ## Getting started
 
-Requires the .NET 10 SDK. From `Net/`:
+Requires the .NET 11 SDK. From `Net/`:
 
 ```bash
 dotnet build TStuff.sln -c Release

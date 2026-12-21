@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot) working in this 
 
 ## What this is
 
-A set of reusable .NET Clean Architecture libraries published as NuGet packages — **not an application**. No host, no `Program.cs`, nothing to run. All code targets `net10.0` and lives under `Net/`.
+A set of reusable .NET Clean Architecture libraries published as NuGet packages — **not an application**. No host, no `Program.cs`, nothing to run. Libraries target `net10.0;net11.0` (tests `net11.0`) and live under `Net/`. Packages are public on nuget.org.
 
 Start with [.docs/architecture.md](.docs/architecture.md), then the area doc for whatever you are touching.
 
@@ -28,14 +28,14 @@ Fast, dependency-free test projects: `TStuff.Application.Tests`, `TStuff.Present
 - **These are published packages.** Changing a public interface or signature breaks downstream consumers. Prefer additive changes and virtual override points.
 - **Match the file you are in.** Block-scoped namespaces, 4-space indent, Allman braces, `E`/`UE` generic parameters. Details in [.docs/conventions.md](.docs/conventions.md).
 - **Do not bulk-fix the existing nullable warnings.** The build emits dozens of them and must stay at 0 errors. Write new code null-clean; leave the rest alone unless that is the task.
-- **Adding a project?** Add it to `Net/TStuff.sln` *and* to both CI workflows — they list every project by path.
+- **Adding a project?** Add it to `Net/TStuff.sln`; if it is a library, also add it to the Pack step in `tstuff-net-ci.yml`.
+- **Two target frameworks.** Framework-aligned references (Microsoft.Extensions.*, EF Core, Npgsql) are split into `net10.0` and `net11.0` item groups. Keep the `net10.0` group on 10.x so existing .NET 10 consumers keep working.
 - **Verify before claiming.** Build and run the affected tests; report failures with the actual output.
 
 ## Known drift — do not "helpfully" paper over
 
 These are real and documented; fix them only if asked:
 
-- Both GitHub Actions workflows fail. They reference removed/renamed projects (`TStuff.Model`, `TStuff.Business`, `TStuff.Data.Mongo`, `TStuff.WebApi`) and pin `DOTNET_VERSION: 9.x` against `net10.0` projects. See [.docs/ci-cd.md](.docs/ci-cd.md).
 - `TStuff.Notifications/README.md` documents a SendGrid provider that no longer exists.
 - `TStuff.Infrastructure.Smtp` is a legacy stub superseded by `TStuff.Notifications.Smtp`.
 - `AddTStuffControllers()` is a no-op and its file uses namespace `TStuff.WebApi`.

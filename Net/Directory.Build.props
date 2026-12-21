@@ -1,0 +1,18 @@
+<Project>
+  <!-- Package metadata shared by every TStuff library published to nuget.org. -->
+  <PropertyGroup>
+    <Authors>Nahuel Taibo</Authors>
+    <Copyright>Copyright (c) Nahuel Taibo</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/nahueltaibo/tstuff-infrastructure</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nahueltaibo/tstuff-infrastructure</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>tstuff;clean-architecture;repository;crud</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

@@ -13,7 +13,7 @@ Two existing exceptions, left as-is: `TStuff.Presentation.WebApi.Tests/` contain
 
 ## C# style
 
-- `net10.0`, `ImplicitUsings` and `Nullable` enabled on every project.
+- `net10.0;net11.0` for libraries (`net11.0` for tests), `ImplicitUsings` and `Nullable` enabled on every project.
 - File-scoped namespaces are **not** used — block-scoped braces throughout.
 - 4-space indentation, Allman braces.
 - Generic type parameters are terse and positional: `E` for `Entity`, `UE` for `UserEntity`, `TModel` for template models.
