@@ -1,44 +1,31 @@
 # CI/CD
 
-Two GitHub Actions workflows, both driving thin composite actions under `.github/actions/`.
+Two GitHub Actions workflows, both building `Net/TStuff.sln` in one pass.
 
-| Workflow | Trigger | Composite action | Steps |
-| --- | --- | --- | --- |
-| `tstuff-net-pr.yml` | pull request | `build-test` | restore → build → test (test step skipped when no test project is given) |
-| `tstuff-net-ci.yml` | push to `main` | `build-test-pack-publish` | build → test → pack → `dotnet nuget push` |
+| Workflow | Trigger | Steps |
+| --- | --- | --- |
+| `tstuff-net-pr.yml` | pull request | restore → build → test |
+| `tstuff-net-ci.yml` | push to `main` | restore → build → test → pack → push to nuget.org |
 
-Each package is processed as its own step with an explicit project path, so adding a project means editing both workflows.
+Both start a `postgres:16` service for the Postgres integration tests; the Mongo tests start their own container through Testcontainers.
 
 ## Publishing
 
-- Feed: GitHub Packages, `https://nuget.pkg.github.com/nahueltaibo/index.json`
-- Auth: `secrets.CD_PAT` for push, `secrets.GITHUB_TOKEN` for the source
-- Version: `1.1.${{ github.run_number }}`, set as the `VERSION` env var
-- `--skip-duplicate` on push
+- Feed: **nuget.org** (public, no credentials needed to restore).
+- Auth: [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). `NuGet/login@v1` swaps the job's GitHub OIDC token for a short-lived nuget.org API key, so no API key is stored in the repository. It needs:
+  - a Trusted Publishing policy on nuget.org for owner `nahueltaibo`, repository `tstuff-infrastructure`, workflow `tstuff-net-ci.yml`;
+  - the repository variable `NUGET_USER` set to the nuget.org profile name that owns the policy;
+  - `permissions: id-token: write` on the job (already set).
+- Version: `1.1.${{ github.run_number }}`, set as the `VERSION` env var. All libraries are versioned and released together.
+- Packed projects are listed explicitly in the Pack step; test projects set `IsPackable=false`.
+- Symbols ship as `.snupkg` alongside each `.nupkg`; `--skip-duplicate` makes re-runs safe.
 
-## Both workflows are currently failing
+Shared package metadata (authors, MIT license, repository URL, README) lives in `Net/Directory.Build.props`.
 
-Runs on `main` have failed at the first project step for a long stretch, in roughly 20 seconds. Two independent causes:
+## Target frameworks
 
-**1. Project paths are stale.** The workflows still name pre-rename projects:
-
-| Workflow references | Actual project |
-| --- | --- |
-| `Net/TStuff.Model` | removed — merged into `TStuff.Domain` |
-| `Net/TStuff.Business` | removed |
-| `Net/TStuff.Data.Mongo` | `Net/TStuff.Infrastructure.Data.Mongo` |
-| `Net/TStuff.WebApi` | `Net/TStuff.Presentation.WebApi` |
-
-They also never build `TStuff.Domain`, `TStuff.Infrastructure.Data.Postgres`, `TStuff.Notifications.Smtp`, or `TStuff.Infrastructure.Smtp`.
-
-**2. The SDK version is wrong.** `DOTNET_VERSION: '9.x'`, but every project targets `net10.0`.
-
-Fixing this means updating both workflows together — and note that the per-project step list is why the drift went unnoticed; building `TStuff.sln` once would not have.
-
-## Integration tests in CI
-
-The workflows only run the test projects passed as `test-project-path`. The Postgres integration tests need a live server (no `services:` block is configured), and the Mongo tests need Docker. See [testing.md](testing.md) before adding either to a workflow.
+Libraries multi-target `net10.0;net11.0`. The `net10.0` build keeps the dependency set existing consumers already run on; the `net11.0` build uses the matching 11.x Microsoft.Extensions / EF Core / Npgsql releases. Test projects run on `net11.0`. CI installs the .NET 11 SDK, which builds both.
 
 ## Dependabot
 
-`.github/dependabot.yml` keeps NuGet dependencies current. Version bump PRs land through the same PR workflow.
+`.github/dependabot.yml` keeps NuGet dependencies current. Version bump PRs land through the same PR workflow. Bumps to the `net10.0`-conditioned references should stay on 10.x.

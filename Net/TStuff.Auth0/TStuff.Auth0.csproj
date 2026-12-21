@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Description>IUserService implementation over the Auth0 Management API.</Description>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <NoWarn>1701;1702;8618</NoWarn>
@@ -13,9 +14,15 @@
   <ItemGroup>
   <PackageReference Include="Auth0.AuthenticationApi" Version="7.47.0" />
   <PackageReference Include="Auth0.ManagementApi" Version="7.47.0" />
-  <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TStuff.Application.Abstractions\TStuff.Application.Abstractions.csproj" />
+  </ItemGroup>
+  <!-- net10.0 keeps the dependency set consumers already run on; net11.0 moves to the matching 11.x releases. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.11" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1" />
   </ItemGroup>
 </Project>

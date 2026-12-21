@@ -1,7 +1,7 @@
 name: CI - Build, Test, Deploy
 
 env:
-  DOTNET_VERSION: '10.x'
+  DOTNET_VERSION: '11.x'
   SOLUTION: 'Net/TStuff.sln'
   # Picked up by MSBuild as the $(Version) property, which sets the package version on pack.
   VERSION: '1.1.${{ github.run_number }}'
@@ -15,6 +15,12 @@ jobs:
   build-test-publish:
     name: Build, Test & Publish Tstuff Net
     runs-on: ubuntu-latest
+
+    # id-token lets NuGet/login exchange a GitHub OIDC token for a short-lived nuget.org key
+    # (Trusted Publishing), so no long-lived API key is stored in this repository.
+    permissions:
+      contents: read
+      id-token: write
 
     # TStuff.Infrastructure.Data.Postgres.Tests connects to a live server on localhost:5432.
     # The MongoDB tests start their own container through Testcontainers and need no service here.
@@ -40,15 +46,6 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Add GitHub Packages Source
-        run: >
-          dotnet nuget add source
-          --username ${{ github.repository_owner }}
-          --password ${{ secrets.GITHUB_TOKEN }}
-          --store-password-in-clear-text
-          --name github
-          "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
 
       - name: Restore
         run: dotnet restore ${{ env.SOLUTION }}
@@ -80,9 +77,16 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Log in to nuget.org (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # The .nupkg files carry their .snupkg symbol packages along; nuget.org picks both up.
       - name: Push
         run: >
           dotnet nuget push "./artifacts/*.nupkg"
-          --api-key ${{ secrets.CD_PAT }}
-          --source github
+          --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
           --skip-duplicate
